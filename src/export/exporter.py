@@ -59,6 +59,7 @@ from smartcut.misc_data import (
     AudioExportSettings,
 )
 from export.sub_flags import subtitle_flags
+from export.text_subs import CARRIED_CODECS as _CARRIED_TEXT_SUBS
 
 
 class ExportError(Exception):
@@ -3935,6 +3936,7 @@ _SUBTITLE_NAMES = {
     "dvd_subtitle": "DVD",
     "subrip": "SubRip",
     "ass": "ASS",
+    "mov_text": "MP4 text",
 }
 
 
@@ -3992,6 +3994,109 @@ def _note_mkv_teletext(source_path, source_subs, out_path, notes):
         "subtitle pages. %s A .ts save keeps the teletext as it is." % why,
     ))
     logger.info("MKV output: the recording's teletext is not in it. %s", why)
+
+
+def _carry_text_subtitles(source_path, out_path, out_kind, keep_ranges,
+                          frame_index, fps, segment_durations,
+                          cancel_cb=None):
+    """Add the source's MP4 text subtitles to the finished file.
+
+    See export/text_subs.py for why they are carried outside the cut.  Each
+    kept scene is placed on the source's own clock from the frame index, as
+    the chapter marks are, and starts in the output where the scenes before
+    it end.  Returns None when they were kept (or there were none), and
+    otherwise the reason, in English.
+    """
+    from export import text_subs
+    tracks = text_subs.text_tracks(source_path)
+    if not tracks:
+        return None
+
+    def run(cmd):
+        return _run_cancellable(cmd, cancel_cb=cancel_cb)
+
+    try:
+        num, den = frame_index.time_base
+        base = frame_index.start_pts * num / den
+        spans = []
+        offset = 0.0
+        for (a, b), duration in zip(keep_ranges, segment_durations):
+            start = base + frame_index.seconds_of(a)
+            if b + 1 < frame_index.frame_count:
+                end = base + frame_index.seconds_of(b + 1)
+            else:
+                end = base + frame_index.seconds_of(b) + 1.0 / fps
+            spans.append((start, end, offset))
+            offset += float(duration)
+    except Exception as exc:
+        return "the kept scenes could not be timed (%s)" % exc
+    # Where the picture starts in the finished file.  A cut written through
+    # a transport stream starts its first picture a frame or two in (B-frame
+    # delay - 0.08s on a typical H.264 .mp4), and the captions must start
+    # from the same point to stay on their pictures.  An .mkv starts at 0.
+    out_start = _video_start_seconds(out_path)
+    spans = [(a, b, o + out_start) for a, b, o in spans]
+
+    kept_tracks, srt_paths = [], []
+    try:
+        for n, track in enumerate(tracks):
+            try:
+                cues = text_subs.read_cues(
+                    source_path, track["index"],
+                    out_path + ".subs%d.src.tmp.srt" % n, run=run)
+            except _Cancelled:
+                raise
+            except Exception as exc:
+                return str(exc)
+            placed = text_subs.map_cues(cues, spans)
+            # Counted by caption, not by piece: one spanning a cut is placed
+            # twice but is still one caption.
+            kept = sum(1 for cue in cues if text_subs.map_cues([cue], spans))
+            logger.info(
+                "MP4 text subtitle track %d (%s): %d of %d caption(s) fall "
+                "in the kept scenes.", n + 1, track["language"] or "no "
+                "language", kept, len(cues))
+            if not placed:
+                # Nothing of it is left to show; an empty track would only
+                # be a track that never says anything.
+                continue
+            srt = out_path + ".subs%d.tmp.srt" % n
+            text_subs.write_srt(placed, srt)
+            kept_tracks.append(track)
+            srt_paths.append(srt)
+        if not kept_tracks:
+            logger.info("No MP4 text subtitles fall in the kept scenes; "
+                        "none added.")
+            return None
+        why = text_subs.add_to_output(
+            out_path, out_kind, kept_tracks, srt_paths,
+            mkvmerge=_mkvmerge_exe() if out_kind == "mkv" else None,
+            run=run)
+        if why is None:
+            logger.info("MP4 text subtitles kept: %d track(s)%s.",
+                        len(kept_tracks),
+                        ", as SubRip" if out_kind == "mkv" else "")
+        elif cancel_cb is not None and cancel_cb():
+            raise _Cancelled()
+        return why
+    finally:
+        for srt in srt_paths:
+            _safe_remove(srt)
+
+
+def _video_start_seconds(path):
+    """The first picture's time in `path`, in seconds; 0 if unknown."""
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "V:0",
+             "-show_entries", "stream=start_time", "-of", "json", path],
+            capture_output=True, text=True, timeout=60,
+        ).stdout
+        streams = json.loads(out or "{}").get("streams", [])
+        return max(0.0, float(streams[0].get("start_time") or 0.0))
+    except (OSError, ValueError, IndexError, TypeError,
+            subprocess.SubprocessError):
+        return 0.0
 
 
 def _subtitle_codecs(path):
@@ -4788,7 +4893,15 @@ def _export_ranges(
     # .ts output cannot hold a disc's subtitles either, and that is worth
     # saying rather than dropping them quietly.
     source_subs = _subtitle_codecs(source_path)
-    foreign_subs = [c for c in source_subs if c not in TS_SUBTITLE_CODECS]
+    # An MP4's text subtitles (mov_text - PlayOn Home's captions) are not
+    # cut at all: they are re-timed and added to the finished .mp4 or .mkv
+    # afterwards (_carry_text_subtitles), so they neither need nor want the
+    # Matroska intermediate, which cannot hold mov_text either.  A .ts
+    # cannot hold text subtitles, so there they are reported as lost.
+    carry_text = needs_temp_ts and any(c in _CARRIED_TEXT_SUBS
+                                       for c in source_subs)
+    foreign_subs = [c for c in source_subs if c not in TS_SUBTITLE_CODECS
+                    and not (needs_temp_ts and c in _CARRIED_TEXT_SUBS)]
     temp_ext = ".tmp.ts"
     if foreign_subs and want_mkv:
         temp_ext = ".tmp.mkv"
@@ -5152,6 +5265,13 @@ def _export_ranges(
         # Subtitle streams the cutter could not copy at all - left out
         # rather than failing the export (smartcut/smart_cut.py).
         uncopyable = list(getattr(source, "dropped_subtitles", None) or [])
+        if carry_text:
+            # A cut through a Matroska intermediate (VP9 or AV1 video) meets
+            # the mov_text track and leaves it out; it is added afterwards
+            # instead, and reported there if that fails.
+            uncopyable = [(i, r) for i, r in uncopyable
+                          if not (0 <= i < len(source_subs)
+                                  and source_subs[i] in _CARRIED_TEXT_SUBS)]
         if uncopyable:
             notes.append((
                 counted(len(uncopyable), *_NOTE_SUBS_UNCOPYABLE),
@@ -5172,8 +5292,14 @@ def _export_ranges(
             plural = "s" if len(lost_subs) > 1 else ""
             # Matroska takes DVB, PGS and SubRip; teletext is the one kind
             # an .mkv will not keep either, so do not promise it there.
-            advice = ("" if "dvb_teletext" in lost_subs else
-                      " Export to .mkv instead and they are kept.")
+            if "dvb_teletext" in lost_subs:
+                advice = ""
+            elif any(c in _CARRIED_TEXT_SUBS for c in lost_subs):
+                # Only a .ts gets here with them: the .mp4 and .mkv saves
+                # carry an MP4's text subtitles (_carry_text_subtitles).
+                advice = " Save as .mp4 or .mkv to keep them."
+            else:
+                advice = " Export to .mkv instead and they are kept."
             notes.append((
                 counted(len(lost_subs), *_NOTE_SUBS_LOST),
                 # "Snipwright does not write", not "has no place for": an
@@ -5501,6 +5627,26 @@ def _export_ranges(
                 "Finishing re-encode error (%s); kept the previous output "
                 "- it is NOT in the requested codec.", exc
             )
+
+    # An MP4's text subtitles, re-timed to the kept scenes and added to the
+    # finished file - after the re-encode, which would rebuild the file
+    # without them, and before the cover picture is checked.
+    if carry_text:
+        why = _carry_text_subtitles(
+            cover_source, out_path, "mkv" if want_mkv else "mp4",
+            keep_ranges, frame_index, fps, segment_durations,
+            cancel_cb=cancel_cb,
+        )
+        if why:
+            n_lost = sum(1 for c in source_subs if c in _CARRIED_TEXT_SUBS)
+            logger.warning("The recording's MP4 text subtitles were not "
+                           "kept: %s.", why)
+            notes.append((
+                counted(n_lost, *_NOTE_SUBS_LOST),
+                "The recording carries MP4 text subtitles, which could not "
+                "be added to the %s file: %s."
+                % (os.path.splitext(out_path)[1] or out_format, why),
+            ))
 
     # The source's cover picture, last, so it goes into the file in its final
     # form - after the re-encode above, which would otherwise rebuild the file

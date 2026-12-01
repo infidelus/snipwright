@@ -170,7 +170,7 @@ Info "Installing Python dependencies (this can take a minute)..."
 # requirements.txt (which explains each range) - keep the two in step.  PyAV
 # 19.0.0 broke every export on a fresh install the day after it was
 # published, because nothing stopped pip taking it.
-$knownDeps = @("PySide6>=6.11.2,<6.12", "av>=18.1.0,!=19.0.0,<20", "numpy>=2.5.3,<2.6",
+$knownDeps = @("PySide6>=6.11.2,!=6.12.0,<6.13", "av>=18.1.0,!=19.0.0,<20", "numpy>=2.5.3,<2.6",
                "bitstring==4.4.0", "bitarray>=3.11.0,!=3.12.0,!=3.12.1,<4", "tibs==0.5.7", "tqdm>=4.70.1,<5")
 
 # Install dependencies.  A requirements.txt that's empty or missing (it has
@@ -188,12 +188,12 @@ if ($useReq) {
 # interrupted install can be missing some packages, and pip won't reinstall
 # what it thinks is present - so if the check fails, force a clean reinstall
 # before creating shortcuts.
-& $venvPy -c "import PySide6, av, numpy, bitstring, tqdm" 2>$null
+& $venvPy -c "import PySide6, av, numpy, bitstring, tqdm; from PySide6 import __version__" 2>$null
 if ($LASTEXITCODE -ne 0) {
     Warn "Some dependencies are missing or incomplete - reinstalling cleanly..."
     & $venvPy -m pip install --force-reinstall --no-cache-dir @knownDeps
 }
-& $venvPy -c "import PySide6, av, numpy, bitstring, tqdm" 2>$null
+& $venvPy -c "import PySide6, av, numpy, bitstring, tqdm; from PySide6 import __version__" 2>$null
 if ($LASTEXITCODE -ne 0) {
     Warn "Python dependencies still aren't importing.  The shortcuts will be"
     Warn "created, but Snipwright may not start until this is resolved - check the"

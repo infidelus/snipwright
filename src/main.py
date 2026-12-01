@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from utils.nowindow import install as _install_nowindow
 _install_nowindow()
 import time
+import bisect
 import logging
 
 import av
@@ -1250,8 +1251,8 @@ class MainWindow(QMainWindow):
         thumbs_action.setChecked(bool(s.get("show_thumbnails", True)))
         thumbs_action.toggled.connect(self.set_thumbnails_visible)
 
-        # The same setting as Settings > General > "Show picture type", one
-        # click away.
+        # The picture type (I/P/B) display - set here only; it was once in
+        # Settings > General too.  Saved to settings.frame_type_display.
         type_menu = view_menu.addMenu(self.tr("Show Picture Type"))
         type_group = QActionGroup(type_menu)
         current_type = s.get("frame_type_display", "none")
@@ -4683,6 +4684,9 @@ class MainWindow(QMainWindow):
         value = bool(value)
         changed = value != getattr(self, "_playing", False)
         self._playing = value
+        if not value:
+            # Any stop - Space, a click, the end - ends a "Play across join".
+            self._join_play = None
         if changed:
             # Logged here rather than in the audio path: play_from() only runs
             # when a device is available and the volume is above zero, so a
@@ -4743,6 +4747,9 @@ class MainWindow(QMainWindow):
                 + self._audio_offset
             )
             self._audio_active = True
+            # The picture's clock starts again with the sound - unmuting
+            # during playback comes here too (see transport_step).
+            self._play_anchor_time = None
         elif not want and self._audio_active:
             audio.pause()
             self._audio_active = False
@@ -4757,6 +4764,7 @@ class MainWindow(QMainWindow):
             self._content_seconds(self.current_frame)
             + self._audio_offset
         )
+        self._play_anchor_time = None      # restarts with the sound
 
     def _save_volume(self, value):
         """Persist the playback volume (0-100) to the config."""
@@ -6225,8 +6233,21 @@ class MainWindow(QMainWindow):
             # _update_audio / _audio_offset), not by shifting the picture.
             #
 
+            # The clock starts when the SOUND does, not when Play was
+            # pressed: the picture holds its first frame until the output
+            # reports sound playing, and counts from when that began.  It
+            # used to start at once, so the picture ran ahead by however
+            # long the sound took - filmed at about 320 ms against mpv.
+            # Called on every tick: see playing_for().
+            #
+            heard = 0.0
+            if self._audio_active:
+                heard = self.audio.playing_for()
+
             if self._play_anchor_time is None:
-                self._play_anchor_time = time.perf_counter()
+                if heard is None:
+                    return
+                self._play_anchor_time = time.perf_counter() - heard
                 self._play_anchor_frame = self.current_frame
 
             elapsed = (
@@ -6240,6 +6261,33 @@ class MainWindow(QMainWindow):
             )
 
             snapped = False
+
+            # "Play across join": hop over the removed part, then stop a few
+            # seconds in.  The playback anchor moves with the hop, so the
+            # wall clock carries on from the far side.  Decided on the frame
+            # that will actually be shown - the one-frame-forward rule below
+            # used to come after it, and showed two removed frames before
+            # the hop.
+            join_play = getattr(self, "_join_play", None)
+            if join_play is not None and target <= self.current_frame:
+                target = self.current_frame + 1
+            join_hopped = False
+            if join_play is not None:
+                if not join_play["jumped"] and target > join_play["jump_at"]:
+                    join_play["jumped"] = True
+                    target = join_play["jump_to"]
+                    self._play_anchor_time = time.perf_counter()
+                    self._play_anchor_frame = target
+                    snapped = True
+                    join_hopped = True
+                elif join_play["jumped"] and target >= join_play["stop_at"]:
+                    self.current_frame = join_play["stop_at"]
+                    self.playing = False
+                    self._play_anchor_time = None
+                    self.transport_timer.stop()
+                    self.transport_controls.update_buttons()
+                    self.update_display()
+                    return
 
             if target >= last:
                 self.current_frame = last
@@ -6260,10 +6308,13 @@ class MainWindow(QMainWindow):
             # playback tracks real time rather than drifting slow).
             #
 
-            if target <= self.current_frame:
+            if target <= self.current_frame and not join_hopped:
                 target = self.current_frame + 1
 
             self.current_frame = target
+            if join_hopped:
+                # Bring the sound across the gap with the picture.
+                self._resync_audio()
 
             #
             # Display the frame the background worker decoded for us - the UI
@@ -6480,6 +6531,67 @@ class MainWindow(QMainWindow):
 
         self.update_display()
         self.setFocus()
+
+    # Seconds played either side of a join by "Play across join".
+    JOIN_PLAY_SECONDS = 3
+
+    def join_span(self, row):
+        """(start, last_before, first_after, stop) frames for the join at a
+        scene-list row, or None where there is no join.
+
+        The join is the one the Info panel's Splice line shows: at the row's
+        start, between the last frame kept before it and the first frame kept
+        at or after it - in Scene Mode the scene before running into this
+        one, in Cut Mode the programme either side of this cut.  The span runs
+        a few seconds into each side, kept within the kept ranges so nothing
+        removed is ever played.
+        """
+        scene_list = getattr(self, "scene_list", None)
+        if scene_list is None or not self.frames:
+            return None
+        rows = scene_list.displayed_ranges()
+        if not 0 <= row < len(rows):
+            return None
+        row_start = rows[row][0]
+        kept = sorted(self.selection.ranges)
+        before = [(s, min(e, row_start - 1)) for s, e in kept if s < row_start]
+        after = [(max(s, row_start), e) for s, e in kept if e >= row_start]
+        if not before or not after:
+            return None
+        out_start, last_before = before[-1]
+        first_after, in_end = after[0]
+        lead = max(1, round(self.JOIN_PLAY_SECONDS * (self.fps or 25.0)))
+        return (max(out_start, last_before - lead + 1), last_before,
+                first_after, min(in_end, first_after + lead - 1))
+
+    def play_across_join(self, row=None):
+        """Play the original from a few seconds before a join to a few seconds
+        after it, skipping what is removed (optional; Settings > General).
+
+        Shows whether the programme carries on at the right frame without
+        saving.  It plays the source, not the saved result: the frames at the
+        join are the ones the save keeps, which is what is being checked.
+        """
+        if not self.frames:
+            return
+        if row is None:
+            row = self.selected_scene
+        span = self.join_span(row) if row is not None else None
+        if span is None:
+            self.statusBar().showMessage(
+                self.tr("Select a scene or cut that has a join to play "
+                        "across."), 5000)
+            self._status_hold_until = time.monotonic() + 5.0
+            return
+        start, last_before, first_after, stop = span
+        self.goto_frame(start)              # also stops any playback
+        self.transport_controls.toggle_play()
+        if not self.playing:
+            return
+        self._join_play = {"jump_at": last_before, "jump_to": first_after,
+                           "stop_at": stop, "jumped": False}
+        self.statusBar().showMessage(self.tr("Playing across join"), 7000)
+        self._status_hold_until = time.monotonic() + 7.0
 
     def scrub_to(
             self,
@@ -7257,6 +7369,46 @@ class MainWindow(QMainWindow):
         ("jump_forward_120", "large", 1),
     )
 
+    def _keyframe_frames(self):
+        """Frame numbers of the recording's keyframes (I-frames), sorted.
+
+        From the frame index's keyframe timestamps, worked out once per
+        opened recording.
+        """
+        index = getattr(self, "index", None)
+        if index is None:
+            return []
+        cached = getattr(self, "_keyframe_cache", None)
+        if cached is not None and cached[0] is index:
+            return cached[1]
+        frames = sorted({index.index_of_pts(p)
+                         for p in getattr(index, "keyframe_pts", []) or []})
+        self._keyframe_cache = (index, frames)
+        return frames
+
+    def jump_to_iframe(self, direction):
+        """Move to the previous (-1) or next (+1) I-frame.
+
+        For finding your way the way Avidemux users are used to; a cut does
+        not need to be on one - Snipwright cuts on any frame.
+        """
+        if not self.frames:
+            return
+        keyframes = self._keyframe_frames()
+        if not keyframes:
+            return
+        if direction > 0:
+            i = bisect.bisect_right(keyframes, self.current_frame)
+            if i >= len(keyframes):
+                return
+        else:
+            i = bisect.bisect_left(keyframes, self.current_frame) - 1
+            if i < 0:
+                return
+        self.jump_frames(keyframes[i] - self.current_frame)
+
+    _IFRAME_ACTIONS = (("jump_previous_iframe", -1), ("jump_next_iframe", 1))
+
     def _repeat_jump(self, event):
         """Carry on jumping while a jump key (Shift/Ctrl + arrow) is held.
 
@@ -7267,6 +7419,14 @@ class MainWindow(QMainWindow):
         """
         if not self.frames:
             return False
+        for action, sign in self._IFRAME_ACTIONS:
+            if self.keys.match(event, action):
+                now = _startup_clock.monotonic()
+                last = getattr(self, "_last_repeat_jump", 0.0)
+                if (now - last) * 1000 >= self.JUMP_REPEAT_MS:
+                    self._last_repeat_jump = now
+                    self.jump_to_iframe(sign)
+                return True
         for action, size, sign in self._JUMP_ACTIONS:
             if self.keys.match(event, action):
                 now = _startup_clock.monotonic()
@@ -7302,6 +7462,12 @@ class MainWindow(QMainWindow):
 
         if self.keys.match(event, "set_reference_frame"):
             self.set_reference_frame()
+            return
+
+        # Unassigned by default; only does anything with the setting on.
+        if self.keys.match(event, "play_across_join"):
+            if self.config.get("settings", {}).get("play_across_join", False):
+                self.play_across_join()
             return
 
         if self.keys.match(event, "open_video"):
@@ -7639,6 +7805,14 @@ class MainWindow(QMainWindow):
 
             self.update_display()
 
+            return
+
+        if self.keys.match(event, "jump_previous_iframe"):
+            self.jump_to_iframe(-1)
+            return
+
+        if self.keys.match(event, "jump_next_iframe"):
+            self.jump_to_iframe(1)
             return
 
         if self.keys.match(
@@ -8087,7 +8261,11 @@ class _TooltipGate(QObject):
             return False
         from ui.transport_panel import VolumeControl
         try:
-            if obj.window() is not self._window:
+            # QWidget.window(obj), not obj.window(): several of the editor's
+            # panels keep the main window in an attribute called "window",
+            # which hides Qt's method - calling it raised "'MainWindow'
+            # object is not callable" each time one of them was hovered.
+            if QWidget.window(obj) is not self._window:
                 return False
             widget = obj
             while widget is not None:

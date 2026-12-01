@@ -4,8 +4,9 @@
 #
 # Every package is held to what Snipwright has been tested with.  Most take
 # a range that admits bug-fix releases of the tested version and nothing
-# newer: numpy 2.5.x, PySide6 6.11.x, tqdm 4.x and bitarray 3.x (bitstring's
-# own limit).  PyAV's range covers the two major versions tested (18.1.0 and
+# newer: numpy 2.5.x, tqdm 4.x and bitarray 3.x (bitstring's own limit).
+# PySide6 takes 6.11.x from 6.11.2 and 6.12.x from 6.12.1; 6.12.0 was never
+# tested and is left out.  PyAV's range covers the two major versions tested (18.1.0 and
 # 19.0.1 and 19.0.2), leaves out 19.0.0, which was never tested, and stops short of 20.
 # bitstring and tibs stay LOCKED to one version each: bitstring decides which
 # tibs it will accept, so letting bitstring move on its own could ask for a
@@ -26,10 +27,10 @@
 # install-windows.ps1, which use it if this file is missing.  Keep all three
 # in step.  dev/scripts/check-dependency-updates.py reports newer releases.
 
-PySide6>=6.11.2,<6.12  # Qt 6 GUI toolkit (the interface); tested: 6.11.2, 6.11.3
+PySide6>=6.11.2,!=6.12.0,<6.13  # Qt 6 GUI toolkit (the interface); tested: 6.11.2, 6.11.3, 6.12.1
 av>=18.1.0,!=19.0.0,<20  # PyAV - decoding/muxing for the cutting engine; ships its own FFmpeg (18.1: 8.1.2, 19.0.1/19.0.2: 9.0.2); tested: 18.1.0, 19.0.1, 19.0.2
-numpy>=2.5.3,<2.6    # array maths used during cutting and by the advert detector; tested: 2.5.3, 2.5.4
+numpy>=2.5.3,<2.6    # array maths used during cutting and by the advert detector; tested: 2.5.3, 2.5.4, 2.5.5
 bitstring==4.4.0     # bit-level parsing of the broadcast streams
-bitarray>=3.11.0,!=3.12.0,!=3.12.1,<4  # used by bitstring; tested: 3.11.0, 3.12.2, 3.12.3
+bitarray>=3.11.0,!=3.12.0,!=3.12.1,<4  # used by bitstring; tested: 3.11.0, 3.12.2, 3.12.3, 3.12.4
 tibs==0.5.7          # used by bitstring
 tqdm>=4.70.1,<5      # progress reporting in the cutting engine; tested: 4.70.1

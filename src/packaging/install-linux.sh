@@ -206,8 +206,18 @@ fi
 PY_VER="$("$BUILD_PY" -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
 
 if [ ! -x "$VENV/bin/python" ]; then
-    info "Creating $VENV on Python $PY_VER…"
-    "$BUILD_PY" -m venv "$VENV"
+    # No working interpreter in the venv. Either it doesn't exist yet, or it was
+    # made on a Python the system no longer has (e.g. after an OS upgrade from
+    # 3.12 to 3.14), leaving bin/python a dangling link. Building over a broken
+    # venv in place doesn't replace those links, so wipe it with --clear and
+    # start fresh — there is nothing usable in it to keep.
+    if [ -d "$VENV" ]; then
+        info "Existing $VENV has no working Python (made on a Python this"
+        info "system no longer has) - rebuilding it on Python $PY_VER…"
+    else
+        info "Creating $VENV on Python $PY_VER…"
+    fi
+    "$BUILD_PY" -m venv --clear "$VENV"
 else
     have="$("$VENV/bin/python" -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
     info "Reusing existing $VENV (Python $have)."
@@ -251,7 +261,7 @@ info "Installing the Python dependencies into the environment…"
 # explains each range) - keep the two in step.  PyAV 19.0.0 broke every
 # export on a fresh install the day after it was published, because nothing
 # stopped pip taking it.
-KNOWN_DEPS=("PySide6>=6.11.2,<6.12" "av>=18.1.0,!=19.0.0,<20" "numpy>=2.5.3,<2.6"
+KNOWN_DEPS=("PySide6>=6.11.2,!=6.12.0,<6.13" "av>=18.1.0,!=19.0.0,<20" "numpy>=2.5.3,<2.6"
             "bitstring==4.4.0" "bitarray>=3.11.0,!=3.12.0,!=3.12.1,<4" "tibs==0.5.7" "tqdm>=4.70.1,<5")
 
 # Install the dependencies.  Prefer requirements.txt, fall back to the known
@@ -272,7 +282,14 @@ install_deps
 # interrupted install can have some packages but not others, and pip won't
 # reinstall what it thinks is already there - so if the import check fails,
 # force a clean reinstall before giving up.
-if ! "$PY" -c 'import PySide6, av, numpy, bitstring, tqdm' >/dev/null 2>&1; then
+#
+# The "from PySide6 import __version__" matters.  When pip upgrades PySide6
+# from 6.11 to 6.12 in place it loses files the two versions' packages share,
+# PySide6's own __init__.py among them, and reports success.  Python then
+# still imports PySide6, as an empty package, so only asking for something
+# __init__.py defines shows that it has gone.
+if ! "$PY" -c 'import PySide6, av, numpy, bitstring, tqdm
+from PySide6 import __version__' >/dev/null 2>&1; then
     info "Some dependencies are missing or incomplete - reinstalling them cleanly…"
     if [ -f "$REQ" ]; then
         "$PY" -m pip install --force-reinstall --no-cache-dir -r "$REQ"
@@ -292,7 +309,7 @@ say "4/4  Checking the installation"
 # check and then could not start, from the menu or a terminal, because Qt
 # needed a system library that was not there (2026-10-24).
 if err="$("$PY" -c 'import PySide6, av, numpy, bitstring, tqdm
-from PySide6 import QtCore, QtGui, QtWidgets' 2>&1)"; then
+from PySide6 import __version__, QtCore, QtGui, QtWidgets' 2>&1)"; then
     info "All Python dependencies import cleanly."
 else
     info "A dependency didn't install correctly:"

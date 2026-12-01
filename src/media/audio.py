@@ -114,6 +114,17 @@ def describe_streams(container):
 # small enough that a seek doesn't leave much stale audio to discard.
 _MAX_BUFFER_BYTES = _RATE * _FRAME_BYTES // 2
 
+# Decoded sound to have in hand before the output is opened.  The output
+# fills its own buffer the moment it opens (186-335 ms of reads, measured)
+# and is given SILENCE for whatever is not decoded yet; the real sound then
+# queued behind it, up to a third of a second late for the whole play.
+# Must stay below _MAX_BUFFER_BYTES, where the decoder pauses.
+_PREFILL_BYTES = _RATE * _FRAME_BYTES * 2 // 5
+
+# How long the picture waits for that.  Past it - a slow network drive - the
+# picture starts, and the sound joins it later at the right place.
+_START_WAIT = 1.5
+
 
 class _PcmBuffer:
     """A thread-safe FIFO of raw PCM bytes."""
@@ -173,6 +184,9 @@ class _DecodeThread(threading.Thread):
         whole decode - aborting would silently kill playback for many seconds.
         """
         n_decoded = n_written = n_skipped = dec_err = res_err = 0
+        # Bytes to leave off the front of the first frame kept; None until
+        # that frame is reached.
+        trim = None
         for packet in gen:
             if self._stop_event.is_set():
                 break
@@ -193,6 +207,12 @@ class _DecodeThread(threading.Thread):
                     if base0 < self._start - 0.05:
                         n_skipped += 1
                         continue
+                    # The first frame kept usually starts a little before the
+                    # point asked for; playing all of it made the sound that
+                    # much late (13-40 ms, measured).
+                    if trim is None:
+                        trim = max(0, round(
+                            (self._start - base0) * _RATE)) * _FRAME_BYTES
 
                 try:
                     chunks = resampler.resample(frame)
@@ -207,7 +227,12 @@ class _DecodeThread(threading.Thread):
                     if out is None:
                         continue
                     try:
-                        self._buffer.write(out.to_ndarray().tobytes())
+                        data = out.to_ndarray().tobytes()
+                        if trim:
+                            cut = min(trim, len(data))
+                            data = data[cut:]
+                            trim -= cut
+                        self._buffer.write(data)
                         n_written += 1
                     except Exception:
                         pass
@@ -379,6 +404,9 @@ if _HAVE_QT_AUDIO:
             super().__init__()
             self._buffer = buffer
 
+        def set_buffer(self, buffer):
+            self._buffer = buffer
+
         def isSequential(self):
             return True
 
@@ -417,6 +445,13 @@ class AudioController:
         self._decoder = None
         self._play_start = 0.0
         self._active = False
+
+        # Between play_from() and the output opening - see playing_for().
+        self._pending = False
+        self._asked_at = 0.0        # when play_from() was called
+        self._opened_at = 0.0       # when the output was opened
+        self._released_at = None    # when the picture stopped waiting
+        self._dropped = 0           # bytes dropped to catch it up
 
         # Difference between the video and audio streams' start times
         # (video_start - audio_start), in seconds.  Broadcast .ts files mux
@@ -636,7 +671,12 @@ class AudioController:
     # -- transport -------------------------------------------------------
 
     def play_from(self, seconds):
-        """Seek to `seconds` and start playing audio from there."""
+        """Seek to `seconds` and get the sound from there ready.
+
+        The output is not opened here: playing_for(), called on every
+        playback tick, opens it once there is sound to play, and tells the
+        picture when to start.
+        """
         if not self._source or not (_HAVE_AV and _HAVE_QT_AUDIO):
             return
 
@@ -680,17 +720,82 @@ class AudioController:
             float(seconds), self._av_start_delay, decode_from,
         )
 
+        # A buffer of its own for each play.  A decoder that outlives
+        # _halt()'s wait (a slow drive) would otherwise add sound from the
+        # old position to the new play's, which would count as ready.
+        self._buffer = _PcmBuffer()
+        self._src.set_buffer(self._buffer)
+
         self._decoder = _DecodeThread(self._buffer, self._source, decode_from,
                                       self._audio_track)
         self._decoder.start()
+
+        self._asked_at = time.perf_counter()
+        self._released_at = None
+        self._dropped = 0
+        self._pending = True
+
+    def playing_for(self):
+        """Seconds of sound played since play_from(), or None while the
+        picture should wait for it.
+
+        Call on every playback tick, not only while waiting: it also opens
+        an output whose sound was too slow for the picture to wait for.
+        0.0 means there is nothing to wait for - no sound here, or it is
+        taking too long.
+        """
+        now = time.perf_counter()
+        if self._pending:
+            self._open_when_ready(now)
+        if self._pending:
+            if self._released_at is None:
+                if now - self._asked_at < _START_WAIT:
+                    return None
+                self._released_at = now
+                log_verbose(log, "audio: not ready after %.1fs - the picture "
+                            "starts without it", _START_WAIT)
+            return 0.0
+        if not self._active or self._sink is None:
+            return 0.0
+        try:
+            played = self._sink.processedUSecs() / 1_000_000.0
+        except Exception:
+            return 0.0
+        # Opened, but nothing played yet.  Not for ever: an output that never
+        # reports progress must not hold the picture.
+        if played <= 0.0 and now - self._opened_at < 0.5:
+            return None
+        return max(0.0, played)
+
+    def _open_when_ready(self, now):
+        """Open the output if enough sound is decoded (or all there is)."""
+        finished = self._decoder is None or not self._decoder.is_alive()
+
+        if self._released_at is not None:
+            # The picture has gone on without the sound: drop what it has
+            # already passed, so the sound comes in where the picture is.
+            passed = int((now - self._released_at) * _RATE) * _FRAME_BYTES
+            if passed > self._dropped:
+                self._dropped += len(
+                    self._buffer.read(passed - self._dropped))
+            if passed > self._dropped and not finished:
+                return
+
+        size = self._buffer.size()
+        if size < _PREFILL_BYTES and not finished:
+            return
+        self._pending = False
+        if size == 0:
+            return                      # nothing to play from here
 
         try:
             if not self._src.isOpen():
                 self._src.open(QIODevice.OpenModeFlag.ReadOnly)
             self._sink.start(self._src)        # pull mode
+            self._opened_at = now
             self._active = True
         except Exception:
-            pass
+            log.debug("audio: could not start the output", exc_info=True)
 
     def pause(self):
         # Resume is always a fresh play_from with an explicit position, so a
@@ -717,6 +822,7 @@ class AudioController:
 
     def _halt(self):
         self._active = False
+        self._pending = False
 
         if self._decoder is not None:
             self._decoder.stop()

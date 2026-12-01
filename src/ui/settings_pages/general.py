@@ -7,12 +7,8 @@ from ui.settings_pages import SettingsPage
 from ui.settings_widgets import hint
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
-_FRAME_TYPE_OPTIONS = [
-    (QT_TRANSLATE_NOOP("Settings", "None"), "none"),
-    (QT_TRANSLATE_NOOP("Settings", "Thumbnails"), "thumbnails"),
-    (QT_TRANSLATE_NOOP("Settings", "Preview"), "preview"),
-    (QT_TRANSLATE_NOOP("Settings", "Both"), "both"),
-]
+# The picture type (I/P/B) display is set from View > Show Picture Type only;
+# it used to be here as well, the same setting in two places.
 
 _EDIT_MODE_OPTIONS = [
     (QT_TRANSLATE_NOOP("Settings", "Cut Mode"), "cut"),
@@ -65,6 +61,19 @@ class GeneralPage(SettingsPage):
             "which often carry information, still show.")
         ))
 
+        # Opt-in and off by default: most people never need it, since the
+        # saved video joins exactly where the markers are.  Requested by a
+        # user who wanted to watch a join before saving.
+        self._play_across_join = QCheckBox(self.tr('Offer "Play across join"'))
+        self._play_across_join.setChecked(bool(s.get("play_across_join", False)))
+        self.add(self._play_across_join)
+        self.add(hint(
+            self.tr("Adds \"Play across join\" to the scene list's right-click "
+            "menu. It plays the recording from 3 seconds before a join to 3 "
+            "seconds after it, skipping the part you have removed, so you can "
+            "check the programme carries on at the right frame.")
+        ))
+
         self._notify_batch = QCheckBox(
             self.tr("Notify me when a batch finishes"))
         self._notify_batch.setChecked(s.get("notify_batch_done", True))
@@ -108,24 +117,6 @@ class GeneralPage(SettingsPage):
             self.tr("How far the skip controls move through a recording. The buttons' "
             "hover hints update to match. See the User Guide for the keyboard shortcuts "
             "each one uses.")
-        ))
-
-        ft_row = QHBoxLayout()
-        ft_row.addWidget(QLabel(self.tr("Show frame type (I/P/B):")))
-        self._frame_type_display = QComboBox()
-        for label_text, _val in _FRAME_TYPE_OPTIONS:
-            self._frame_type_display.addItem(QCoreApplication.translate("Settings", label_text))
-        current = s.get("frame_type_display", "none")
-        for i, (_label, val) in enumerate(_FRAME_TYPE_OPTIONS):
-            if val == current:
-                self._frame_type_display.setCurrentIndex(i)
-                break
-        ft_row.addStretch(1)
-        ft_row.addWidget(self._frame_type_display)
-        self.add_layout(ft_row)
-        self.add(hint(
-            self.tr("Overlay each frame's picture type (I, P or B) in the top-left "
-            "corner of the thumbnail strip and/or the preview.")
         ))
 
         theme_row = QHBoxLayout()
@@ -188,12 +179,11 @@ class GeneralPage(SettingsPage):
             self._edit_mode.currentIndex()
         ][1]
         settings["show_tooltips"] = self._show_tooltips.isChecked()
+        settings["play_across_join"] = self._play_across_join.isChecked()
         settings["notify_batch_done"] = self._notify_batch.isChecked()
         settings["jump_small_seconds"] = self._jump_small.value()
         settings["jump_medium_seconds"] = self._jump_medium.value()
         settings["jump_large_seconds"] = self._jump_large.value()
-        settings["frame_type_display"] = _FRAME_TYPE_OPTIONS[
-            self._frame_type_display.currentIndex()
-        ][1]
         settings["theme"] = _THEME_OPTIONS[self._theme.currentIndex()][1]
         settings["language"] = self._languages[self._language.currentIndex()][0]
+

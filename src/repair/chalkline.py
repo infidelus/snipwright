@@ -998,13 +998,22 @@ def video_signals(video, duration, workdir, verbose=False, progress_cb=None,
     path = os.path.join(workdir, "frames.raw")
     card_path = os.path.join(workdir, "cards.raw")
 
+    # setparams before the grey scale: FFmpeg 8 compares the source's colour
+    # matrix with the grey output's, and for a source labelled bt709 (some UK
+    # channels are) goes through RGB to convert between them, so the
+    # picture's COLOUR changes its greys - up to 34 levels on a More4
+    # recording.  FFmpeg 6.1 takes the luma alone.  Labelling the frames with
+    # the matrix the scaler assumes for grey makes FFmpeg 8 do the same.  It
+    # changes the label, not the picture, and 6.1's output is byte-identical
+    # with or without it.
     graph = (f"[0:v]split={3 if want_cards else 2}[a][b]"
              f"{'[c]' if want_cards else ''};"
              f"[a]blackdetect=d={BLACK_D}:pic_th={BLACK_PIC}:"
              f"pix_th={BLACK_PIX},"
              f"select='gt(scene,{SCENE_TH})',"
              f"metadata=print:file={scene_name}[v1];"
-             f"[b]fps={FPS},scale={GW}:{GH}[v2]")
+             f"[b]fps={FPS},setparams=colorspace=bt470bg,"
+             f"scale={GW}:{GH}[v2]")
     if want_cards:
         graph += (f";[c]fps={FPS},"
                   f"scale={CARD_W}:{CARD_H}:flags=area[v3]")
@@ -4699,6 +4708,77 @@ def learned_keys(channels, primary):
     return [primary] + [k for k in entry.get("aliases") or [] if k != primary]
 
 
+def _pair_in(store, kind, key, other, store_path):
+    """pair_learned() on one loaded store, in memory.  True if it changed."""
+    ch = store["channels"]
+    mine = learned_key(ch, key, store_path)
+    theirs = learned_key(ch, other, store_path)
+    if mine not in ch and theirs not in ch:
+        return False
+    entry = dict(ch.get(mine) or {})
+    aliases = set(entry.get("aliases") or [])
+    if theirs != mine and theirs in ch:
+        them = ch.pop(theirs)
+        aliases |= set(them.get("aliases") or []) | {theirs}
+        if kind == "adfree":
+            if ((entry.get("adverts") and not entry.get("clean"))
+                    or (them.get("adverts") and not them.get("clean"))):
+                entry["clean"] = []
+                entry["adverts"] = entry.get("adverts") or them.get(
+                    "adverts")
+            else:
+                joined = list(dict.fromkeys(
+                    (entry.get("clean") or []) + (them.get("clean")
+                                                  or [])))
+                entry["clean"] = joined[-ADFREE_KEEP:]
+        else:
+            regimes = dict(entry.get("padding") or {})
+            for reg, held in (them.get("padding") or {}).items():
+                merged = dict(regimes.get(reg) or {})
+                merged.update(held)
+                regimes[reg] = dict(list(merged.items())[-TAIL_KEEP:])
+            entry["padding"] = regimes
+    aliases |= {other}
+    aliases.discard(mine)
+    entry["aliases"] = sorted(aliases)
+    ch[mine] = entry
+    return True
+
+
+def pair_learned_in(adfree, tails, key, other, store_path=LOGO_STORE):
+    """pair_learned() on the two stores already loaded, without saving -
+    for Remembered logos, which shows a join at once but writes it only
+    when the window is saved."""
+    _pair_in(adfree, "adfree", key, other, store_path)
+    _pair_in(tails, "tails", key, other, store_path)
+
+
+def learned_clash(adfree, tails, key, other, store_path=LOGO_STORE):
+    """Whether pairing `key` with `other` would join two channels that each
+    have something learned already - which deserves a question first."""
+    for store in (adfree, tails):
+        ch = store["channels"]
+        mine = learned_key(ch, key, store_path)
+        theirs = learned_key(ch, other, store_path)
+        if mine != theirs and mine in ch and theirs in ch:
+            return True
+    return False
+
+
+def forget_learned_in(adfree, tails, key, store_path=LOGO_STORE):
+    """forget_no_adverts() and forget_end_padding() on loaded stores."""
+    for store in (adfree, tails):
+        ch = store["channels"]
+        ch.pop(learned_key(ch, key, store_path), None)
+
+
+def padding_held_in(channels, key, store_path=LOGO_STORE):
+    """end_padding_held() on a loaded end-padding store's channels."""
+    entry = channels.get(learned_key(channels, key, store_path))
+    regimes = (entry or {}).get("padding") or {}
+    return max((len(v) for v in regimes.values()), default=0)
+
+
 def pair_learned(key, other, store_path=LOGO_STORE):
     """Treat `other` as the same channel as `key` in both learned stores -
     typed into a row of Remembered logos.  An entry `other` already has is
@@ -4707,39 +4787,8 @@ def pair_learned(key, other, store_path=LOGO_STORE):
     for path, kind in ((adfree_store_path(store_path), "adfree"),
                        (tail_store_path(store_path), "tails")):
         store = load_adfree(path)
-        ch = store["channels"]
-        mine = learned_key(ch, key, store_path)
-        theirs = learned_key(ch, other, store_path)
-        if mine not in ch and theirs not in ch:
-            continue
-        entry = dict(ch.get(mine) or {})
-        aliases = set(entry.get("aliases") or [])
-        if theirs != mine and theirs in ch:
-            them = ch.pop(theirs)
-            aliases |= set(them.get("aliases") or []) | {theirs}
-            if kind == "adfree":
-                if ((entry.get("adverts") and not entry.get("clean"))
-                        or (them.get("adverts") and not them.get("clean"))):
-                    entry["clean"] = []
-                    entry["adverts"] = entry.get("adverts") or them.get(
-                        "adverts")
-                else:
-                    joined = list(dict.fromkeys(
-                        (entry.get("clean") or []) + (them.get("clean")
-                                                      or [])))
-                    entry["clean"] = joined[-ADFREE_KEEP:]
-            else:
-                regimes = dict(entry.get("padding") or {})
-                for reg, held in (them.get("padding") or {}).items():
-                    merged = dict(regimes.get(reg) or {})
-                    merged.update(held)
-                    regimes[reg] = dict(list(merged.items())[-TAIL_KEEP:])
-                entry["padding"] = regimes
-        aliases |= {other}
-        aliases.discard(mine)
-        entry["aliases"] = sorted(aliases)
-        ch[mine] = entry
-        save_adfree(store, path)
+        if _pair_in(store, kind, key, other, store_path):
+            save_adfree(store, path)
 
 
 def note_end_padding(key, video, cuts, duration, store_path=LOGO_STORE):
@@ -4910,10 +4959,8 @@ def forget_end_padding(key, store_path=LOGO_STORE):
 def end_padding_held(key, store_path=LOGO_STORE):
     """How many corrected end paddings a channel has, under its most used
     padding setting - for showing progress towards TAIL_MIN_SEEN."""
-    channels = load_adfree(tail_store_path(store_path))["channels"]
-    entry = channels.get(learned_key(channels, key, store_path))
-    regimes = (entry or {}).get("padding") or {}
-    return max((len(v) for v in regimes.values()), default=0)
+    return padding_held_in(load_adfree(tail_store_path(store_path))
+                           ["channels"], key, store_path)
 
 
 def keep_padding_only(breaks, end):
@@ -5060,7 +5107,26 @@ def channel_label(key, store_path=LOGO_STORE):
         cstore = load_cards(card_store_path(store_path))
         entry = next((e for e in cstore.get("channels", [])
                       if key in e.get("keys", [])), None)
-    return (store_display_name(entry) if entry else "") or key
+    name = store_display_name(entry) if entry else ""
+    if name:
+        return name
+    # A channel with no logo and no ident - BBC Three, say - is paired with
+    # its name only in the no-adverts and end-padding stores, where the
+    # Adverts column of Remembered logos files the pairing.  Without this
+    # its learning message said "sid:17920" though the user had named it
+    # (reported 2026-11-24).
+    for path in (adfree_store_path(store_path), tail_store_path(store_path)):
+        try:
+            channels = load_adfree(path)["channels"]
+        except Exception:
+            continue
+        primary = learned_key(channels, key, store_path)
+        if primary not in channels:
+            continue
+        for other in learned_keys(channels, primary):
+            if other and not other.startswith("sid:"):
+                return other
+    return key
 
 
 # --- programme markers (item 1z) --------------------------------------------

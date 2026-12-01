@@ -241,7 +241,7 @@
     </message>
     <message>
         <location filename="../ui/batch_manager.py" line="61"/>
-        <location filename="../ui/batch_manager.py" line="808"/>
+        <location filename="../ui/batch_manager.py" line="819"/>
         <source>Queued</source>
         <translation>In der Warteschlange</translation>
     </message>
@@ -266,7 +266,7 @@
         <translation>Überprüfung erforderlich</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="1020"/>
+        <location filename="../ui/batch_manager.py" line="1031"/>
         <source>Working</source>
         <translation>In Arbeit</translation>
     </message>
@@ -280,9 +280,9 @@
     <name>BatchManagerDialog</name>
     <message>
         <location filename="../ui/batch_manager.py" line="152"/>
-        <location filename="../ui/batch_manager.py" line="920"/>
-        <location filename="../ui/batch_manager.py" line="927"/>
-        <location filename="../ui/batch_manager.py" line="934"/>
+        <location filename="../ui/batch_manager.py" line="931"/>
+        <location filename="../ui/batch_manager.py" line="938"/>
+        <location filename="../ui/batch_manager.py" line="945"/>
         <source>Batch Manager</source>
         <translation>Stapelverwaltung</translation>
     </message>
@@ -338,9 +338,9 @@
     </message>
     <message>
         <location filename="../ui/batch_manager.py" line="273"/>
-        <location filename="../ui/batch_manager.py" line="515"/>
-        <location filename="../ui/batch_manager.py" line="563"/>
-        <location filename="../ui/batch_manager.py" line="579"/>
+        <location filename="../ui/batch_manager.py" line="524"/>
+        <location filename="../ui/batch_manager.py" line="572"/>
+        <location filename="../ui/batch_manager.py" line="588"/>
         <source>Add from Watch Folder</source>
         <translation>Aus Überwachungsordner hinzufügen</translation>
     </message>
@@ -351,7 +351,7 @@
     </message>
     <message>
         <location filename="../ui/batch_manager.py" line="279"/>
-        <location filename="../ui/batch_manager.py" line="645"/>
+        <location filename="../ui/batch_manager.py" line="654"/>
         <source>Remove</source>
         <translation>Entfernen</translation>
     </message>
@@ -382,8 +382,8 @@
     </message>
     <message>
         <location filename="../ui/batch_manager.py" line="325"/>
-        <location filename="../ui/batch_manager.py" line="941"/>
-        <location filename="../ui/batch_manager.py" line="953"/>
+        <location filename="../ui/batch_manager.py" line="952"/>
+        <location filename="../ui/batch_manager.py" line="964"/>
         <source>Start</source>
         <translation>Starten</translation>
     </message>
@@ -393,12 +393,12 @@
         <translation>Schließen</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="412"/>
+        <location filename="../ui/batch_manager.py" line="421"/>
         <source>No favourite folders set</source>
         <translation>Keine Favoriten-Ordner festgelegt</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="409"/>
+        <location filename="../ui/batch_manager.py" line="418"/>
         <source>%s (not available)</source>
         <translation>%s (nicht verfügbar)</translation>
     </message>
@@ -408,42 +408,42 @@
         <translation>Ordner</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="388"/>
+        <location filename="../ui/batch_manager.py" line="397"/>
         <source>Default</source>
         <translation>Standard</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="390"/>
+        <location filename="../ui/batch_manager.py" line="399"/>
         <source>Uses the batch&apos;s output folder. Choose a favourite to send this one job somewhere else.</source>
         <translation>Verwendet den Ausgabeordner des Stapels. Wähle einen Favoriten, um nur diesen einen Auftrag woanders zu speichern.</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="394"/>
+        <location filename="../ui/batch_manager.py" line="403"/>
         <source>Default (batch output folder)</source>
         <translation>Standard (Ausgabeordner des Stapels)</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="430"/>
+        <location filename="../ui/batch_manager.py" line="439"/>
         <source>Output Folder</source>
         <translation>Ausgabeordner</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="451"/>
+        <location filename="../ui/batch_manager.py" line="460"/>
         <source>%s (missing)</source>
         <translation>%s (fehlt)</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="487"/>
+        <location filename="../ui/batch_manager.py" line="496"/>
         <source>…and %d more</source>
         <translation>…und %d weitere</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="490"/>
+        <location filename="../ui/batch_manager.py" line="499"/>
         <source>Add Projects</source>
         <translation>Projekte hinzufügen</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="491"/>
+        <location filename="../ui/batch_manager.py" line="500"/>
         <source>%d of the selected projects are already in the queue:
 
 %s
@@ -456,7 +456,7 @@ Add them again?</source>
 Erneut hinzufügen?</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="495"/>
+        <location filename="../ui/batch_manager.py" line="504"/>
         <source>&quot;%s&quot; is already in the queue.
 
 Add it again?</source>
@@ -465,37 +465,37 @@ Add it again?</source>
 Erneut hinzufügen?</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="516"/>
+        <location filename="../ui/batch_manager.py" line="525"/>
         <source>The watch output folder doesn&apos;t exist yet. Set it up in the Snipwright Watcher first.</source>
         <translation>Der Überwachungs-Ausgabeordner existiert noch nicht. Richten Sie ihn zuerst im Snipwright Watcher ein.</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="564"/>
+        <location filename="../ui/batch_manager.py" line="573"/>
         <source>No new projects in the watch folder — everything there is already in the queue.</source>
         <translation>Keine neuen Projekte im Überwachungsordner — alles dort befindet sich bereits in der Warteschlange.</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="571"/>
+        <location filename="../ui/batch_manager.py" line="580"/>
         <source>Added %d project(s) from the watch folder. They&apos;re queued and stopped — review each with Edit, then Start.</source>
         <translation>%d Projekt(e) aus dem Überwachungsordner hinzugefügt. Sie befinden sich gestoppt in der Warteschlange — prüfen Sie jedes mit Bearbeiten und starten Sie dann.</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="576"/>
+        <location filename="../ui/batch_manager.py" line="585"/>
         <source>Skipped %d already in the queue.</source>
         <translation>%d übersprungen, die bereits in der Warteschlange sind.</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="596"/>
+        <location filename="../ui/batch_manager.py" line="605"/>
         <source>Working from:  %s</source>
         <translation>Arbeitet von:  %s</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="618"/>
+        <location filename="../ui/batch_manager.py" line="627"/>
         <source>Stop export</source>
         <translation>Export stoppen</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="619"/>
+        <location filename="../ui/batch_manager.py" line="628"/>
         <source>%d export(s) are still being written in the background:
 
 %s
@@ -512,116 +512,116 @@ Beim Stoppen wird die unfertige Datei verworfen. Die Zeilen verschwinden erst, w
 Stoppen?</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="646"/>
+        <location filename="../ui/batch_manager.py" line="655"/>
         <source>That file is being processed right now. Stop the batch first if you want to remove it.</source>
         <translation>Diese Datei wird gerade verarbeitet. Beenden Sie zuerst die Stapelverarbeitung, wenn Sie sie entfernen möchten.</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="718"/>
+        <location filename="../ui/batch_manager.py" line="727"/>
         <source>Drag to move this job up or down</source>
         <translation>Ziehen, um diesen Job nach oben oder unten zu verschieben</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="752"/>
+        <location filename="../ui/batch_manager.py" line="762"/>
         <source>Edit…</source>
         <translation>Bearbeiten…</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="795"/>
+        <location filename="../ui/batch_manager.py" line="806"/>
         <source>Exporting… %d%%</source>
         <translation>Exportiert… %d %%</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="797"/>
+        <location filename="../ui/batch_manager.py" line="808"/>
         <source>Running… %d%%</source>
         <translation>Läuft… %d%%</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="799"/>
+        <location filename="../ui/batch_manager.py" line="810"/>
         <source>Needs review — Edit to repair &amp; confirm</source>
         <translation>Überprüfung erforderlich — Bearbeiten zum Reparieren &amp; Bestätigen</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="804"/>
+        <location filename="../ui/batch_manager.py" line="815"/>
         <source>Done - profile “%s” not found, “%s” used</source>
         <translation>Fertig - Profil „%s“ nicht gefunden, „%s“ verwendet</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="839"/>
         <location filename="../ui/batch_manager.py" line="850"/>
+        <location filename="../ui/batch_manager.py" line="861"/>
         <source>Edit</source>
         <translation>Bearbeiten</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="881"/>
+        <location filename="../ui/batch_manager.py" line="892"/>
         <source>Stop Batch</source>
         <translation>Stapelverarbeitung beenden</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="882"/>
+        <location filename="../ui/batch_manager.py" line="893"/>
         <source>Stop processing the queue?</source>
         <translation>Verarbeitung der Warteschlange beenden?</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="884"/>
+        <location filename="../ui/batch_manager.py" line="895"/>
         <source>The job that&apos;s currently running can be finished first, or stopped straight away and left unfinished.</source>
         <translation>Der gerade laufende Auftrag kann zuerst abgeschlossen oder sofort beendet und unvollendet gelassen werden.</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="891"/>
+        <location filename="../ui/batch_manager.py" line="902"/>
         <source>This affects the batch only. An export sent here from the editor keeps running either way - to stop that, select its row and press Remove.</source>
         <translation>Das betrifft nur den Stapel. Ein aus dem Editor hierher gesendeter Export läuft in beiden Fällen weiter – um ihn zu stoppen, wähle seine Zeile aus und drücke „Entfernen“.</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="897"/>
+        <location filename="../ui/batch_manager.py" line="908"/>
         <source>Finish current file, then stop</source>
         <translation>Aktuelle Datei abschließen, dann beenden</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="899"/>
+        <location filename="../ui/batch_manager.py" line="910"/>
         <source>Stop now</source>
         <translation>Sofort beenden</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="900"/>
+        <location filename="../ui/batch_manager.py" line="911"/>
         <source>Keep going</source>
         <translation>Fortfahren</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="907"/>
-        <location filename="../ui/batch_manager.py" line="961"/>
+        <location filename="../ui/batch_manager.py" line="918"/>
+        <location filename="../ui/batch_manager.py" line="972"/>
         <source>Stopping after the current file…</source>
         <translation>Beenden nach der aktuellen Datei…</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="791"/>
-        <location filename="../ui/batch_manager.py" line="912"/>
+        <location filename="../ui/batch_manager.py" line="802"/>
+        <location filename="../ui/batch_manager.py" line="923"/>
         <source>Stopping…</source>
         <translation>Wird beendet…</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="920"/>
+        <location filename="../ui/batch_manager.py" line="931"/>
         <source>Add at least one project first.</source>
         <translation>Fügen Sie zuerst mindestens ein Projekt hinzu.</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="935"/>
+        <location filename="../ui/batch_manager.py" line="946"/>
         <source>Every job is already done. Add more, or use Clear Finished.</source>
         <translation>Alle Aufträge sind bereits erledigt. Fügen Sie weitere hinzu oder nutzen Sie „Abgeschlossene leeren“.</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="941"/>
-        <location filename="../ui/batch_manager.py" line="953"/>
+        <location filename="../ui/batch_manager.py" line="952"/>
+        <location filename="../ui/batch_manager.py" line="964"/>
         <source>Stop</source>
         <translation>Stoppen</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="964"/>
+        <location filename="../ui/batch_manager.py" line="975"/>
         <source>Batch running…</source>
         <translation>Stapelverarbeitung läuft…</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="1043"/>
+        <location filename="../ui/batch_manager.py" line="1054"/>
         <source>%s left</source>
         <translation>noch %s</translation>
     </message>
@@ -634,13 +634,13 @@ Stoppen?</translation>
         <translation type="vanished">Abgeschlossen</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="1076"/>
-        <location filename="../ui/batch_manager.py" line="1085"/>
+        <location filename="../ui/batch_manager.py" line="1087"/>
+        <location filename="../ui/batch_manager.py" line="1096"/>
         <source>Batch finished</source>
         <translation>Stapelverarbeitung abgeschlossen</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="840"/>
+        <location filename="../ui/batch_manager.py" line="851"/>
         <source>The project file no longer exists:
 
 %s</source>
@@ -649,12 +649,12 @@ Stoppen?</translation>
 %s</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="1070"/>
+        <location filename="../ui/batch_manager.py" line="1081"/>
         <source>%(head)s - %(counts)s.</source>
         <translation>%(head)s - %(counts)s.</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="1077"/>
+        <location filename="../ui/batch_manager.py" line="1088"/>
         <source>%(summary)s
 
 %(held)d file(s) need repairing before they can be cut. Click Edit on each to run Quick Stream Fix and confirm the cut points, then run the batch again.</source>
@@ -663,7 +663,7 @@ Stoppen?</translation>
 %(held)d Datei(en) müssen repariert werden, bevor sie geschnitten werden können. Klicken Sie bei jeder auf Bearbeiten, um die Schnelle Stream-Reparatur auszuführen und die Schnittpunkte zu bestätigen, und starten Sie den Stapel dann erneut.</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="1086"/>
+        <location filename="../ui/batch_manager.py" line="1097"/>
         <source>%s
 
 See the Status column for what went wrong with the failed jobs.</source>
@@ -672,17 +672,17 @@ See the Status column for what went wrong with the failed jobs.</source>
 In der Spalte „Status“ steht, was bei den fehlgeschlagenen Aufträgen schiefgegangen ist.</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="928"/>
+        <location filename="../ui/batch_manager.py" line="939"/>
         <source>%d job(s) are waiting for review. Click Edit on each to repair and confirm the cuts, then run the batch again.</source>
         <translation>%d Auftrag/Aufträge warten auf Ihre Prüfung. Klicken Sie bei jedem auf Bearbeiten, um zu reparieren und die Schnitte zu bestätigen, und starten Sie den Stapel dann erneut.</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="991"/>
+        <location filename="../ui/batch_manager.py" line="1002"/>
         <source>Processing %(index)d of %(total)d: %(name)s</source>
         <translation>%(index)d von %(total)d wird verarbeitet: %(name)s</translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="851"/>
+        <location filename="../ui/batch_manager.py" line="862"/>
         <source>This is a joined video queued from the Joiner. To change it, remove it from the queue, edit the Joiner list and queue it again.</source>
         <translation>Dies ist ein aus dem Joiner eingereihtes, zusammengefügtes Video. Um es zu ändern, entferne es aus der Warteschlange, bearbeite die Joiner-Liste und reihe sie erneut ein.</translation>
     </message>
@@ -1072,132 +1072,132 @@ In der Spalte „Status“ steht, was bei den fehlgeschlagenen Aufträgen schief
 <context>
     <name>ExportNotes</name>
     <message>
-        <location filename="../export/exporter.py" line="3876"/>
+        <location filename="../export/exporter.py" line="3877"/>
         <source>%s - see logs</source>
         <translation>%s – siehe Protokoll</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3882"/>
+        <location filename="../export/exporter.py" line="3883"/>
         <source>%d subtitle track not carried over</source>
         <translation>%d Untertitelspur nicht übernommen</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3883"/>
+        <location filename="../export/exporter.py" line="3884"/>
         <source>%d subtitle tracks not carried over</source>
         <translation>%d Untertitelspuren nicht übernommen</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3886"/>
+        <location filename="../export/exporter.py" line="3887"/>
         <source>%d subtitle track could not be copied</source>
         <translation>%d Untertitelspur konnte nicht kopiert werden</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3887"/>
+        <location filename="../export/exporter.py" line="3888"/>
         <source>%d subtitle tracks could not be copied</source>
         <translation>%d Untertitelspuren konnten nicht kopiert werden</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3890"/>
+        <location filename="../export/exporter.py" line="3891"/>
         <source>%d audio track could not be written</source>
         <translation>%d Audiospur konnte nicht geschrieben werden</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3891"/>
+        <location filename="../export/exporter.py" line="3892"/>
         <source>%d audio tracks could not be written</source>
         <translation>%d Audiospuren konnten nicht geschrieben werden</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3894"/>
+        <location filename="../export/exporter.py" line="3895"/>
         <source>%d silent audio track not carried over</source>
         <translation>%d stumme Audiospur nicht übernommen</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3895"/>
+        <location filename="../export/exporter.py" line="3896"/>
         <source>%d silent audio tracks not carried over</source>
         <translation>%d stumme Audiospuren nicht übernommen</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3898"/>
+        <location filename="../export/exporter.py" line="3899"/>
         <source>%d audio-description track not carried over</source>
         <translation>%d Audiodeskriptionsspur nicht übernommen</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3899"/>
+        <location filename="../export/exporter.py" line="3900"/>
         <source>%d audio-description tracks not carried over</source>
         <translation>%d Audiodeskriptionsspuren nicht übernommen</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3902"/>
+        <location filename="../export/exporter.py" line="3903"/>
         <source>%d empty audio track skipped</source>
         <translation>%d leere Audiospur übersprungen</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3903"/>
+        <location filename="../export/exporter.py" line="3904"/>
         <source>%d empty audio tracks skipped</source>
         <translation>%d leere Audiospuren übersprungen</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3906"/>
+        <location filename="../export/exporter.py" line="3907"/>
         <source>%d audio track missing</source>
         <translation>%d Audiospur fehlt</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3907"/>
+        <location filename="../export/exporter.py" line="3908"/>
         <source>%d audio tracks missing</source>
         <translation>%d Audiospuren fehlen</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3909"/>
+        <location filename="../export/exporter.py" line="3910"/>
         <source>a few audio frames were re-encoded</source>
         <translation>einige Audio-Frames wurden neu kodiert</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3910"/>
+        <location filename="../export/exporter.py" line="3911"/>
         <source>audio missing from the MP4</source>
         <translation>Audio fehlt in der MP4</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3911"/>
+        <location filename="../export/exporter.py" line="3912"/>
         <source>audio missing from the MKV</source>
         <translation>Audio fehlt in der MKV</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3912"/>
+        <location filename="../export/exporter.py" line="3913"/>
         <source>the MKV&apos;s audio may not play</source>
         <translation>Das Audio der MKV wird möglicherweise nicht abgespielt</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3913"/>
+        <location filename="../export/exporter.py" line="3914"/>
         <source>audio adjustment not applied</source>
         <translation>Audioanpassung nicht angewendet</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3914"/>
+        <location filename="../export/exporter.py" line="3915"/>
         <source>output has no audio</source>
         <translation>Ausgabe hat kein Audio</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3915"/>
+        <location filename="../export/exporter.py" line="3916"/>
         <source>repackaged audio</source>
         <translation>Audio neu verpackt</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3916"/>
+        <location filename="../export/exporter.py" line="3917"/>
         <source>cover picture not carried over</source>
         <translation>Titelbild nicht übernommen</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3917"/>
+        <location filename="../export/exporter.py" line="3918"/>
         <source>output ~%.1fs shorter than the edit</source>
         <translation>Ausgabe ~%.1f s kürzer als der Schnitt</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3918"/>
+        <location filename="../export/exporter.py" line="3919"/>
         <source>output ~%.1fs longer than the edit</source>
         <translation>Ausgabe ~%.1f s länger als der Schnitt</translation>
     </message>
     <message>
-        <location filename="../export/exporter.py" line="3919"/>
+        <location filename="../export/exporter.py" line="3920"/>
         <source>video could not be re-encoded - the file is in the original codec, not the one the profile asked for</source>
         <translation>Video konnte nicht neu kodiert werden – die Datei liegt im Originalcodec vor, nicht in dem vom Profil verlangten</translation>
     </message>
@@ -1830,102 +1830,110 @@ Failed %d.</source>
 <context>
     <name>GeneralPage</name>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="39"/>
+        <location filename="../ui/settings_pages/general.py" line="35"/>
         <source>Editing mode:</source>
         <translation>Bearbeitungsmodus:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="53"/>
+        <location filename="../ui/settings_pages/general.py" line="49"/>
         <source>Cut Mode starts with the whole programme selected and you cut the unwanted parts out of it. Scene Mode starts with nothing selected and you mark the parts you want to keep. Switching updates the buttons and scene list at once; the next video you open starts in the new mode.</source>
         <translation>Im Schnittmodus ist zunächst die gesamte Sendung ausgewählt und Sie schneiden die unerwünschten Teile heraus. Im Szenenmodus ist zunächst nichts ausgewählt und Sie markieren die Teile, die Sie behalten möchten. Ein Wechsel aktualisiert die Schaltflächen und die Szenenliste sofort; das nächste geöffnete Video startet im neuen Modus.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="92"/>
+        <location filename="../ui/settings_pages/general.py" line="101"/>
         <source> seconds</source>
         <translation> Sekunden</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="102"/>
+        <location filename="../ui/settings_pages/general.py" line="111"/>
         <source>Reset skip distances</source>
         <translation>Sprungweiten zurücksetzen</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="85"/>
+        <location filename="../ui/settings_pages/general.py" line="94"/>
         <source>Short skip (keyboard only):</source>
         <translation>Kurzer Sprung (nur Tastatur):</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="59"/>
+        <location filename="../ui/settings_pages/general.py" line="55"/>
         <source>Show tooltips in the editor window</source>
         <translation>Tooltips im Editorfenster anzeigen</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="63"/>
+        <location filename="../ui/settings_pages/general.py" line="59"/>
         <source>Hover hints on the editor&apos;s buttons, time boxes and Charms bar. Turn off once you know the controls. Tooltips in other windows, which often carry information, still show.</source>
         <translation>Kurzinfos für die Schaltflächen, Zeitfelder und die Charms-Leiste des Editors. Schalten Sie sie aus, sobald Sie die Bedienelemente kennen. Tooltips in anderen Fenstern, die oft Informationen enthalten, werden weiterhin angezeigt.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="69"/>
+        <location filename="../ui/settings_pages/general.py" line="67"/>
+        <source>Offer &quot;Play across join&quot;</source>
+        <translation>„Über den Übergang abspielen“ anbieten</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_pages/general.py" line="71"/>
+        <source>Adds &quot;Play across join&quot; to the scene list&apos;s right-click menu. It plays the recording from 3 seconds before a join to 3 seconds after it, skipping the part you have removed, so you can check the programme carries on at the right frame.</source>
+        <translation>Fügt dem Rechtsklickmenü der Szenenliste „Über den Übergang abspielen“ hinzu. Die Aufnahme läuft von 3 Sekunden vor einem Übergang bis 3 Sekunden danach und überspringt dabei den entfernten Teil, sodass Sie prüfen können, ob die Sendung am richtigen Bild weitergeht.</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_pages/general.py" line="78"/>
         <source>Notify me when a batch finishes</source>
         <translation>Benachrichtigen, wenn ein Stapel fertig ist</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="73"/>
+        <location filename="../ui/settings_pages/general.py" line="82"/>
         <source>A desktop notification when the Batch Manager runs out of jobs, or finishes stopping after you asked it to - with how many were done, need review or failed. It arrives even if the Batch Manager window is closed.</source>
         <translation>Eine Desktop-Benachrichtigung, wenn dem Batch-Manager die Jobs ausgehen oder er nach Ihrer Aufforderung fertig angehalten hat – mit der Zahl der erledigten, zu prüfenden und fehlgeschlagenen Jobs. Sie kommt auch an, wenn das Batch-Manager-Fenster geschlossen ist.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="87"/>
+        <location filename="../ui/settings_pages/general.py" line="96"/>
         <source>Medium skip (inner buttons):</source>
         <translation>Mittlerer Sprung (innere Schaltflächen):</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="89"/>
+        <location filename="../ui/settings_pages/general.py" line="98"/>
         <source>Long skip (outer buttons):</source>
         <translation>Langer Sprung (äußere Schaltflächen):</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="108"/>
+        <location filename="../ui/settings_pages/general.py" line="117"/>
         <source>How far the skip controls move through a recording. The buttons&apos; hover hints update to match. See the User Guide for the keyboard shortcuts each one uses.</source>
         <translation>Wie weit sich die Sprungsteuerung durch eine Aufnahme bewegt. Die Kurzinfos der Schaltflächen passen sich an. Die zugehörigen Tastenkürzel finden Sie im Benutzerhandbuch.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="114"/>
         <source>Show frame type (I/P/B):</source>
-        <translation>Bildtyp anzeigen (I/P/B):</translation>
+        <translation type="vanished">Bildtyp anzeigen (I/P/B):</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="127"/>
         <source>Overlay each frame&apos;s picture type (I, P or B) in the top-left corner of the thumbnail strip and/or the preview.</source>
-        <translation>Blendet den Bildtyp (I, P oder B) jedes Frames in der oberen linken Ecke der Miniaturansicht und/oder der Vorschau ein.</translation>
+        <translation type="vanished">Blendet den Bildtyp (I, P oder B) jedes Frames in der oberen linken Ecke der Miniaturansicht und/oder der Vorschau ein.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="132"/>
+        <location filename="../ui/settings_pages/general.py" line="123"/>
         <source>Theme:</source>
         <translation>Design:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="145"/>
+        <location filename="../ui/settings_pages/general.py" line="136"/>
         <source>Follow the desktop&apos;s own colours, or pin a look for Snipwright: Light or Dark as it has always been, or the Modern look with rounded controls, more spacing and a blue accent - light or dark to match the desktop, or pinned to either. The editor&apos;s timeline and thumbnail bars stay dark in every theme. The change applies straight away.</source>
         <translation>Folgt den Farben des Desktops oder legt ein Erscheinungsbild für Snipwright fest: Hell oder Dunkel wie bisher, oder das moderne Aussehen mit abgerundeten Bedienelementen, mehr Abstand und blauer Akzentfarbe - hell oder dunkel passend zum Desktop oder fest auf eines von beiden. Die Zeitleiste und die Miniaturansichten des Editors bleiben in jedem Design dunkel. Die Änderung wird sofort angewendet.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="154"/>
+        <location filename="../ui/settings_pages/general.py" line="145"/>
         <source>Language:</source>
         <translation>Sprache:</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="169"/>
+        <location filename="../ui/settings_pages/general.py" line="160"/>
         <source>The interface language. English is built in; other languages appear here once their translation file is added to the translations folder. Takes effect after a restart.</source>
         <translation>Die Benutzeroberflächensprache. Englisch ist standardmäßig integriert; andere Sprachen erscheinen hier, sobald ihre Übersetzungsdatei dem Ordner „translations“ hinzugefügt wurde. Wird nach einem Neustart wirksam.</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="174"/>
+        <location filename="../ui/settings_pages/general.py" line="165"/>
         <source>Restore default window size</source>
         <translation>Standardfenstergröße wiederherstellen</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="177"/>
+        <location filename="../ui/settings_pages/general.py" line="168"/>
         <source>Un-maximise and reset the window to its default size.</source>
         <translation>Maximierung aufheben und das Fenster auf seine Standardgröße zurücksetzen.</translation>
     </message>
@@ -2501,12 +2509,13 @@ Ja = anhängen,  Nein = aktuelle Liste ersetzen.</translation>
 <context>
     <name>LogoStoreDialog</name>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="246"/>
-        <location filename="../ui/logo_store_dialog.py" line="914"/>
-        <location filename="../ui/logo_store_dialog.py" line="1043"/>
-        <location filename="../ui/logo_store_dialog.py" line="1070"/>
-        <location filename="../ui/logo_store_dialog.py" line="1097"/>
-        <location filename="../ui/logo_store_dialog.py" line="1216"/>
+        <location filename="../ui/logo_store_dialog.py" line="250"/>
+        <location filename="../ui/logo_store_dialog.py" line="762"/>
+        <location filename="../ui/logo_store_dialog.py" line="972"/>
+        <location filename="../ui/logo_store_dialog.py" line="1101"/>
+        <location filename="../ui/logo_store_dialog.py" line="1128"/>
+        <location filename="../ui/logo_store_dialog.py" line="1155"/>
+        <location filename="../ui/logo_store_dialog.py" line="1275"/>
         <source>Remembered logos</source>
         <translation>Gemerkte Logos</translation>
     </message>
@@ -2515,73 +2524,73 @@ Ja = anhängen,  Nein = aktuelle Liste ersetzen.</translation>
         <translation type="vanished">Chalkline lernt das Logo eines Senders, wenn Sie eine Erkennung korrigieren und das Projekt speichern. Ein Aufnahmegerät, das den Sendernamen speichert, liefert hier einen Namen; eines, das die Dienstnummer speichert, liefert eine Nummer. Es ist derselbe Sender, doch Snipwright kann das nicht erkennen – ergänzen Sie die fehlende Hälfte einer Zeile, und das Logo wird für Aufnahmen aus beiden Quellen verwendet.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="290"/>
+        <location filename="../ui/logo_store_dialog.py" line="300"/>
         <source>Logo</source>
         <translation>Logo</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="290"/>
+        <location filename="../ui/logo_store_dialog.py" line="300"/>
         <source>Channel</source>
         <translation>Sender</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="290"/>
+        <location filename="../ui/logo_store_dialog.py" line="300"/>
         <source>Service ID</source>
         <translation>Dienst-ID</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="291"/>
+        <location filename="../ui/logo_store_dialog.py" line="301"/>
         <source>Mask</source>
         <translation>Maske</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="291"/>
+        <location filename="../ui/logo_store_dialog.py" line="301"/>
         <source>Contrast</source>
         <translation>Kontrast</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="292"/>
+        <location filename="../ui/logo_store_dialog.py" line="302"/>
         <source>Adverts</source>
         <translation>Werbung</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="312"/>
-        <location filename="../ui/logo_store_dialog.py" line="726"/>
+        <location filename="../ui/logo_store_dialog.py" line="322"/>
+        <location filename="../ui/logo_store_dialog.py" line="786"/>
         <source>Forget</source>
         <translation>Verwerfen</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="455"/>
+        <location filename="../ui/logo_store_dialog.py" line="465"/>
         <source>Chalkline learned a logo while this window was open, and it has been added to the list: %s</source>
         <translation>Chalkline hat ein Logo gelernt, während dieses Fenster geöffnet war; es wurde der Liste hinzugefügt: %s</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="507"/>
+        <location filename="../ui/logo_store_dialog.py" line="545"/>
         <source>%(count)dpx %(kind)s</source>
         <translation>%(count)dpx %(kind)s</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="510"/>
+        <location filename="../ui/logo_store_dialog.py" line="548"/>
         <source>%(logo)s, best of %(held)d</source>
         <translation>%(logo)s, bestes von %(held)d</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="520"/>
+        <location filename="../ui/logo_store_dialog.py" line="558"/>
         <source>%(count)dpx: %(seen)d project(s), %(false)d invented break(s)</source>
         <translation>%(count)dpx: %(seen)d Projekt(e), %(false)d erfundene Unterbrechung(en)</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="528"/>
+        <location filename="../ui/logo_store_dialog.py" line="566"/>
         <source> - in use</source>
         <translation> – in Verwendung</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="560"/>
+        <location filename="../ui/logo_store_dialog.py" line="598"/>
         <source>Nothing learned yet. Correct a detection and save the project, and the channel&apos;s logo will appear here.</source>
         <translation>Noch nichts gelernt. Korrigieren Sie eine Erkennung und speichern Sie das Projekt, dann erscheint das Logo des Senders hier.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="590"/>
+        <location filename="../ui/logo_store_dialog.py" line="628"/>
         <source>Settled</source>
         <translation>Gefestigt</translation>
     </message>
@@ -2594,12 +2603,12 @@ Ja = anhängen,  Nein = aktuelle Liste ersetzen.</translation>
         <translation type="vanished">%(n)d von %(need)d bestätigten Speicherungen: Nachdem %(need)d korrigierte Projekte in Folge dieses Logo bestätigt haben, gilt der Sender als gefestigt und lernt nur noch bei jedem %(every)d. Projekt.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="882"/>
+        <location filename="../ui/logo_store_dialog.py" line="940"/>
         <source>A logo needs at least one of Channel or Service ID. Use Forget to remove it entirely.</source>
         <translation>Ein Logo braucht mindestens einen Eintrag unter Sender oder Dienst-ID. Verwenden Sie „Verwerfen“, um es vollständig zu entfernen.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="916"/>
+        <location filename="../ui/logo_store_dialog.py" line="974"/>
         <source>“%s” already has a logo of its own. Joining them keeps both logos under the one name, and Snipwright uses whichever does better on the projects you correct.
 
 Join them?</source>
@@ -2608,29 +2617,43 @@ Join them?</source>
 Zusammenführen?</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="968"/>
+        <location filename="../ui/logo_store_dialog.py" line="1026"/>
         <source>The entries could not be joined - the list had changed. Try again.</source>
         <translation>Die Einträge konnten nicht zusammengeführt werden – die Liste hatte sich geändert. Versuchen Sie es erneut.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="999"/>
+        <location filename="../ui/logo_store_dialog.py" line="1057"/>
         <source>Joined into one entry holding %(held)d logo(s), using the %(use)dpx one for now. Correct a detection on this channel and save it, and the better logo will be chosen on the evidence.</source>
         <translation>Zu einem Eintrag mit %(held)d Logo(s) zusammengeführt; vorerst wird das %(use)dpx-Logo verwendet. Korrigieren Sie eine Erkennung bei diesem Sender und speichern Sie sie, dann wird das bessere Logo anhand der Belege gewählt.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="840"/>
-        <location filename="../ui/logo_store_dialog.py" line="1113"/>
-        <location filename="../ui/logo_store_dialog.py" line="1134"/>
+        <location filename="../ui/logo_store_dialog.py" line="898"/>
+        <location filename="../ui/logo_store_dialog.py" line="1171"/>
+        <location filename="../ui/logo_store_dialog.py" line="1192"/>
         <source>this channel</source>
         <translation>dieser Sender</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="1116"/>
+        <location filename="../ui/logo_store_dialog.py" line="764"/>
+        <source>“%(b)s” already has learned data of its own. Joining it with “%(a)s” adds together what both have learned about adverts and end padding, as one channel.
+
+Join them? Nothing is changed until you press Save.</source>
+        <translation>„%(b)s“ hat bereits eigene gelernte Daten. Beim Zusammenführen mit „%(a)s“ wird zusammengelegt, was beide über Werbung und das Ende von Aufnahmen gelernt haben, als ein Sender.
+
+Zusammenführen? Geändert wird erst, wenn Sie auf Speichern klicken.</translation>
+    </message>
+    <message>
+        <location filename="../ui/logo_store_dialog.py" line="778"/>
+        <source>Paired: %(a)s and %(b)s. Press Save to keep this.</source>
+        <translation>Verbunden: %(a)s und %(b)s. Klicken Sie auf Speichern, um das zu übernehmen.</translation>
+    </message>
+    <message>
+        <location filename="../ui/logo_store_dialog.py" line="1174"/>
         <source>Forget logo</source>
         <translation>Logo verwerfen</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="1118"/>
+        <location filename="../ui/logo_store_dialog.py" line="1176"/>
         <source>Forget the logo remembered for “%s”?
 
 Chalkline will learn it again the next time you correct a detection for that channel and save the project.</source>
@@ -2639,14 +2662,14 @@ Chalkline will learn it again the next time you correct a detection for that cha
 Chalkline lernt es erneut, sobald Sie das nächste Mal eine Erkennung für diesen Sender korrigieren und das Projekt speichern.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="741"/>
-        <location filename="../ui/logo_store_dialog.py" line="1129"/>
-        <location filename="../ui/logo_store_dialog.py" line="1151"/>
+        <location filename="../ui/logo_store_dialog.py" line="799"/>
+        <location filename="../ui/logo_store_dialog.py" line="1187"/>
+        <location filename="../ui/logo_store_dialog.py" line="1209"/>
         <source>Forgotten: %s</source>
         <translation>Verworfen: %s</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="1217"/>
+        <location filename="../ui/logo_store_dialog.py" line="1276"/>
         <source>The logo list could not be saved:
 
 %s</source>
@@ -2655,72 +2678,71 @@ Chalkline lernt es erneut, sobald Sie das nächste Mal eine Erkennung für diese
 %s</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="291"/>
+        <location filename="../ui/logo_store_dialog.py" line="301"/>
         <source>Idents</source>
         <translation>Idents</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="292"/>
+        <location filename="../ui/logo_store_dialog.py" line="302"/>
         <source>Learn</source>
         <translation>Lernen</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="581"/>
+        <location filename="../ui/logo_store_dialog.py" line="619"/>
         <source>Learn from the projects you correct on this channel. Untick it once the channel detects well: what it has learned is still used, and saving a correction no longer starts a learning pass.</source>
         <translation>Aus den Projekten lernen, die Sie bei diesem Sender korrigieren. Entfernen Sie das Häkchen, sobald der Sender gut erkannt wird: Was er gelernt hat, wird weiterhin verwendet, und das Speichern einer Korrektur startet keinen Lerndurchgang mehr.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="629"/>
+        <location filename="../ui/logo_store_dialog.py" line="667"/>
         <source>None</source>
         <translation>Keine</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="631"/>
+        <location filename="../ui/logo_store_dialog.py" line="669"/>
         <source>No adverts: the last %(n)d recordings you corrected from this channel had only their start and end cut, so Chalkline looks only for the start and end here. The first project you save with a cut in the middle of the programme clears this.</source>
         <translation>Keine Werbung: Die letzten %(n)d Aufnahmen dieses Senders, die Sie korrigiert haben, wurden nur am Anfang und am Ende geschnitten, daher sucht Chalkline hier nur Anfang und Ende. Das erste gespeicherte Projekt mit einem Schnitt mitten in der Sendung hebt das auf.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="638"/>
+        <location filename="../ui/logo_store_dialog.py" line="676"/>
         <source>None so far: %(n)d of %(need)d</source>
         <translation>Bisher keine: %(n)d von %(need)d</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="641"/>
+        <location filename="../ui/logo_store_dialog.py" line="679"/>
         <source>The last %(n)d recordings you corrected from this channel had only their start and end cut. After %(need)d in a row, Chalkline will look only for the start and end of its recordings.</source>
         <translation>Die letzten %(n)d Aufnahmen dieses Senders, die Sie korrigiert haben, wurden nur am Anfang und am Ende geschnitten. Nach %(need)d in Folge sucht Chalkline bei seinen Aufnahmen nur noch Anfang und Ende.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="647"/>
+        <location filename="../ui/logo_store_dialog.py" line="685"/>
         <source>Yes</source>
         <translation>Ja</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="649"/>
+        <location filename="../ui/logo_store_dialog.py" line="687"/>
         <source>Your corrections cut adverts from this channel, so its breaks are looked for as usual.</source>
         <translation>Ihre Korrekturen schneiden Werbung aus diesem Sender, daher wird wie gewohnt nach seinen Werbepausen gesucht.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="656"/>
+        <location filename="../ui/logo_store_dialog.py" line="694"/>
         <source>End of recordings without a programme guide: learned from %(n)d corrected recordings, and used from now on.</source>
         <translation>Ende von Aufnahmen ohne Programmführer: aus %(n)d korrigierten Aufnahmen gelernt und ab jetzt verwendet.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="659"/>
+        <location filename="../ui/logo_store_dialog.py" line="697"/>
         <source>End of recordings without a programme guide: %(n)d of %(need)d corrected recordings so far.</source>
         <translation>Ende von Aufnahmen ohne Programmführer: bisher %(n)d von %(need)d korrigierten Aufnahmen.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="712"/>
+        <location filename="../ui/logo_store_dialog.py" line="750"/>
         <source>A channel&apos;s name or service ID cannot be cleared here. Forget the row to start it afresh.</source>
         <translation>Name oder Dienst-ID eines Senders lassen sich hier nicht leeren. Verwerfen Sie die Zeile, um neu zu beginnen.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="718"/>
         <source>Paired: %(a)s and %(b)s</source>
-        <translation>Verbunden: %(a)s und %(b)s</translation>
+        <translation type="vanished">Verbunden: %(a)s und %(b)s</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="728"/>
+        <location filename="../ui/logo_store_dialog.py" line="788"/>
         <source>Forget what Chalkline has learned about adverts on “%s”?
 
 It will learn it afresh from the projects you correct.</source>
@@ -2729,43 +2751,43 @@ It will learn it afresh from the projects you correct.</source>
 Es wird anhand der Projekte, die Sie korrigieren, neu gelernt.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="756"/>
+        <location filename="../ui/logo_store_dialog.py" line="814"/>
         <source>No logo - this channel is recognised by the ident at the edges of its breaks. The picture is the most recent one learned.</source>
         <translation>Kein Logo – dieser Sender wird am Ident an den Rändern seiner Unterbrechungen erkannt. Das Bild zeigt das zuletzt gelernte.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="683"/>
-        <location filename="../ui/logo_store_dialog.py" line="759"/>
+        <location filename="../ui/logo_store_dialog.py" line="721"/>
+        <location filename="../ui/logo_store_dialog.py" line="817"/>
         <source>No logo</source>
         <translation>Kein Logo</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="843"/>
+        <location filename="../ui/logo_store_dialog.py" line="901"/>
         <source>%s will learn from the projects you correct again.</source>
         <translation>%s lernt wieder aus den Projekten, die Sie korrigieren.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="847"/>
+        <location filename="../ui/logo_store_dialog.py" line="905"/>
         <source>%s will no longer learn from your corrections. What it has learned is still used to find its breaks.</source>
         <translation>%s lernt nicht mehr aus Ihren Korrekturen. Was er gelernt hat, wird weiterhin verwendet, um seine Unterbrechungen zu finden.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="273"/>
+        <location filename="../ui/logo_store_dialog.py" line="283"/>
         <source>Chalkline learns each channel&apos;s logo, and any ident it shows at the edges of its breaks, when you correct a detection and save the project. A recorder that keeps the channel name gives a name here; one that keeps the service number gives a number. They are the same channel, but Snipwright cannot tell - fill in the missing half of a row and what was learned will be used for recordings from both. Untick Learn for a channel that already detects well: what it has learned is still used, but correcting it no longer spends minutes learning again.</source>
         <translation>Chalkline lernt das Logo eines Senders – und ein Ident, das er an den Rändern seiner Unterbrechungen zeigt –, wenn Sie eine Erkennung korrigieren und das Projekt speichern. Ein Aufnahmegerät, das den Sendernamen speichert, liefert hier einen Namen; eines, das die Dienstnummer speichert, liefert eine Nummer. Es ist derselbe Sender, doch Snipwright kann das nicht erkennen – ergänzen Sie die fehlende Hälfte einer Zeile, und das Gelernte wird für Aufnahmen aus beiden Quellen verwendet. Entfernen Sie das Häkchen bei „Lernen“ für einen Sender, der bereits gut erkannt wird: Was er gelernt hat, wird weiterhin verwendet, aber eine Korrektur löst kein minutenlanges erneutes Lernen mehr aus.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="592"/>
+        <location filename="../ui/logo_store_dialog.py" line="630"/>
         <source>Settled: this logo was confirmed by %(n)d corrected projects in a row, so saving a project starts a learning pass only when the logo was seen in clearly less of that recording than usual, and on every %(every)dth project as a check. If that happens twice in ten projects, the channel learns on every project again.</source>
         <translation>Gefestigt: Dieses Logo wurde von %(n)d korrigierten Projekten in Folge bestätigt. Daher startet das Speichern eines Projekts einen Lerndurchgang nur noch, wenn das Logo in dieser Aufnahme deutlich seltener zu sehen war als üblich, und zur Kontrolle bei jedem %(every)d. Projekt. Kommt das zweimal in zehn Projekten vor, lernt der Sender wieder bei jedem Projekt.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="602"/>
+        <location filename="../ui/logo_store_dialog.py" line="640"/>
         <source>The logo is usually seen in %(pct)d%% of a recording (the last %(n)d detections).</source>
         <translation>Das Logo ist üblicherweise in %(pct)d%% einer Aufnahme zu sehen (die letzten %(n)d Erkennungen).</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="610"/>
+        <location filename="../ui/logo_store_dialog.py" line="648"/>
         <source>%(n)d of %(need)d confirmed saves: after %(need)d corrected projects in a row confirm this logo, the channel is settled and learns only when its logo starts being seen less.</source>
         <translation>%(n)d von %(need)d bestätigten Speicherungen: Nachdem %(need)d korrigierte Projekte in Folge dieses Logo bestätigt haben, gilt der Sender als gefestigt und lernt nur noch, wenn sein Logo seltener zu sehen ist.</translation>
     </message>
@@ -2786,12 +2808,12 @@ Chalkline will look for breaks in its recordings again, and will learn this afre
 Chalkline sucht in seinen Aufnahmen dann wieder nach Werbepausen und lernt dies anhand der Projekte, die Sie korrigieren, neu.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="1028"/>
+        <location filename="../ui/logo_store_dialog.py" line="1086"/>
         <source>A channel needs at least one of Channel or Service ID. Use Forget to remove it entirely.</source>
         <translation>Ein Sender braucht mindestens einen Eintrag unter Sender oder Dienst-ID. Verwenden Sie „Verwerfen“, um ihn vollständig zu entfernen.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="1045"/>
+        <location filename="../ui/logo_store_dialog.py" line="1103"/>
         <source>“%s” has a remembered logo. Joining them makes this channel&apos;s idents part of that channel, so both are used together.
 
 Join them?</source>
@@ -2800,12 +2822,12 @@ Join them?</source>
 Zusammenführen?</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="1061"/>
+        <location filename="../ui/logo_store_dialog.py" line="1119"/>
         <source>Joined: %s now uses this channel&apos;s idents with its logo.</source>
         <translation>Zusammengeführt: %s verwendet die Idents dieses Senders nun zusammen mit seinem Logo.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="1072"/>
+        <location filename="../ui/logo_store_dialog.py" line="1130"/>
         <source>“%s” already has idents of its own. Joining them keeps all of them under the one channel.
 
 Join them?</source>
@@ -2814,17 +2836,17 @@ Join them?</source>
 Zusammenführen?</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="1089"/>
+        <location filename="../ui/logo_store_dialog.py" line="1147"/>
         <source>Joined into one channel holding %d ident(s).</source>
         <translation>Zu einem Sender mit %d Ident(s) zusammengeführt.</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="1137"/>
+        <location filename="../ui/logo_store_dialog.py" line="1195"/>
         <source>Forget idents</source>
         <translation>Idents verwerfen</translation>
     </message>
     <message>
-        <location filename="../ui/logo_store_dialog.py" line="1139"/>
+        <location filename="../ui/logo_store_dialog.py" line="1197"/>
         <source>Forget the idents remembered for “%s”?
 
 Chalkline will learn them again the next time you correct a detection for that channel and save the project.</source>
@@ -2836,23 +2858,23 @@ Chalkline lernt sie erneut, sobald Sie das nächste Mal eine Erkennung für dies
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../main.py" line="637"/>
-        <location filename="../main.py" line="850"/>
+        <location filename="../main.py" line="638"/>
+        <location filename="../main.py" line="851"/>
         <source>Remove Selected Scenes</source>
         <translation>Ausgewählte Szenen entfernen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="843"/>
+        <location filename="../main.py" line="844"/>
         <source>Invert All Cuts</source>
         <translation>Alle Schnitte umkehren</translation>
     </message>
     <message>
-        <location filename="../main.py" line="849"/>
+        <location filename="../main.py" line="850"/>
         <source>Remove Selected Cuts</source>
         <translation>Ausgewählte Schnitte entfernen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="941"/>
+        <location filename="../main.py" line="942"/>
         <source>You have unsaved changes to the scene list.
 
 Save them as a project before continuing?</source>
@@ -2861,315 +2883,315 @@ Save them as a project before continuing?</source>
 Möchten Sie diese vor dem Fortfahren als Projekt speichern?</translation>
     </message>
     <message>
-        <location filename="../main.py" line="962"/>
+        <location filename="../main.py" line="963"/>
         <source>File</source>
         <translation>Datei</translation>
     </message>
     <message>
-        <location filename="../main.py" line="967"/>
-        <location filename="../main.py" line="4165"/>
-        <location filename="../main.py" line="4323"/>
+        <location filename="../main.py" line="968"/>
+        <location filename="../main.py" line="4166"/>
+        <location filename="../main.py" line="4324"/>
         <source>Open Video</source>
         <translation>Video öffnen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="971"/>
+        <location filename="../main.py" line="972"/>
         <source>Open Recent</source>
         <translation>Zuletzt geöffnet</translation>
     </message>
     <message>
-        <location filename="../main.py" line="978"/>
+        <location filename="../main.py" line="979"/>
         <source>Save Video…</source>
         <translation>Video speichern…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="983"/>
+        <location filename="../main.py" line="984"/>
         <source>Close Video</source>
         <translation>Video schließen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="990"/>
+        <location filename="../main.py" line="991"/>
         <source>Open Project…</source>
         <translation>Projekt öffnen…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="995"/>
+        <location filename="../main.py" line="996"/>
         <source>Save Project</source>
         <translation>Projekt speichern</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1000"/>
+        <location filename="../main.py" line="1001"/>
         <source>Save Project As…</source>
         <translation>Projekt speichern unter…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1007"/>
-        <location filename="../main.py" line="2119"/>
-        <location filename="../main.py" line="4933"/>
-        <location filename="../main.py" line="4956"/>
-        <location filename="../main.py" line="4983"/>
-        <location filename="../main.py" line="4991"/>
-        <location filename="../main.py" line="5011"/>
+        <location filename="../main.py" line="1008"/>
+        <location filename="../main.py" line="2120"/>
+        <location filename="../main.py" line="4937"/>
+        <location filename="../main.py" line="4960"/>
+        <location filename="../main.py" line="4987"/>
+        <location filename="../main.py" line="4995"/>
+        <location filename="../main.py" line="5015"/>
         <source>Queue to Batch</source>
         <translation>Zur Stapelverarbeitung</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1013"/>
+        <location filename="../main.py" line="1014"/>
         <source>Exit</source>
         <translation>Beenden</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1019"/>
+        <location filename="../main.py" line="1020"/>
         <source>Edit</source>
         <translation>Bearbeiten</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1025"/>
+        <location filename="../main.py" line="1026"/>
         <source>Capture Frame…</source>
         <translation>Bild speichern…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1031"/>
+        <location filename="../main.py" line="1032"/>
         <source>Set Reference Frame</source>
         <translation>Referenzbild festlegen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1038"/>
+        <location filename="../main.py" line="1039"/>
         <source>Mark In</source>
         <translation>Anfang markieren</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1043"/>
+        <location filename="../main.py" line="1044"/>
         <source>Mark Out</source>
         <translation>Ende markieren</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1050"/>
+        <location filename="../main.py" line="1051"/>
         <source>Add Selection</source>
         <translation>Auswahl hinzufügen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1055"/>
+        <location filename="../main.py" line="1056"/>
         <source>Add Unselected</source>
         <translation>Nicht ausgewählte hinzufügen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1060"/>
+        <location filename="../main.py" line="1061"/>
         <source>Cut Selection</source>
         <translation>Auswahl herausschneiden</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1065"/>
+        <location filename="../main.py" line="1066"/>
         <source>Trim Unselected</source>
         <translation>Nicht Ausgewähltes entfernen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1070"/>
+        <location filename="../main.py" line="1071"/>
         <source>Invert Selection</source>
         <translation>Auswahl umkehren</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1075"/>
+        <location filename="../main.py" line="1076"/>
         <source>Select All</source>
         <translation>Alles auswählen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1080"/>
+        <location filename="../main.py" line="1081"/>
         <source>Clear All Scenes</source>
         <translation>Alle Szenen löschen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1087"/>
+        <location filename="../main.py" line="1088"/>
         <source>Previous Scene Start</source>
         <translation>Vorheriger Szenenanfang</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1092"/>
+        <location filename="../main.py" line="1093"/>
         <source>Next Scene End</source>
         <translation>Nächstes Szenenende</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1099"/>
-        <location filename="../main.py" line="1915"/>
-        <location filename="../main.py" line="1948"/>
-        <location filename="../main.py" line="2032"/>
-        <location filename="../main.py" line="2043"/>
-        <location filename="../main.py" line="2072"/>
-        <location filename="../main.py" line="2244"/>
-        <location filename="../main.py" line="2325"/>
+        <location filename="../main.py" line="1100"/>
+        <location filename="../main.py" line="1916"/>
+        <location filename="../main.py" line="1949"/>
+        <location filename="../main.py" line="2033"/>
+        <location filename="../main.py" line="2044"/>
+        <location filename="../main.py" line="2073"/>
+        <location filename="../main.py" line="2245"/>
+        <location filename="../main.py" line="2326"/>
         <source>Joiner</source>
         <translation>Joiner</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1104"/>
+        <location filename="../main.py" line="1105"/>
         <source>Add Current Project To Joiner List</source>
         <translation>Aktuelles Projekt zur Joiner-Liste hinzufügen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1109"/>
+        <location filename="../main.py" line="1110"/>
         <source>Edit Joiner List…</source>
         <translation>Joiner-Liste bearbeiten…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1114"/>
+        <location filename="../main.py" line="1115"/>
         <source>Create Video From Joiner List…</source>
         <translation>Video aus Joiner-Liste erstellen…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1126"/>
+        <location filename="../main.py" line="1127"/>
         <source>Tools</source>
         <translation>Werkzeuge</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1133"/>
+        <location filename="../main.py" line="1134"/>
         <source>Select Stream</source>
         <translation>Spur auswählen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1134"/>
+        <location filename="../main.py" line="1135"/>
         <source>Video Streams</source>
         <translation>Videospuren</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1135"/>
+        <location filename="../main.py" line="1136"/>
         <source>Audio Streams</source>
         <translation>Audiospuren</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1142"/>
+        <location filename="../main.py" line="1143"/>
         <source>Quick Stream Fix…</source>
         <translation>Schnelle Stream-Reparatur…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1153"/>
+        <location filename="../main.py" line="1154"/>
         <source>Detect Commercials…</source>
         <translation>Werbung erkennen…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1164"/>
+        <location filename="../main.py" line="1165"/>
         <source>Batch Manager…</source>
         <translation>Stapelverwaltung…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1175"/>
+        <location filename="../main.py" line="1176"/>
         <source>Manage Profiles…</source>
         <translation>Profile verwalten…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1189"/>
+        <location filename="../main.py" line="1190"/>
         <source>Show Video Programme Info</source>
         <translation>Programminformationen anzeigen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1202"/>
+        <location filename="../main.py" line="1203"/>
         <source>Trim and Copy Source File…</source>
         <translation>Quelldatei zuschneiden und kopieren…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1215"/>
+        <location filename="../main.py" line="1216"/>
         <source>Open Log Folder</source>
         <translation>Protokollordner öffnen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1226"/>
+        <location filename="../main.py" line="1227"/>
         <source>Settings…</source>
         <translation>Einstellungen…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1240"/>
+        <location filename="../main.py" line="1241"/>
         <source>View</source>
         <translation>Ansicht</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1243"/>
+        <location filename="../main.py" line="1244"/>
         <source>Show Charms Bar</source>
         <translation>Charms-Leiste anzeigen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1248"/>
+        <location filename="../main.py" line="1249"/>
         <source>Show Thumbnails</source>
         <translation>Vorschaubilder anzeigen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1255"/>
+        <location filename="../main.py" line="1256"/>
         <source>Show Picture Type</source>
         <translation>Bildtyp anzeigen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1259"/>
-        <location filename="../main.py" line="1830"/>
+        <location filename="../main.py" line="1260"/>
+        <location filename="../main.py" line="1831"/>
         <source>None</source>
         <translation>Keine</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1260"/>
+        <location filename="../main.py" line="1261"/>
         <source>On Thumbnails</source>
         <translation>Auf Vorschaubildern</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1261"/>
+        <location filename="../main.py" line="1262"/>
         <source>On Preview</source>
         <translation>In der Vorschau</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1262"/>
+        <location filename="../main.py" line="1263"/>
         <source>On Both</source>
         <translation>Auf beiden</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1273"/>
+        <location filename="../main.py" line="1274"/>
         <source>Full Screen</source>
         <translation>Vollbild</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1284"/>
+        <location filename="../main.py" line="1285"/>
         <source>Extras</source>
         <translation>Extras</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1286"/>
+        <location filename="../main.py" line="1287"/>
         <source>TV Renamer…</source>
         <translation>TV-Umbenenner…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1289"/>
+        <location filename="../main.py" line="1290"/>
         <source>Film Renamer…</source>
         <translation>Film-Umbenenner…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1292"/>
+        <location filename="../main.py" line="1293"/>
         <source>Launch Snipwright Watcher</source>
         <translation>Snipwright Watcher starten</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1299"/>
+        <location filename="../main.py" line="1300"/>
         <source>Help</source>
         <translation>Hilfe</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1301"/>
+        <location filename="../main.py" line="1302"/>
         <source>User Guide</source>
         <translation>Benutzerhandbuch</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1307"/>
+        <location filename="../main.py" line="1308"/>
         <source>Check for Updates…</source>
         <translation>Nach Updates suchen…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1312"/>
-        <location filename="../main.py" line="1484"/>
+        <location filename="../main.py" line="1313"/>
+        <location filename="../main.py" line="1485"/>
         <source>About %s</source>
         <translation>Über %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1406"/>
-        <location filename="../main.py" line="1416"/>
+        <location filename="../main.py" line="1407"/>
+        <location filename="../main.py" line="1417"/>
         <source>Check for Updates</source>
         <translation>Nach Updates suchen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1407"/>
+        <location filename="../main.py" line="1408"/>
         <source>Couldn&apos;t reach GitHub to check for updates.
 
 This is usually a network problem rather than anything wrong with Snipwright.</source>
@@ -3178,93 +3200,93 @@ This is usually a network problem rather than anything wrong with Snipwright.</s
 Das liegt meist am Netzwerk und nicht an Snipwright.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1417"/>
+        <location filename="../main.py" line="1418"/>
         <source>You&apos;re running the latest version (%s).</source>
         <translation>Sie verwenden bereits die neueste Version (%s).</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1426"/>
+        <location filename="../main.py" line="1427"/>
         <source>Update available</source>
         <translation>Update verfügbar</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1427"/>
+        <location filename="../main.py" line="1428"/>
         <source>Snipwright %s is available. You have %s.</source>
         <translation>Snipwright %s ist verfügbar. Sie haben %s.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1430"/>
+        <location filename="../main.py" line="1431"/>
         <source>Snipwright doesn&apos;t update itself - open the releases page to download it, then extract over your existing folder.</source>
         <translation>Snipwright aktualisiert sich nicht selbst – öffnen Sie die Releases-Seite, laden Sie die neue Version herunter und entpacken Sie sie über Ihren vorhandenen Ordner.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1433"/>
+        <location filename="../main.py" line="1434"/>
         <source>Open releases page</source>
         <translation>Releases-Seite öffnen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1438"/>
+        <location filename="../main.py" line="1439"/>
         <source>Skip this version</source>
         <translation>Diese Version überspringen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1493"/>
+        <location filename="../main.py" line="1494"/>
         <source>Version %s</source>
         <translation>Version %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1495"/>
+        <location filename="../main.py" line="1496"/>
         <source>An open-source, Linux-native, frame-accurate video cutter, heavily inspired by VideoReDo.</source>
         <translation>Ein quelloffener, Linux-nativer, bildgenauer Videoschnitt, stark inspiriert von VideoReDo.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1500"/>
+        <location filename="../main.py" line="1501"/>
         <source>Questions or problems? Email %s</source>
         <translation>Fragen oder Probleme? E-Mail an %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1575"/>
+        <location filename="../main.py" line="1576"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1620"/>
-        <location filename="../main.py" line="1634"/>
-        <location filename="../main.py" line="1649"/>
-        <location filename="../main.py" line="1656"/>
+        <location filename="../main.py" line="1621"/>
+        <location filename="../main.py" line="1635"/>
+        <location filename="../main.py" line="1650"/>
+        <location filename="../main.py" line="1657"/>
         <source>Snipwright Watcher</source>
         <translation>Snipwright Watcher</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1621"/>
+        <location filename="../main.py" line="1622"/>
         <source>The Snipwright Watcher is already running - look for its icon in your system tray.</source>
         <translation>Der Snipwright Watcher läuft bereits – suchen Sie nach dem Symbol in Ihrer Systemleiste.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1635"/>
+        <location filename="../main.py" line="1636"/>
         <source>Couldn&apos;t find watcher.py alongside the application.</source>
         <translation>watcher.py konnte nicht neben der Anwendung gefunden werden.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1650"/>
+        <location filename="../main.py" line="1651"/>
         <source>Couldn&apos;t start the Watcher:
 %s</source>
         <translation>Der Watcher konnte nicht gestartet werden:
 %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1657"/>
+        <location filename="../main.py" line="1658"/>
         <source>The Snipwright Watcher has started and now lives in your system tray.</source>
         <translation>Der Snipwright Watcher wurde gestartet und befindet sich nun in Ihrer Systemleiste.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1706"/>
-        <location filename="../main.py" line="1724"/>
+        <location filename="../main.py" line="1707"/>
+        <location filename="../main.py" line="1725"/>
         <source>Capture Frame</source>
         <translation>Bild speichern</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1707"/>
+        <location filename="../main.py" line="1708"/>
         <source>This frame could not be captured.</source>
         <translation>Dieses Bild konnte nicht gespeichert werden.</translation>
     </message>
@@ -3277,37 +3299,37 @@ Das liegt meist am Netzwerk und nicht an Snipwright.</translation>
         <translation type="vanished">JPEG-Bild (*.jpg *.jpeg)</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1725"/>
+        <location filename="../main.py" line="1726"/>
         <source>The picture could not be saved to %s.</source>
         <translation>Das Bild konnte nicht unter %s gespeichert werden.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1728"/>
+        <location filename="../main.py" line="1729"/>
         <source>Frame saved to %s</source>
         <translation>Bild gespeichert unter %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1813"/>
+        <location filename="../main.py" line="1814"/>
         <source>(%d ch)</source>
         <translation>(%d Kan.)</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1817"/>
+        <location filename="../main.py" line="1818"/>
         <source>audio description</source>
         <translation>Audiodeskription</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1859"/>
+        <location filename="../main.py" line="1860"/>
         <source>Playing audio track %d: %s</source>
         <translation>Audiospur %d wird abgespielt: %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1916"/>
+        <location filename="../main.py" line="1917"/>
         <source>Open a recording before adding it to the joiner list.</source>
         <translation>Öffnen Sie eine Aufnahme, bevor Sie sie zur Joiner-Liste hinzufügen.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1949"/>
+        <location filename="../main.py" line="1950"/>
         <source>The same %d scene%s from &quot;%s&quot; %s already in the joiner list.
 
 Add again?</source>
@@ -3316,17 +3338,17 @@ Add again?</source>
 Erneut hinzufügen?</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1959"/>
+        <location filename="../main.py" line="1960"/>
         <source>Already in the joiner list: %s</source>
         <translation>Bereits in der Zusammenfüge-Liste: %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2033"/>
+        <location filename="../main.py" line="2034"/>
         <source>The joiner list is empty.  Add one or more scenes first (Joiner -&gt; Add Current Project To Joiner List).</source>
         <translation>Die Joiner-Liste ist leer. Fügen Sie zuerst eine oder mehrere Szenen hinzu (Joiner -&gt; Aktuelles Projekt zur Joiner-Liste hinzufügen).</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2044"/>
+        <location filename="../main.py" line="2045"/>
         <source>Some entries refer to files that can&apos;t be found, so the video can&apos;t be created:
 
 %s</source>
@@ -3335,7 +3357,7 @@ Erneut hinzufügen?</translation>
 %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2073"/>
+        <location filename="../main.py" line="2074"/>
         <source>Because %s, the whole video will be re-encoded to a common format:%s
 
     H.264, %d×%d, %d fps, AAC stereo
@@ -3352,52 +3374,57 @@ Szenen mit niedrigerer Auflösung werden hochskaliert, um der höchsten zu entsp
 Fortfahren?</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2216"/>
+        <location filename="../main.py" line="2217"/>
         <source>Create Joined Video</source>
         <translation>Zusammengefügtes Video erstellen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="3250"/>
+        <location filename="../main.py" line="3251"/>
         <source>Learning %s&apos;s logo…</source>
         <translation>Logo von %s wird gelernt…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="3252"/>
+        <location filename="../main.py" line="3253"/>
         <source>Learning this channel&apos;s logo…</source>
         <translation>Logo dieses Senders wird gelernt…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="3254"/>
+        <location filename="../main.py" line="3255"/>
         <source> (%d waiting)</source>
         <translation> (%d in der Warteschlange)</translation>
     </message>
     <message>
-        <location filename="../main.py" line="3257"/>
+        <location filename="../main.py" line="3258"/>
         <source>Chalkline is learning from the project you saved, so it can detect adverts on this channel more accurately next time. This runs in the background and takes a few minutes.</source>
         <translation>Chalkline lernt aus dem gespeicherten Projekt, um Werbung bei diesem Sender beim nächsten Mal genauer zu erkennen. Das läuft im Hintergrund und dauert einige Minuten.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="3386"/>
+        <location filename="../main.py" line="3387"/>
         <source>Chalkline&apos;s logo for %s is now settled - learning will run on every 10th corrected project only.</source>
         <translation>Chalklines Logo für %s ist jetzt gefestigt - gelernt wird nur noch bei jedem 10. korrigierten Projekt.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4544"/>
+        <location filename="../main.py" line="4545"/>
         <source>Indexing… %p%</source>
         <translation>Indizieren… %p%</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4657"/>
+        <location filename="../main.py" line="4658"/>
         <source>%s finished for a recording that is no longer open, so its result was not applied.</source>
         <translation>%s wurde für eine Aufnahme beendet, die nicht mehr geöffnet ist; das Ergebnis wurde daher nicht übernommen.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5300"/>
+        <location filename="../main.py" line="5304"/>
         <source>%s is the recording being repaired, so the copy cannot be saved over it. Choose another name or folder.</source>
         <translation>%s ist die Aufnahme, die repariert wird; die Kopie kann daher nicht darüber gespeichert werden. Wählen Sie einen anderen Namen oder Ordner.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="6660"/>
+        <location filename="../main.py" line="6576"/>
+        <source>Playing across join</source>
+        <translation>Wiedergabe über den Übergang</translation>
+    </message>
+    <message>
+        <location filename="../main.py" line="6755"/>
         <source>Your settings file could not be read, so Snipwright has started with the default settings.
 
 %s</source>
@@ -3406,7 +3433,7 @@ Fortfahren?</translation>
 %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="6665"/>
+        <location filename="../main.py" line="6760"/>
         <source>The file was kept as:
 %s
 
@@ -3417,48 +3444,48 @@ Correct it, or copy your settings across from it, then restart.</source>
 Korrigieren Sie sie oder übernehmen Sie Ihre Einstellungen daraus, und starten Sie dann neu.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="6667"/>
-        <location filename="../main.py" line="6672"/>
+        <location filename="../main.py" line="6762"/>
+        <location filename="../main.py" line="6767"/>
         <source>Settings</source>
         <translation>Einstellungen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="6675"/>
+        <location filename="../main.py" line="6770"/>
         <source>Settings brought across from your previous installation.</source>
         <translation>Einstellungen aus Ihrer vorherigen Installation übernommen.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="6678"/>
+        <location filename="../main.py" line="6773"/>
         <source>Settings moved</source>
         <translation>Einstellungen verschoben</translation>
     </message>
     <message>
-        <location filename="../main.py" line="6692"/>
+        <location filename="../main.py" line="6787"/>
         <source>Mark OUT for this scene - the OUT marker is still on the previous one.</source>
         <translation>OUT für diese Szene markieren - die OUT-Markierung steht noch auf der vorherigen.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="6697"/>
+        <location filename="../main.py" line="6792"/>
         <source>Mark IN and OUT first, then add the scene.</source>
         <translation>Zuerst IN und OUT markieren, dann die Szene hinzufügen.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="6751"/>
+        <location filename="../main.py" line="6846"/>
         <source>Mark OUT for this cut - the OUT marker is still on the previous one.</source>
         <translation>OUT für diesen Schnitt markieren - die OUT-Markierung steht noch auf dem vorherigen.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="6856"/>
+        <location filename="../main.py" line="6951"/>
         <source>Mark IN and OUT first, then add what is outside them.</source>
         <translation>Setze zuerst Anfang und Ende und füge dann hinzu, was außerhalb liegt.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="7823"/>
+        <location filename="../main.py" line="7980"/>
         <source>Export running</source>
         <translation>Export läuft</translation>
     </message>
     <message>
-        <location filename="../main.py" line="7824"/>
+        <location filename="../main.py" line="7981"/>
         <source>An export is still being written in the background. Quitting will stop it, and the part-finished file will be discarded.
 
 Quit anyway?</source>
@@ -3467,15 +3494,15 @@ Quit anyway?</source>
 Trotzdem beenden?</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2495"/>
-        <location filename="../main.py" line="4451"/>
-        <location filename="../main.py" line="5166"/>
-        <location filename="../main.py" line="5307"/>
+        <location filename="../main.py" line="2496"/>
+        <location filename="../main.py" line="4452"/>
+        <location filename="../main.py" line="5170"/>
+        <location filename="../main.py" line="5311"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2245"/>
+        <location filename="../main.py" line="2246"/>
         <source>Could not create the joined video:
 
 %s</source>
@@ -3484,7 +3511,7 @@ Trotzdem beenden?</translation>
 %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2326"/>
+        <location filename="../main.py" line="2327"/>
         <source>That entry&apos;s file could no longer be found:
 
 %s</source>
@@ -3493,42 +3520,42 @@ Trotzdem beenden?</translation>
 %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2357"/>
+        <location filename="../main.py" line="2358"/>
         <source>Logs</source>
         <translation>Protokolle</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2358"/>
+        <location filename="../main.py" line="2359"/>
         <source>No log folder is available yet.</source>
         <translation>Es ist noch kein Protokollordner verfügbar.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2426"/>
-        <location filename="../main.py" line="2463"/>
-        <location filename="../main.py" line="2484"/>
-        <location filename="../main.py" line="2500"/>
-        <location filename="../main.py" line="2565"/>
-        <location filename="../main.py" line="2581"/>
-        <location filename="../main.py" line="2614"/>
+        <location filename="../main.py" line="2427"/>
+        <location filename="../main.py" line="2464"/>
+        <location filename="../main.py" line="2485"/>
+        <location filename="../main.py" line="2501"/>
+        <location filename="../main.py" line="2566"/>
+        <location filename="../main.py" line="2582"/>
+        <location filename="../main.py" line="2615"/>
         <source>Detect Commercials</source>
         <translation>Werbung erkennen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2427"/>
-        <location filename="../main.py" line="2957"/>
-        <location filename="../main.py" line="4776"/>
-        <location filename="../main.py" line="4983"/>
-        <location filename="../main.py" line="5094"/>
+        <location filename="../main.py" line="2428"/>
+        <location filename="../main.py" line="2958"/>
+        <location filename="../main.py" line="4780"/>
+        <location filename="../main.py" line="4987"/>
+        <location filename="../main.py" line="5098"/>
         <source>Open a video first.</source>
         <translation>Öffnen Sie zuerst ein Video.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2628"/>
+        <location filename="../main.py" line="2629"/>
         <source>Import Project</source>
         <translation>Projekt importieren</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2832"/>
+        <location filename="../main.py" line="2833"/>
         <source>This project file could not be read:
 
 %s</source>
@@ -3537,13 +3564,13 @@ Trotzdem beenden?</translation>
 %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2700"/>
-        <location filename="../main.py" line="2842"/>
+        <location filename="../main.py" line="2701"/>
+        <location filename="../main.py" line="2843"/>
         <source>Locate video file</source>
         <translation>Videodatei suchen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2844"/>
+        <location filename="../main.py" line="2845"/>
         <source>There was a problem opening the video file associated with this project.
 The original file may not exist or may be mapped to a different drive or folder.
 
@@ -3558,17 +3585,17 @@ Originaldatei: %s
 Möchten Sie manuell nach der Datei suchen?</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2869"/>
+        <location filename="../main.py" line="2870"/>
         <source>Locate video for project</source>
         <translation>Video für das Projekt suchen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2963"/>
+        <location filename="../main.py" line="2964"/>
         <source>No scenes marked to keep. Mark at least one scene before saving a project.</source>
         <translation>Keine Szenen zum Behalten markiert. Markieren Sie mindestens eine Szene, bevor Sie ein Projekt speichern.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2987"/>
+        <location filename="../main.py" line="2988"/>
         <source>The project could not be saved:
 
 %s</source>
@@ -3577,53 +3604,53 @@ Möchten Sie manuell nach der Datei suchen?</translation>
 %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="3487"/>
+        <location filename="../main.py" line="3488"/>
         <source>Save Project As</source>
         <translation>Projekt speichern unter</translation>
     </message>
     <message>
-        <location filename="../main.py" line="3647"/>
+        <location filename="../main.py" line="3648"/>
         <source>Language changed</source>
         <translation>Sprache geändert</translation>
     </message>
     <message>
-        <location filename="../main.py" line="3649"/>
+        <location filename="../main.py" line="3650"/>
         <source>The interface language will change when Snipwright is restarted.</source>
         <translation>Die Sprache der Benutzeroberfläche ändert sich beim Neustart von Snipwright.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="3651"/>
+        <location filename="../main.py" line="3652"/>
         <source>Restart now?</source>
         <translation>Jetzt neu starten?</translation>
     </message>
     <message>
-        <location filename="../main.py" line="3653"/>
+        <location filename="../main.py" line="3654"/>
         <source>Restart now</source>
         <translation>Jetzt neu starten</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1435"/>
-        <location filename="../main.py" line="3655"/>
+        <location filename="../main.py" line="1436"/>
+        <location filename="../main.py" line="3656"/>
         <source>Later</source>
         <translation>Später</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4227"/>
+        <location filename="../main.py" line="4228"/>
         <source>Open Multiple Files</source>
         <translation>Mehrere Dateien öffnen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4228"/>
+        <location filename="../main.py" line="4229"/>
         <source>These files could not be read and were not added:</source>
         <translation>Diese Dateien konnten nicht gelesen werden und wurden nicht hinzugefügt:</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4256"/>
+        <location filename="../main.py" line="4257"/>
         <source>External tools</source>
         <translation>Externe Werkzeuge</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4257"/>
+        <location filename="../main.py" line="4258"/>
         <source>The preview works without them, but exporting, joining and showing stream info need ffmpeg and ffprobe.
 
 </source>
@@ -3632,39 +3659,39 @@ Möchten Sie manuell nach der Datei suchen?</translation>
 </translation>
     </message>
     <message>
-        <location filename="../main.py" line="4324"/>
+        <location filename="../main.py" line="4325"/>
         <source>That file no longer exists:
 %s</source>
         <translation>Diese Datei existiert nicht mehr:
 %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4403"/>
+        <location filename="../main.py" line="4404"/>
         <source>(no recent files)</source>
         <translation>(keine zuletzt geöffneten Dateien)</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4425"/>
+        <location filename="../main.py" line="4426"/>
         <source>Clear Recent</source>
         <translation>Liste leeren</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4450"/>
+        <location filename="../main.py" line="4451"/>
         <source>Quick Stream Fix on open (remuxing)…</source>
         <translation>Schnelle Stream-Reparatur beim Öffnen (Remuxing)…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4456"/>
+        <location filename="../main.py" line="4457"/>
         <source>Opening</source>
         <translation>Wird geöffnet</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4486"/>
+        <location filename="../main.py" line="4487"/>
         <source>Quick Stream Fix on open failed</source>
         <translation>Schnelle Stream-Reparatur beim Öffnen fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4487"/>
+        <location filename="../main.py" line="4488"/>
         <source>%s
 
 Opening the original file instead.</source>
@@ -3673,29 +3700,29 @@ Opening the original file instead.</source>
 Es wird stattdessen die Originaldatei geöffnet.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4550"/>
+        <location filename="../main.py" line="4551"/>
         <source>Indexing video…</source>
         <translation>Video wird indiziert…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4775"/>
-        <location filename="../main.py" line="4789"/>
+        <location filename="../main.py" line="4779"/>
+        <location filename="../main.py" line="4793"/>
         <source>Export</source>
         <translation>Exportieren</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4790"/>
+        <location filename="../main.py" line="4794"/>
         <source>No segments marked to keep. Mark at least one green segment before exporting.</source>
         <translation>Keine Segmente zum Behalten markiert. Markieren Sie mindestens ein grünes Segment vor dem Exportieren.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2191"/>
-        <location filename="../main.py" line="4843"/>
+        <location filename="../main.py" line="2192"/>
+        <location filename="../main.py" line="4847"/>
         <source>mkvmerge not found</source>
         <translation>mkvmerge nicht gefunden</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4844"/>
+        <location filename="../main.py" line="4848"/>
         <source>mkvmerge (mkvtoolnix) isn&apos;t installed or set in Settings.
 
 MKV export still works and stays lossless, but the audio is stored in a less-portable wrapper rather than native AAC.  It plays in Plex/Jellyfin and other ffmpeg-based players.
@@ -3712,12 +3739,12 @@ Die Installation von mkvtoolnix – oder das Verweisen unter Einstellungen &gt; 
 Trotzdem als MKV exportieren?</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4992"/>
+        <location filename="../main.py" line="4996"/>
         <source>No segments marked to keep. Mark at least one green segment before queueing.</source>
         <translation>Keine Segmente zum Behalten markiert. Markieren Sie mindestens ein grünes Segment, bevor Sie es in die Warteschlange einreihen.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4934"/>
+        <location filename="../main.py" line="4938"/>
         <source>Couldn&apos;t create the batch queue folder:
 
 %s</source>
@@ -3726,7 +3753,7 @@ Trotzdem als MKV exportieren?</translation>
 %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4957"/>
+        <location filename="../main.py" line="4961"/>
         <source>The project couldn&apos;t be saved for batching:
 
 %s</source>
@@ -3735,7 +3762,7 @@ Trotzdem als MKV exportieren?</translation>
 %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5012"/>
+        <location filename="../main.py" line="5016"/>
         <source>&quot;%s&quot; is already in the batch queue.
 
 Add it again?</source>
@@ -3744,17 +3771,17 @@ Add it again?</source>
 Erneut hinzufügen?</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5019"/>
+        <location filename="../main.py" line="5023"/>
         <source>Already in the batch queue: %s</source>
         <translation>Bereits in der Stapel-Warteschlange: %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5058"/>
+        <location filename="../main.py" line="5062"/>
         <source>Already Quick Stream Fixed</source>
         <translation>Bereits mit Schneller Stream-Reparatur verarbeitet</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5059"/>
+        <location filename="../main.py" line="5063"/>
         <source>This file appears to have already been processed by Quick Stream Fix.
 
 Run Quick Stream Fix on it again anyway?</source>
@@ -3763,24 +3790,24 @@ Run Quick Stream Fix on it again anyway?</source>
 Möchten Sie die Schnelle Stream-Reparatur trotzdem erneut ausführen?</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4474"/>
-        <location filename="../main.py" line="5093"/>
-        <location filename="../main.py" line="5104"/>
-        <location filename="../main.py" line="5171"/>
-        <location filename="../main.py" line="5190"/>
-        <location filename="../main.py" line="5299"/>
-        <location filename="../main.py" line="5312"/>
-        <location filename="../main.py" line="5639"/>
+        <location filename="../main.py" line="4475"/>
+        <location filename="../main.py" line="5097"/>
+        <location filename="../main.py" line="5108"/>
+        <location filename="../main.py" line="5175"/>
+        <location filename="../main.py" line="5194"/>
+        <location filename="../main.py" line="5303"/>
+        <location filename="../main.py" line="5316"/>
+        <location filename="../main.py" line="5643"/>
         <source>Quick Stream Fix</source>
         <translation>Schnelle Stream-Reparatur</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5106"/>
+        <location filename="../main.py" line="5110"/>
         <source>How would you like to run Quick Stream Fix?</source>
         <translation>Wie möchten Sie die schnelle Stream-Reparatur ausführen?</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5108"/>
+        <location filename="../main.py" line="5112"/>
         <source>Repair and reload: repair to temporary storage and reload it now, carrying your current scene markers across (recommended when editing).
 
 Repair and save a copy: write a permanently-fixed copy to a location you choose, without changing what&apos;s currently open.</source>
@@ -3789,40 +3816,40 @@ Repair and save a copy: write a permanently-fixed copy to a location you choose,
 Reparieren und Kopie speichern: eine dauerhaft reparierte Kopie an einem Ort Ihrer Wahl ablegen, ohne das aktuell Geöffnete zu verändern.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5115"/>
+        <location filename="../main.py" line="5119"/>
         <source>Repair and reload</source>
         <translation>Reparieren und neu laden</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5116"/>
+        <location filename="../main.py" line="5120"/>
         <source>Repair and save a copy…</source>
         <translation>Reparieren und Kopie speichern…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5165"/>
-        <location filename="../main.py" line="5306"/>
+        <location filename="../main.py" line="5169"/>
+        <location filename="../main.py" line="5310"/>
         <source>Repairing stream (remuxing)…</source>
         <translation>Stream wird repariert (Remuxing)…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5192"/>
-        <location filename="../main.py" line="5642"/>
+        <location filename="../main.py" line="5196"/>
+        <location filename="../main.py" line="5646"/>
         <source>Re-indexing repaired stream…</source>
         <translation>Reparierter Stream wird neu indiziert…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5232"/>
+        <location filename="../main.py" line="5236"/>
         <source>Stream repaired and reloaded - check your scene markers.</source>
         <translation>Stream repariert und neu geladen - prüfen Sie Ihre Szenenmarkierungen.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5237"/>
-        <location filename="../main.py" line="5699"/>
+        <location filename="../main.py" line="5241"/>
+        <location filename="../main.py" line="5703"/>
         <source>Stream repaired</source>
         <translation>Stream repariert</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5238"/>
+        <location filename="../main.py" line="5242"/>
         <source>The stream has been repaired and reloaded.
 
 Your scene markers have been carried over, but the repair can shift them slightly. Please check each scene (double-click a scene to jump to its start) and adjust if needed.</source>
@@ -3831,35 +3858,35 @@ Your scene markers have been carried over, but the repair can shift them slightl
 Ihre Szenenmarker wurden übernommen, aber die Reparatur kann sie leicht verschieben. Bitte überprüfen Sie jede Szene (Doppelklick auf eine Szene, um zu deren Anfang zu springen) und passen Sie sie bei Bedarf an.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5246"/>
+        <location filename="../main.py" line="5250"/>
         <source>Stream repaired and reloaded.</source>
         <translation>Stream repariert und neu geladen.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5257"/>
-        <location filename="../main.py" line="5344"/>
+        <location filename="../main.py" line="5261"/>
+        <location filename="../main.py" line="5348"/>
         <source>Quick Stream Fix failed</source>
         <translation>Schnelle Stream-Reparatur fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5288"/>
+        <location filename="../main.py" line="5292"/>
         <source>Quick Stream Fix - Save As</source>
         <translation>Schnelle Stream-Reparatur - Speichern unter</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5335"/>
+        <location filename="../main.py" line="5339"/>
         <source>Quick Stream Fix complete</source>
         <translation>Schnelle Stream-Reparatur abgeschlossen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5336"/>
+        <location filename="../main.py" line="5340"/>
         <source>Saved:
 %s</source>
         <translation>Gespeichert:
 %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2192"/>
+        <location filename="../main.py" line="2193"/>
         <source>mkvmerge (mkvtoolnix) isn&apos;t installed or set in Settings.
 
 MKV export will still work and stays lossless, but the audio is stored in a less-portable wrapper that some video players may reject, rather than native AAC.
@@ -3876,12 +3903,12 @@ Die Installation von mkvtoolnix – oder das Verweisen unter Einstellungen &gt; 
 Trotzdem als MKV exportieren?</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5454"/>
+        <location filename="../main.py" line="5458"/>
         <source>Export produced no video</source>
         <translation>Export hat kein Video erzeugt</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5455"/>
+        <location filename="../main.py" line="5459"/>
         <source>The export contained no usable video, so it has not been saved. This normally means the recording itself is damaged - a signal dropout, or a capture that was interrupted.
 
 Quick Stream Fix rebuilds the recording&apos;s timestamps without re-encoding, and usually recovers it. Would you like to run it on the source? The repaired file will be reloaded with your scene markers so you can check them before saving.</source>
@@ -3890,33 +3917,33 @@ Quick Stream Fix rebuilds the recording&apos;s timestamps without re-encoding, a
 Die Schnelle Stream-Reparatur erneuert die Zeitstempel der Aufnahme ohne Neukodierung und stellt sie meist wieder her. Möchten Sie sie auf der Quelle ausführen? Die reparierte Datei wird mit Ihren Szenenmarkern neu geladen, sodass Sie diese vor dem Speichern überprüfen können.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5475"/>
+        <location filename="../main.py" line="5479"/>
         <source>Export failed</source>
         <translation>Export fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2314"/>
-        <location filename="../main.py" line="5558"/>
+        <location filename="../main.py" line="2315"/>
+        <location filename="../main.py" line="5562"/>
         <source>Export moved to the Batch Manager - it carries on in the background. Tools → Batch Manager to watch it.</source>
         <translation>Export in den Batch-Manager verschoben – er läuft im Hintergrund weiter. Werkzeuge → Batch-Manager, um ihn zu verfolgen.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5614"/>
+        <location filename="../main.py" line="5618"/>
         <source>Repairing the stream (Quick Stream Fix)…</source>
         <translation>Der Stream wird repariert (schnelle Stream-Reparatur)…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5620"/>
+        <location filename="../main.py" line="5624"/>
         <source>Repairing</source>
         <translation>Reparatur läuft</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5693"/>
+        <location filename="../main.py" line="5697"/>
         <source>Stream repaired and reloaded - check your scene markers, then Save Video.</source>
         <translation>Stream repariert und neu geladen - prüfen Sie Ihre Szenenmarkierungen und speichern Sie dann das Video.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5700"/>
+        <location filename="../main.py" line="5704"/>
         <source>The stream has been repaired and reloaded.
 
 Your scene markers have been carried over, but the repair can shift them slightly. Please check each scene (double-click a scene to jump to its start) and adjust if needed, then click Save Video when you&apos;re happy.</source>
@@ -3925,12 +3952,12 @@ Your scene markers have been carried over, but the repair can shift them slightl
 Ihre Szenenmarker wurden übernommen, aber die Reparatur kann sie leicht verschieben. Bitte überprüfen Sie jede Szene (Doppelklick auf eine Szene, um zu deren Anfang zu springen), passen Sie sie bei Bedarf an und klicken Sie auf Video speichern, wenn Sie zufrieden sind.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5715"/>
+        <location filename="../main.py" line="5719"/>
         <source>Repair failed</source>
         <translation>Reparatur fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5716"/>
+        <location filename="../main.py" line="5720"/>
         <source>The stream could not be repaired automatically:
 
 %s</source>
@@ -3939,22 +3966,27 @@ Ihre Szenenmarker wurden übernommen, aber die Reparatur kann sie leicht verschi
 %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="6732"/>
+        <location filename="../main.py" line="6565"/>
+        <source>Select a scene or cut that has a join to play across.</source>
+        <translation>Wählen Sie eine Szene oder einen Schnitt mit einem Übergang aus, über den abgespielt werden kann.</translation>
+    </message>
+    <message>
+        <location filename="../main.py" line="6827"/>
         <source>Mark IN and OUT first, then cut.</source>
         <translation>Zuerst IN und OUT markieren, dann schneiden.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="6804"/>
+        <location filename="../main.py" line="6899"/>
         <source>Mark IN and OUT first, then trim.</source>
         <translation>Zuerst IN und OUT markieren, dann zuschneiden.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="7804"/>
+        <location filename="../main.py" line="7961"/>
         <source>Batch running</source>
         <translation>Stapelverarbeitung läuft</translation>
     </message>
     <message>
-        <location filename="../main.py" line="7805"/>
+        <location filename="../main.py" line="7962"/>
         <source>A batch is still running. Quitting will stop it after the current job.
 
 Quit anyway?</source>
@@ -3963,33 +3995,33 @@ Quit anyway?</source>
 Trotzdem beenden?</translation>
     </message>
     <message>
-        <location filename="../main.py" line="5952"/>
+        <location filename="../main.py" line="5956"/>
         <source>Loaded %s chapter mark(s) from the file.</source>
         <translation>%s Kapitelmarke(n) aus der Datei geladen.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="630"/>
-        <location filename="../main.py" line="844"/>
+        <location filename="../main.py" line="631"/>
+        <location filename="../main.py" line="845"/>
         <source>Invert All Scenes</source>
         <translation>Alle Szenen umkehren</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1712"/>
+        <location filename="../main.py" line="1713"/>
         <source>Frame copied to the clipboard</source>
         <translation>Bild in die Zwischenablage kopiert</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1994"/>
+        <location filename="../main.py" line="1995"/>
         <source>Added %(count)d scene(s) from %(name)s (%(total)d in joiner list).</source>
         <translation>%(count)d Szene(n) aus %(name)s hinzugefügt (%(total)d in der Joiner-Liste).</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2229"/>
+        <location filename="../main.py" line="2230"/>
         <source>Joined video created: %s</source>
         <translation>Zusammengefügtes Video erstellt: %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2464"/>
+        <location filename="../main.py" line="2465"/>
         <source>The Comskip program hasn&apos;t been set yet.
 
 Add the path to Comskip (and optionally its .ini file) in Tools &gt; Settings &gt; Advert detection, or switch to Chalkline there - it is built in and needs no setup.</source>
@@ -3998,28 +4030,28 @@ Add the path to Comskip (and optionally its .ini file) in Tools &gt; Settings &g
 Fügen Sie den Pfad zu Comskip (und optional der zugehörigen .ini-Datei) unter Werkzeuge &gt; Einstellungen &gt; Werbeerkennung hinzu, oder wechseln Sie dort zu Chalkline – es ist integriert und muss nicht eingerichtet werden.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2485"/>
+        <location filename="../main.py" line="2486"/>
         <source>This will replace your current scene markers with the detected scenes. Continue?</source>
         <translation>Dies ersetzt Ihre aktuellen Szenenmarker durch die erkannten Szenen. Fortfahren?</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2494"/>
+        <location filename="../main.py" line="2495"/>
         <source>Detecting commercials (%s)…</source>
         <translation>Werbung wird erkannt (%s)…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2514"/>
+        <location filename="../main.py" line="2515"/>
         <source>Detecting commercials (%s) - working out where the breaks are…</source>
         <translation>Werbung wird erkannt (%s) – Werbeblöcke werden ermittelt…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2517"/>
-        <location filename="../main.py" line="2546"/>
+        <location filename="../main.py" line="2518"/>
+        <location filename="../main.py" line="2547"/>
         <source>Detecting commercials (%s) - pass %s…</source>
         <translation>Werbung wird erkannt (%s) – Durchlauf %s…</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2566"/>
+        <location filename="../main.py" line="2567"/>
         <source>%s finished but its output could not be read:
 
 %s</source>
@@ -4028,17 +4060,17 @@ Fügen Sie den Pfad zu Comskip (und optional der zugehörigen .ini-Datei) unter 
 %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2582"/>
+        <location filename="../main.py" line="2583"/>
         <source>%s found no commercials to remove (the whole file is one scene).</source>
         <translation>%s hat keine zu entfernende Werbung gefunden (die gesamte Datei ist eine einzige Szene).</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2604"/>
+        <location filename="../main.py" line="2605"/>
         <source>%(detector)s found %(count)d scene(s).</source>
         <translation>%(detector)s hat %(count)d Szene(n) gefunden.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2679"/>
+        <location filename="../main.py" line="2680"/>
         <source>This EDL could not be read:
 
 %s</source>
@@ -4047,12 +4079,12 @@ Fügen Sie den Pfad zu Comskip (und optional der zugehörigen .ini-Datei) unter 
 %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2687"/>
+        <location filename="../main.py" line="2688"/>
         <source>This EDL contains no cut regions, so there is nothing to apply.</source>
         <translation>Diese EDL enthält keine Schnittbereiche, es gibt also nichts anzuwenden.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2702"/>
+        <location filename="../main.py" line="2703"/>
         <source>An EDL contains only a cut list, not a video.
 It has to be applied to a recording that is already open.
 
@@ -4067,12 +4099,12 @@ EDL: %s
 Möchten Sie das Video auswählen, für das sie gilt?</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2723"/>
+        <location filename="../main.py" line="2724"/>
         <source>Locate video for EDL</source>
         <translation>Video für die EDL suchen</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2755"/>
+        <location filename="../main.py" line="2756"/>
         <source>This EDL runs %(over)s seconds past the end of the video.
 
 It was probably made from a different recording. Apply it anyway?</source>
@@ -4081,7 +4113,7 @@ It was probably made from a different recording. Apply it anyway?</source>
 Sie stammt wahrscheinlich von einer anderen Aufnahme. Trotzdem anwenden?</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2771"/>
+        <location filename="../main.py" line="2772"/>
         <source>This EDL could not be applied:
 
 %s</source>
@@ -4090,43 +4122,43 @@ Sie stammt wahrscheinlich von einer anderen Aufnahme. Trotzdem anwenden?</transl
 %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2779"/>
+        <location filename="../main.py" line="2780"/>
         <source>This EDL removes the whole recording, so there would be nothing left to keep.</source>
         <translation>Diese EDL entfernt die gesamte Aufnahme, es bliebe also nichts übrig.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2795"/>
+        <location filename="../main.py" line="2796"/>
         <source>EDL loaded: %(name)s - %(cuts)d cut regions to %(last).1fs of a %(duration).1fs video</source>
         <translation>EDL geladen: %(name)s – %(cuts)d Schnittbereiche bis %(last).1fs eines %(duration).1fs langen Videos</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2899"/>
+        <location filename="../main.py" line="2900"/>
         <source>Project loaded: %s</source>
         <translation>Projekt geladen: %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2994"/>
-        <location filename="../main.py" line="3037"/>
+        <location filename="../main.py" line="2995"/>
+        <location filename="../main.py" line="3038"/>
         <source>Project saved: %s</source>
         <translation>Projekt gespeichert: %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="3363"/>
+        <location filename="../main.py" line="3364"/>
         <source>Chalkline: %s has had no adverts in your last %d corrections - from now on only the start and end of its recordings will be trimmed.</source>
         <translation>Chalkline: %s hatte in Ihren letzten %d Korrekturen keine Werbung - ab jetzt werden bei seinen Aufnahmen nur Anfang und Ende gekürzt.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="3394"/>
+        <location filename="../main.py" line="3395"/>
         <source>Chalkline found a better logo for %s from your edit - detection on this channel should improve.</source>
         <translation>Chalkline hat aus Ihrer Bearbeitung ein besseres Logo für %s gefunden – die Erkennung bei diesem Sender sollte sich verbessern.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="3415"/>
+        <location filename="../main.py" line="3416"/>
         <source>Chalkline learned %s&apos;s logo from your edit - detection on this channel should improve.</source>
         <translation>Chalkline hat das Logo von %s aus Ihrer Bearbeitung gelernt – die Erkennung bei diesem Sender sollte sich verbessern.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="3544"/>
+        <location filename="../main.py" line="3545"/>
         <source>An EDL stores cut times only, so the %(count)s marker(s) in this project will not be saved.
 
 Continue?</source>
@@ -4135,7 +4167,7 @@ Continue?</source>
 Fortfahren?</translation>
     </message>
     <message>
-        <location filename="../main.py" line="3560"/>
+        <location filename="../main.py" line="3561"/>
         <source>The EDL could not be written:
 
 %s</source>
@@ -4144,34 +4176,34 @@ Fortfahren?</translation>
 %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="3565"/>
+        <location filename="../main.py" line="3566"/>
         <source>EDL saved: %s</source>
         <translation>EDL gespeichert: %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="4232"/>
+        <location filename="../main.py" line="4233"/>
         <source>Added %(count)d file(s) to the joiner list (%(total)d entries).</source>
         <translation>%(count)d Datei(en) zur Joiner-Liste hinzugefügt (%(total)d Einträge).</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2128"/>
-        <location filename="../main.py" line="5032"/>
+        <location filename="../main.py" line="2129"/>
+        <location filename="../main.py" line="5036"/>
         <source>Queued to batch: %(name)s (%(profile)s). Open Tools → Batch Manager to run it.</source>
         <translation>Zur Stapelverarbeitung eingereiht: %(name)s (%(profile)s). Öffnen Sie Werkzeuge → Stapelverwaltung, um sie auszuführen.</translation>
     </message>
     <message>
-        <location filename="../main.py" line="6087"/>
+        <location filename="../main.py" line="6091"/>
         <source>Could not open video: %s</source>
         <translation>Video konnte nicht geöffnet werden: %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1119"/>
+        <location filename="../main.py" line="1120"/>
         <source>Queue Joiner List to Batch</source>
         <translation>Joiner-Liste zur Stapelverarbeitung</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2120"/>
-        <location filename="../main.py" line="2292"/>
+        <location filename="../main.py" line="2121"/>
+        <location filename="../main.py" line="2293"/>
         <source>The joiner list could not be queued:
 
 %s</source>
@@ -4180,52 +4212,52 @@ Fortfahren?</translation>
 %s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2215"/>
+        <location filename="../main.py" line="2216"/>
         <source>Creating %s</source>
         <translation>%s wird erstellt</translation>
     </message>
     <message>
-        <location filename="../main.py" line="2291"/>
+        <location filename="../main.py" line="2292"/>
         <source>Send to Batch</source>
         <translation>An Stapel senden</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1528"/>
+        <location filename="../main.py" line="1529"/>
         <source>System</source>
         <translation>System</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1529"/>
+        <location filename="../main.py" line="1530"/>
         <source>FFmpeg inside PyAV</source>
         <translation>FFmpeg in PyAV</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1530"/>
+        <location filename="../main.py" line="1531"/>
         <source>FFmpeg program</source>
         <translation>FFmpeg-Programm</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1537"/>
+        <location filename="../main.py" line="1538"/>
         <source>not found</source>
         <translation>nicht gefunden</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1541"/>
+        <location filename="../main.py" line="1542"/>
         <source>%(version)s - tested with %(tested)s</source>
         <translation>%(version)s – getestet mit %(tested)s</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1553"/>
+        <location filename="../main.py" line="1554"/>
         <source>Running on</source>
         <translation>Verwendete Komponenten</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1568"/>
+        <location filename="../main.py" line="1569"/>
         <source>Copy details</source>
         <translation>Details kopieren</translation>
     </message>
     <message>
-        <location filename="../main.py" line="1572"/>
+        <location filename="../main.py" line="1573"/>
         <source>Copied</source>
         <translation>Kopiert</translation>
     </message>
@@ -5922,31 +5954,36 @@ Overwrite it?</source>
 <context>
     <name>SceneList</name>
     <message>
-        <location filename="../ui/scene_list.py" line="37"/>
-        <location filename="../ui/scene_list.py" line="125"/>
+        <location filename="../ui/scene_list.py" line="38"/>
+        <location filename="../ui/scene_list.py" line="148"/>
         <source>Scene Start</source>
         <translation>Szenenanfang</translation>
     </message>
     <message>
-        <location filename="../ui/scene_list.py" line="38"/>
-        <location filename="../ui/scene_list.py" line="126"/>
+        <location filename="../ui/scene_list.py" line="39"/>
+        <location filename="../ui/scene_list.py" line="149"/>
         <source>Scene End</source>
         <translation>Szenenende</translation>
     </message>
     <message>
-        <location filename="../ui/scene_list.py" line="39"/>
-        <location filename="../ui/scene_list.py" line="121"/>
-        <location filename="../ui/scene_list.py" line="127"/>
+        <location filename="../ui/scene_list.py" line="40"/>
+        <location filename="../ui/scene_list.py" line="144"/>
+        <location filename="../ui/scene_list.py" line="150"/>
         <source>Duration</source>
         <translation>Dauer</translation>
     </message>
     <message>
-        <location filename="../ui/scene_list.py" line="119"/>
+        <location filename="../ui/scene_list.py" line="118"/>
+        <source>Play across join</source>
+        <translation>Über den Übergang abspielen</translation>
+    </message>
+    <message>
+        <location filename="../ui/scene_list.py" line="142"/>
         <source>Cut Start</source>
         <translation>Schnitt Anfang</translation>
     </message>
     <message>
-        <location filename="../ui/scene_list.py" line="120"/>
+        <location filename="../ui/scene_list.py" line="143"/>
         <source>Cut End</source>
         <translation>Schnitt Ende</translation>
     </message>
@@ -5959,67 +5996,63 @@ Overwrite it?</source>
         <translation>Dateien &amp; Ordner</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="11"/>
         <source>None</source>
-        <translation>Keine</translation>
+        <translation type="vanished">Keine</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="12"/>
         <source>Thumbnails</source>
-        <translation>Vorschaubilder</translation>
+        <translation type="vanished">Vorschaubilder</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="13"/>
         <source>Preview</source>
-        <translation>Vorschau</translation>
+        <translation type="vanished">Vorschau</translation>
+    </message>
+    <message>
+        <source>Both</source>
+        <translation type="vanished">Beide</translation>
     </message>
     <message>
         <location filename="../ui/settings_pages/general.py" line="14"/>
-        <source>Both</source>
-        <translation>Beide</translation>
-    </message>
-    <message>
-        <location filename="../ui/settings_pages/general.py" line="18"/>
         <source>Cut Mode</source>
         <translation>Schnittmodus</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="19"/>
+        <location filename="../ui/settings_pages/general.py" line="15"/>
         <source>Scene Mode</source>
         <translation>Szenenmodus</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="23"/>
+        <location filename="../ui/settings_pages/general.py" line="19"/>
         <source>Follow system</source>
         <translation>Systemeinstellung folgen</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="24"/>
+        <location filename="../ui/settings_pages/general.py" line="20"/>
         <source>Light</source>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="25"/>
+        <location filename="../ui/settings_pages/general.py" line="21"/>
         <source>Dark</source>
         <translation>Dunkel</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="26"/>
+        <location filename="../ui/settings_pages/general.py" line="22"/>
         <source>Modern (follow system)</source>
         <translation>Modern (Systemeinstellung folgen)</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="27"/>
+        <location filename="../ui/settings_pages/general.py" line="23"/>
         <source>Modern Light</source>
         <translation>Modern Hell</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="28"/>
+        <location filename="../ui/settings_pages/general.py" line="24"/>
         <source>Modern Dark</source>
         <translation>Modern Dunkel</translation>
     </message>
     <message>
-        <location filename="../ui/settings_pages/general.py" line="33"/>
+        <location filename="../ui/settings_pages/general.py" line="29"/>
         <source>General</source>
         <translation>Allgemein</translation>
     </message>

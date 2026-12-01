@@ -2,6 +2,7 @@ from PySide6.QtWidgets import (
     QTableWidget,
     QTableWidgetItem,
     QHeaderView,
+    QMenu,
 )
 
 from PySide6.QtGui import (
@@ -100,6 +101,28 @@ class SceneList(
         self.setFocusPolicy(
             Qt.StrongFocus
         )
+
+        # The only right-click entry is the optional "Play across join";
+        # with that setting off (the default) right-click does nothing new.
+        self.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.customContextMenuRequested.connect(self._context_menu)
+
+    def _context_menu(self, pos):
+        settings = self.window.config.get("settings", {})
+        if not settings.get("play_across_join", False):
+            return
+        row = self.rowAt(pos.y())
+        if row < 0:
+            return
+        menu = QMenu(self)
+        action = menu.addAction(self.tr("Play across join"))
+        # Greyed out where the row has no join: nothing kept before it (the
+        # first scene) or after it (a cut at the very end) - the same rule
+        # the Info panel's Splice line uses.
+        action.setEnabled(self.window.join_span(row) is not None)
+        action.triggered.connect(
+            lambda _checked=False, r=row: self.window.play_across_join(r))
+        menu.exec(self.viewport().mapToGlobal(pos))
 
     def _mode(self):
         return getattr(self.window, "_edit_mode", lambda: "scene")()

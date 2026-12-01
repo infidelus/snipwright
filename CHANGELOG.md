@@ -6,6 +6,106 @@ All notable changes to Snipwright are documented here. Releases before
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project aims to follow [Semantic Versioning](https://semver.org/).
 
+## [2.18.0] - 2026-12-01
+
+### Added
+
+- **An optional "Play across join".** Tick **Offer "Play across join"** in
+  Settings > General - it is off unless you turn it on - and right-clicking
+  a row in the scene list offers **Play across join**. It plays the
+  recording from 3 seconds before that row's join to 3 seconds after it,
+  skipping the part you have removed, and stops: the same join the Info
+  panel's Splice line shows, so you can check the programme carries on at
+  the right frame without saving first. Greyed out where there is no join.
+  It has no keyboard shortcut unless you give one to `play_across_join` in
+  the config editor, and nothing is added to the menus, toolbar or Charms
+  bar. Suggested by Gloster on the Linux Mint forum.
+- **Up and Down jump to the previous and next I-frame**, as they do in
+  Avidemux - for finding your way around a recording. A cut never has to be
+  on one, since Snipwright cuts on any frame. If you Tab into the scene
+  list, Up and Down move through its rows instead. The keys can be changed
+  in the config editor (`jump_previous_iframe`, `jump_next_iframe`).
+  Suggested by Gloster.
+
+### Changed
+
+- **PySide6 6.12.1 is now tested and allowed.** A new installation takes it
+  (6.12.0, the first release of that series, was not tested and is left
+  out). Snipwright's windows look the same with it in the Modern themes,
+  apart from slightly fainter ticks in the tick boxes, and sound plays
+  normally. When pip upgrades PySide6 6.11 to 6.12 in place it can lose
+  some of PySide6's files while reporting success; the installers now check
+  for this and reinstall the packages cleanly. If you upgrade with pip
+  yourself, uninstall PySide6, PySide6_Addons, PySide6_Essentials and
+  shiboken6 first, then install the new version.
+- **numpy 2.5.5 and bitarray 3.12.4 are now tested**, so a new
+  installation that picks them up is running something checked, and the
+  About box no longer marks numpy in orange. Exports with both were
+  identical to those with the versions before them, and advert detection
+  was identical on the six recordings compared.
+- **The picture type (I/P/B) is set from View > Show Picture Type only.**
+  Settings > General had the same choice as "Show frame type (I/P/B)",
+  under a different name; it is gone from there, and the View menu entry
+  works as before.
+
+### Fixed
+
+- **Text subtitles in an .mp4 are kept.** The captions PlayOn Home records
+  into its .mp4 files - and any other .mp4 with a text subtitle track
+  (mov_text) - were dropped from every save. An .mp4 save said so and
+  suggested saving as .mkv instead, but an .mkv lost them too. They are now
+  kept, each caption cut to the scenes you keep and staying on the picture
+  it was on: as they are in an .mp4, and converted to SubRip text in an
+  .mkv, which cannot hold them otherwise. A .ts cannot hold text subtitles
+  at all; the summary says so and suggests .mp4 or .mkv. This has only been
+  tested on files made for the purpose, not on a real PlayOn Home
+  recording, so a sample of one would be very welcome. Reported on Reddit.
+- **Chalkline reads the picture correctly with FFmpeg 8.** Chalkline looks
+  for a channel's logo in a small grey copy of the picture. For a recording
+  labelled with the HD colour standard (bt709), FFmpeg 8 - which Linux
+  Mint 27 comes with - let the picture's colours change those greys, where
+  FFmpeg 6.1 does not, and that could move the start or end of a break, or
+  add one. The greys now match FFmpeg 6.1's to within two levels in 255 on
+  the recording measured. Very small differences between FFmpeg versions
+  remain, so a borderline break can still come out differently.
+- **Sound and picture start together in the preview.** On Play, the sound
+  output was opened before any sound had been decoded, so it was given
+  silence first and the real sound queued behind it, while the picture went
+  on without it. The sound was up to about a third of a second late, by a
+  different amount each time. The picture now waits for the sound to start
+  playing, which takes about a tenth of a second on a local drive, and the
+  same goes after moving along the timeline, unmuting, changing the audio
+  track and in Play across join. If the sound takes longer than a second
+  and a half, the picture starts without it and the sound joins in close
+  to the right place. Saved videos were never affected.
+- **No more errors in the log with "Show tooltips" off.** With the setting
+  off, resting the pointer on some parts of the editor - the scene list,
+  the Info panel and the play controls among them - wrote "Uncaught
+  exception ... 'MainWindow' object is not callable" to the log and the
+  terminal. It did no harm to the editing.
+- **Joining two channels in Remembered logos waits for Save.** Filling in the
+  missing Channel or Service ID of a row listed only for what it has
+  learned about adverts joined it to the other row at once, with no
+  question, and wrote it straight to disk, so Cancel could not undo it; so
+  did Forget on such a row. You are now asked first when both rows have
+  learned something, and the join or Forget is kept only when you press
+  Save. A join still adds the two rows' corrected recordings together, so
+  it can take a channel straight to "None" in the Adverts column.
+- **The learning message names a channel with no logo.** For a channel
+  recognised by neither a logo nor an ident - BBC Three, for example - the
+  "Learning ...'s logo" message in the corner and the log lines with it
+  showed the service number (sid:17920) even after you had paired it with
+  its name in Remembered logos. They now show the name, as they already did
+  for channels with a logo.
+- **The Linux installer repairs Snipwright after a system upgrade.** An
+  upgrade that replaces the system's Python - Linux Mint 27, for example,
+  moves from Python 3.12 to 3.14 - leaves Snipwright's own Python
+  environment (`.venv`) pointing at a Python that is no longer there, so
+  Snipwright stops starting. Running `install-linux.sh` again did not mend
+  it, because building over the broken environment kept the dead links. It
+  now notices the environment has no working Python, says so, and rebuilds
+  it from scratch on the Python the system has now.
+
 ## [2.17.1] - 2026-11-15
 
 ### Changed

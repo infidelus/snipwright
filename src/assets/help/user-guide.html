@@ -179,8 +179,8 @@ remembered for next time.</p>
   preview. While it is hidden, no thumbnails are made, so stepping through a recording
   does no extra work.</li>
   <li><strong>Show Picture Type</strong> &mdash; marks each frame I, P or B on the
-  thumbnails, on the preview, on both or on neither. This is the same setting as on the
-  General page of Settings, one click away.</li>
+  thumbnails, on the preview, on both or on neither. This is the only place to set it,
+  and Snipwright remembers the choice.</li>
   <li><strong>Full Screen</strong> (<kbd>F11</kbd>) &mdash; the whole window fills the
   screen; press <kbd>F11</kbd> again to put it back as it was.</li>
 </ul>
@@ -235,6 +235,14 @@ To jump to a specific timecode, use <strong>Goto</strong> (<kbd>Ctrl+G</kbd>).</
 </ul>
 <p>Hold a skip shortcut down and it keeps skipping, about ten times a second, until
 you let go.</p>
+<p><kbd>Up</kbd> and <kbd>Down</kbd> jump to the previous and next I-frame (keyframe), as
+in Avidemux &mdash; handy for finding your way, but you never need to cut on one:
+Snipwright cuts on any frame. They are useful after Chalkline: broadcasters usually
+start an I-frame where a break begins or ends, so the nearest one is often within a
+frame or two of the edge &mdash; jump there, then step the last few frames with
+<kbd>Left</kbd> and <kbd>Right</kbd>. If you <kbd>Tab</kbd> into the scene list,
+<kbd>Up</kbd> and <kbd>Down</kbd> move through its rows instead; clicking the timeline or
+the preview gives the keys back to the editor.</p>
 <p>All three distances can be changed under <strong>Settings &rarr; General</strong>, and
 the buttons&rsquo; hover hints update to match. The shortcuts themselves are listed in
 <a href="#shortcuts">Keyboard shortcuts</a>.</p>
@@ -327,6 +335,14 @@ which starts the saved video, and for a cut at the very start or end of the reco
 where nothing is joined. Once the video is saved, the log lists every scene the
 same way &mdash; start, end and duration as the list shows them, and where each one
 starts in the saved video &mdash; under the export&rsquo;s completion figures.</p>
+<p>To watch a join before saving, tick <strong>Offer &ldquo;Play across join&rdquo;</strong>
+in <strong>Settings &rarr; General</strong> (it is off unless you turn it on). Right-click a
+row in the list and choose <strong>Play across join</strong>: the recording plays from 3
+seconds before that row&rsquo;s join to 3 seconds after it, skipping the part you have
+removed, then stops &mdash; the same join the Splice row shows, so you can check the
+programme carries on at the right frame. The entry is greyed out where there is no join.
+It plays the recording itself, not the saved result. It has no keyboard shortcut unless
+you give it one (<code>play_across_join</code> in the config editor).</p>
 <p><strong>Add Unselected</strong> (<kbd>Ctrl+Insert</kbd>) does the opposite of Add Selection,
 as in VideoReDo: everything <em>outside</em> the IN and OUT marks &mdash; from the start of the
 recording up to IN, and from OUT to the end &mdash; becomes the scenes, and the marked part is
@@ -496,7 +512,10 @@ picture. On the way there it says how far it has got &mdash; for example &ldquo;
 5&rdquo; &mdash; and a channel you have cut adverts from says <strong>Yes</strong>. Every channel
 the count knows about has a row, so one with no logo, such as BBC Three, is listed too, and
 its Channel and Service ID can be filled in to pair the two recorders' halves of it exactly as
-for a logo &mdash; their counts are then added together. The
+for a logo &mdash; their counts are then added together. Where both halves have already
+learned something you are asked before they are joined, and the join, like a Forget, is kept
+only when you press <strong>Save</strong>: <strong>Cancel</strong> leaves everything as it
+was. The
 first project you save on that channel with a cut in the middle of the programme clears it
 straight away, so a channel that starts showing adverts is looked at properly again from
 its next recording. <strong>Forget</strong> on a channel listed for this alone clears what
@@ -590,7 +609,11 @@ a little help, as its players do not read the flag directly, so the track is add
 named &ldquo;visual impaired&rdquo;. Carrying the flag into MKV needs MKVToolNix&nbsp;52 or
 newer; with an older version the track is still exported, just without the marking. <strong>DVB subtitle tracks are carried through too</strong>, cut to
 match the video, when saving to <code>.ts</code> or <code>.mkv</code> &mdash; MP4 cannot
-carry DVB subtitles, so they are dropped in that format only. A <strong>cover
+carry DVB subtitles, so they are dropped in that format only. <strong>Text subtitles in
+an .mp4</strong> &mdash; the captions PlayOn Home records, for example &mdash; are kept too,
+each caption cut to the scenes kept: as they are in an <code>.mp4</code>, and converted to
+SubRip text in an <code>.mkv</code>. A <code>.ts</code> cannot hold text subtitles, and the
+summary says so. A <strong>cover
 picture</strong> &mdash; the thumbnail a downloaded video often carries &mdash; is kept in
 <code>.mkv</code> and <code>.mp4</code>; a <code>.ts</code> has nowhere to put one, and the
 summary says so.</div>
@@ -1044,6 +1067,7 @@ rather than the current setting.</p>
   <tr><td>Short skip back / forward</td><td><kbd>Ctrl+Shift+Left</kbd> / <kbd>Ctrl+Shift+Right</kbd></td></tr>
   <tr><td>Medium skip back / forward</td><td><kbd>Ctrl+Left</kbd> / <kbd>Ctrl+Right</kbd></td></tr>
   <tr><td>Long skip back / forward</td><td><kbd>Shift+Left</kbd> / <kbd>Shift+Right</kbd></td></tr>
+  <tr><td>Previous / next I-frame</td><td><kbd>Up</kbd> / <kbd>Down</kbd></td></tr>
   <tr><td>Jump to start / end</td><td><kbd>Home</kbd> / <kbd>End</kbd></td></tr>
   <tr><td>Mark In / Mark Out</td><td><kbd>F3</kbd> / <kbd>F4</kbd></td></tr>
   <tr><td>Add Selection</td><td><kbd>Insert</kbd></td></tr>

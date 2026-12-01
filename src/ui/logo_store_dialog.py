@@ -65,11 +65,15 @@ from repair.chalkline import (
     NO_ADVERTS_AFTER,
     TAIL_MIN_SEEN,
     adfree_store_path,
-    end_padding_held,
-    forget_end_padding,
+    forget_learned_in,
+    learned_clash,
+    padding_held_in,
+    pair_learned_in,
+    tail_store_path,
     learned_keys,
     load_adfree,
     pair_learned,
+    forget_end_padding,
     learned_key,
     card_only_channels,
     card_store_path,
@@ -256,6 +260,12 @@ class LogoStoreDialog(QDialog):
         # the disk it has not yet been removed from.
         self._removed_keys = set()
         self._removed_card_keys = set()
+        # Joins and Forgets made to what was learned about adverts and end
+        # padding, in order, as ("pair", key, other) or ("forget", key).
+        # Shown at once but written only by Save, against the files as they
+        # are then - a join used to be written the moment it was typed, so
+        # Cancel could not undo it (reported 2026-11-22).
+        self._learned_edits = []
         self._store = load_store(store_path)
         # Break idents (item 1u) live in their own file beside the logos.
         # Every card entry is held here, not just the card-only ones, so Save
@@ -461,6 +471,33 @@ class LogoStoreDialog(QDialog):
     def _channels(self):
         return self._store.setdefault("channels", [])
 
+    def _learned_view(self):
+        """The no-adverts and end-padding stores as they will be after Save:
+        read from disk, with this window's unsaved joins and Forgets applied
+        in memory.  Read afresh each time, so anything learned meanwhile
+        shows too."""
+        adfree = load_adfree(adfree_store_path(self._store_path))
+        tails = load_adfree(tail_store_path(self._store_path))
+        for edit in self._learned_edits:
+            if edit[0] == "pair":
+                pair_learned_in(adfree, tails, edit[1], edit[2],
+                                self._store_path)
+            else:
+                forget_learned_in(adfree, tails, edit[1], self._store_path)
+        return adfree, tails
+
+    def _save_learned(self):
+        """Apply this window's joins and Forgets to the learned stores, in
+        the order they were made, against the files as they are now - so a
+        recording learned while the window was open is kept."""
+        for edit in self._learned_edits:
+            if edit[0] == "pair":
+                pair_learned(edit[1], edit[2], self._store_path)
+            else:
+                forget_no_adverts(edit[1], self._store_path)
+                forget_end_padding(edit[1], self._store_path)
+        self._learned_edits = []
+
     def _card_rows(self):
         """Card-store entries with no logo row to belong to."""
         return card_only_channels(self._cards, self._store)
@@ -474,8 +511,9 @@ class LogoStoreDialog(QDialog):
         # channel already shown by its logo or ident shows its progress in
         # the Adverts column instead; the rest come last, with nothing to
         # edit, and Forget clears what was learned about them.
-        self._adfree = load_adfree(
-            adfree_store_path(self._store_path))["channels"]
+        adfree, tails = self._learned_view()
+        self._adfree = adfree["channels"]
+        self._tails = tails["channels"]
         shown = set()
         for e in channels + self._card_rows():
             shown |= set(e.get("keys") or [])
@@ -649,8 +687,8 @@ class LogoStoreDialog(QDialog):
                 "Your corrections cut adverts from this channel, so its "
                 "breaks are looked for as usual."
             )
-        held = max((end_padding_held(k, self._store_path) for k in keys),
-                   default=0)
+        held = max((padding_held_in(self._tails, k, self._store_path)
+                    for k in keys), default=0)
         if held:
             line = (self.tr(
                 "End of recordings without a programme guide: learned from "
@@ -713,9 +751,31 @@ class LogoStoreDialog(QDialog):
                 "Forget the row to start it afresh."))
             self._fill_table()
             return
-        pair_learned(keys[0], typed, self._store_path)
+        adfree, tails = self._learned_view()
+        if learned_clash(adfree, tails, keys[0], typed, self._store_path):
+            # Two channels that have each learned something: joining them
+            # adds their corrected recordings together, which can finish a
+            # channel's no-adverts count there and then.  Ask, as joining
+            # two logos does.
+            if QMessageBox.question(
+                self,
+                self.tr("Remembered logos"),
+                self.tr(
+                    "\u201c%(b)s\u201d already has learned data of its own. "
+                    "Joining it with \u201c%(a)s\u201d adds together what "
+                    "both have learned about adverts and end padding, as "
+                    "one channel.\n\nJoin them? Nothing is changed until "
+                    "you press Save."
+                ) % {"a": keys[0], "b": typed},
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No,
+            ) != QMessageBox.Yes:
+                self._fill_table()
+                return
+        self._learned_edits.append(("pair", keys[0], typed))
         self._fill_table()
-        self._status.setText(self.tr("Paired: %(a)s and %(b)s") % {
+        self._status.setText(self.tr(
+            "Paired: %(a)s and %(b)s. Press Save to keep this.") % {
             "a": keys[0], "b": typed})
 
     def _forget_adfree(self, entry):
@@ -733,10 +793,8 @@ class LogoStoreDialog(QDialog):
             QMessageBox.No,
         ) != QMessageBox.Yes:
             return
-        # Written at once: this file has no unsaved edits for the dialog's
-        # Save to merge.
-        forget_no_adverts(key, self._store_path)
-        forget_end_padding(key, self._store_path)
+        # Held until Save, like every other change in this window.
+        self._learned_edits.append(("forget", key))
         self._fill_table()
         self._status.setText(self.tr("Forgotten: %s") % key)
 
@@ -1210,6 +1268,7 @@ class LogoStoreDialog(QDialog):
         try:
             save_store(merged, self._store_path)
             self._save_cards()
+            self._save_learned()
         except OSError as exc:
             QMessageBox.warning(
                 self,

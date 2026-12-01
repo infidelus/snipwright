@@ -114,6 +114,8 @@ DEFAULT_CONFIG = {
         # while you're learning the controls; turn off once they're second
         # nature and you don't want hints popping up.  Read once at startup.
         "show_tooltips": True,
+        # Right-click "Play across join" in the scene list - off by default.
+        "play_across_join": False,
 
         # The Charms bar: VideoReDo's column of large buttons down the right
         # edge.  Off by default, and when off it takes no space at all.  Ten
@@ -279,6 +281,14 @@ DEFAULT_CONFIG = {
         "jump_back_120": "Shift+Left",
         "jump_forward_120": "Shift+Right",
 
+        # Previous / next I-frame (keyframe) - the Avidemux habit.  Not
+        # needed for cutting, which works on any frame, but handy for finding
+        # your way.  Up/Down still move through the scene list's rows when it
+        # has the focus - which only Tab gives it; a click hands the focus
+        # back to the editor.
+        "jump_previous_iframe": "Up",
+        "jump_next_iframe": "Down",
+
         "jump_start": "Home",
 
         "jump_end": "End",
@@ -308,6 +318,10 @@ DEFAULT_CONFIG = {
         # Frame) - Avidemux's key for saving a still, which is how its users
         # do the same job.
         "set_reference_frame": "Ctrl+E",
+
+        # Plays across the selected join; only when the setting is on.
+        # Unassigned by default - give it a key here to use one.
+        "play_across_join": "",
 
     }
 
