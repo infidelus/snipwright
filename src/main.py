@@ -8151,19 +8151,24 @@ class _SlowTooltipStyle(QProxyStyle):
 
 _STARTUP_LIBRARIES = _startup_clock.perf_counter()
 
-app = QApplication(
-    sys.argv
-)
-
 # Identify the application to the desktop environment so a launched window
 # groups under the pinned launcher (snipwright.desktop) rather than appearing as a
 # second panel icon.  setDesktopFileName drives the Wayland app_id and the X11
 # WM_CLASS the panel matches against StartupWMClass in the .desktop file.
-app.setApplicationName("snipwright")
+#
+# Set BEFORE the QApplication exists: Qt registers with the desktop portal as
+# the application is created, and registering before the names were set and
+# again after logged "Failed to register with host portal ... Connection
+# already associated with an application ID" on every start.
+QApplication.setApplicationName("snipwright")
 # Deliberately no setApplicationDisplayName: the desktop appends it to the
 # window title, which already starts with "Snipwright <version>", giving a
 # redundant "... - Snipwright".  The window title carries the name itself.
-app.setDesktopFileName("snipwright")
+QApplication.setDesktopFileName("snipwright")
+
+app = QApplication(
+    sys.argv
+)
 
 # Application icon (window + taskbar).  Set on the QApplication so every
 # top-level window and dialog inherits it.

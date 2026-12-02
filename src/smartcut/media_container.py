@@ -525,7 +525,12 @@ class MediaContainer:
         # Fraction creation).  Runs whether the index came from the cache or from
         # walking the file: these arrays are derived, and recomputing them is
         # cheaper than storing arrays of Fraction objects.
-        from concurrent.futures import ThreadPoolExecutor
+        # From its own module, not the package: on Python 3.15
+        # concurrent.futures makes ThreadPoolExecutor a lazy import, and
+        # resolved for the first time on the export's QThread it stayed an
+        # uncallable proxy ("'lazy_import' object is not callable"; GitHub
+        # issue #13, PySide6 6.11.3).  The same class either way.
+        from concurrent.futures.thread import ThreadPoolExecutor
         tasks: list[tuple[np.ndarray, Fraction]] = []
 
         # Run for a cached index too: frame_times is derived from the pts array

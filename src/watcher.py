@@ -60,12 +60,14 @@ def main():
         # Never let a logging problem stop the watcher starting.
         logging.basicConfig(level=logging.INFO)
 
-    app = QApplication(sys.argv)
-    app.setApplicationName("snipwright-watcher")
-    app.setApplicationDisplayName("Snipwright Watcher")
     # Group any Watcher windows under its own launcher (snipwright-watcher.desktop)
-    # rather than appearing as a stray panel icon.
-    app.setDesktopFileName("snipwright-watcher")
+    # rather than appearing as a stray panel icon.  Set before the QApplication
+    # exists, as in main.py, or the desktop portal registration logs "Failed to
+    # register with host portal" on every start.
+    QApplication.setApplicationName("snipwright-watcher")
+    QApplication.setDesktopFileName("snipwright-watcher")
+    app = QApplication(sys.argv)
+    app.setApplicationDisplayName("Snipwright Watcher")
     # A tray app must not quit when its (optional) windows close.
     app.setQuitOnLastWindowClosed(False)
 

@@ -6,6 +6,25 @@ All notable changes to Snipwright are documented here. Releases before
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project aims to follow [Semantic Versioning](https://semver.org/).
 
+## [2.18.1] - 2026-12-02
+
+### Fixed
+
+- **No busy cursor for 15 seconds after starting Snipwright on GNOME.**
+  While the editor window was being built, the thumbnail strip appeared as
+  a window of its own for a moment and asked the desktop for a launch
+  token it never used. GNOME showed a busy cursor until that token timed
+  out, about 15 seconds later, even though Snipwright was ready to use.
+  The strip now belongs to the editor window from the start. Reported by
+  my-helmut on GitHub, with a detailed diagnosis.
+- **No "Failed to register with host portal" warning at every start.**
+  Snipwright and the Watcher now give the desktop their names before
+  starting up, not just after.
+- **Saving no longer fails on Python 3.15** with "'lazy_import' object is
+  not callable". Python 3.15 is still not supported - the installers
+  accept 3.12 to 3.14 - but this one fault is fixed. Reported by
+  my-helmut on GitHub.
+
 ## [2.18.0] - 2026-12-01
 
 ### Added

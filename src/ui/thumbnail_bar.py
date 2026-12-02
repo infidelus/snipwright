@@ -361,7 +361,13 @@ _STRIP_BACKGROUND = "#333339"
 class ThumbnailBar(QWidget):
 
     def __init__(self, window):
-        super().__init__()
+        # The parent from the start.  Without it the bar was a window of its
+        # own until the main window's layout took it, and showing its thumbs
+        # before then mapped a real top-level for a moment, which asked the
+        # desktop for an activation token and vanished without using it.
+        # GNOME shows a busy cursor until such a token is used or times out,
+        # 15 seconds later (GitHub issue #14, Fedora 45).
+        super().__init__(window)
 
         # Scoped to this class so it styles the strip itself and does not
         # cascade into the thumbnails, which set their own.
