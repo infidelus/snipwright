@@ -28,6 +28,7 @@ import bisect
 import os
 import re
 import shutil
+import tempfile
 import subprocess
 
 from utils.proc import popen_progress, read_stderr, run_quick
@@ -810,7 +811,7 @@ def _probe_video_stream(path):
         return None, 0, 0
 
 
-def _aspect_correct_source(source_path, aspect, cancel_cb=None):
+def _aspect_correct_source(source_path, aspect, cancel_cb=None, work_dir=None):
     """Stamp a display aspect (4:3 / 16:9) onto a COPY of the source, for
     .ts/.mp4 output, returning the path to that temporary corrected source (or
     None to leave the source untouched).
@@ -858,7 +859,12 @@ def _aspect_correct_source(source_path, aspect, cancel_cb=None):
         return None
 
     before = _count_output_frames(source_path)
+    # Beside the recording, or in the save's own working folder when the
+    # Working folder is in use: it is a copy of the WHOLE recording.
     tmp = source_path + ".aspect-src.ts"
+    if work_dir:
+        tmp = os.path.join(work_dir,
+                           os.path.basename(source_path) + ".aspect-src.ts")
     cmd = [
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
         "-i", source_path, "-map", "0", "-c", "copy",
@@ -1303,6 +1309,110 @@ def _cover_pictures(path):
         for s in streams
         if (s.get("disposition") or {}).get("attached_pic") == 1
     ]
+
+
+# --- Programme title and description (2.19.0) ---------------------------- #
+#
+# Read from the recording's broadcast guide (repair/epg.programme_details) and
+# written into an .mkv or .mp4 so players show what the programme is.  A .ts
+# has nowhere to put them.  On by default; Settings > Files & folders turns
+# it off.
+
+_TS_EXTENSIONS = (".ts", ".m2ts", ".mts", ".tp", ".trp")
+
+
+def _programme_details_for(source_path, keep_ranges, frame_index):
+    """{"title", "description"} for the programme being saved, or None.
+
+    Taken at the middle of what is kept, so the padding before the programme
+    - usually the end of the one before - is not what names it.  Logs what
+    it found or why there is nothing, which is the only report: a missing
+    description is not a fault anyone needs to act on.
+    """
+    try:
+        from config.loader import ensure_config
+        on = ensure_config().get("settings", {}).get(
+            "write_programme_details", True)
+    except Exception:
+        on = True
+    if not on:
+        logger.info("Programme details: not written (turned off in Settings).")
+        return None
+    if not str(source_path).lower().endswith(_TS_EXTENSIONS):
+        return None
+    try:
+        total = int(getattr(frame_index, "frame_count", 0) or 0)
+        kept = [(int(a), int(b)) for a, b in keep_ranges]
+        length = sum(b - a + 1 for a, b in kept)
+        frame = kept[0][0] if kept else 0
+        half = length // 2
+        for a, b in kept:
+            if half <= b - a:
+                frame = a + half
+                break
+            half -= b - a + 1
+        fraction = frame / total if total else 0.5
+    except Exception:
+        fraction = 0.5
+    from repair.epg import programme_details
+    title, description, why = programme_details(source_path, fraction)
+    if why:
+        logger.info("Programme details: none written - %s.", why)
+        return None
+    logger.info("Programme details: \"%s\"%s.", title,
+                " with a description of %d characters" % len(description)
+                if description else ", no description")
+    return {"title": title, "description": description or ""}
+
+
+def _mp4_detail_args(details):
+    """ffmpeg output options that put the details on an .mp4."""
+    if not details:
+        return []
+    args = ["-metadata", "title=" + details["title"]]
+    if details.get("description"):
+        args += ["-metadata", "description=" + details["description"],
+                 "-metadata", "comment=" + details["description"]]
+    return args
+
+
+def _write_mkv_details(mkv_path, details, cancel_cb=None):
+    """Put the details on a finished .mkv in place, with mkvpropedit.
+
+    The segment title is what players show; the description goes in a
+    global DESCRIPTION tag, Matroska's own name for it.  Nothing is remuxed.
+    Returns None on success, or why not, in English for the log.
+    """
+    exe = _mkvpropedit_exe()
+    if not exe:
+        return "mkvpropedit (part of MKVToolNix) was not found"
+    from xml.sax.saxutils import escape
+    tags = mkv_path + ".tags.tmp.xml"
+    args = [exe, mkv_path, "--edit", "info", "--set",
+            "title=" + details["title"]]
+    try:
+        if details.get("description"):
+            with open(tags, "w", encoding="utf-8") as f:
+                f.write(
+                    '<?xml version="1.0" encoding="UTF-8"?>\n<Tags><Tag>'
+                    "<Targets><TargetTypeValue>50</TargetTypeValue></Targets>"
+                    "<Simple><Name>TITLE</Name><String>%s</String></Simple>"
+                    "<Simple><Name>DESCRIPTION</Name><String>%s</String>"
+                    "</Simple></Tag></Tags>\n"
+                    % (escape(details["title"]),
+                       escape(details["description"])))
+            args += ["--tags", "global:" + tags]
+        proc = _run_cancellable(args, cancel_cb=cancel_cb)
+        # mkvpropedit exits 1 for warnings, with the change made.
+        if proc.returncode not in (0, 1):
+            if cancel_cb is not None and cancel_cb():
+                raise _Cancelled()
+            return "mkvpropedit failed (rc=%s): %s" % (
+                proc.returncode,
+                ((proc.stdout or "") + (proc.stderr or "")).strip()[:300])
+    finally:
+        _safe_remove(tags)
+    return None
 
 
 def _carry_cover_picture(source_path, out_path, out_kind, cancel_cb=None):
@@ -2748,6 +2858,7 @@ def _transcode_to_mp4(
         total_seconds=0.0, progress_cb=None,
         cancel_cb=None, ad_source=None, drop_audio=False, cover=None,
         segment_durations=None, extra_marks=None, audio_sources=None,
+        details=None,
 ):
     """Convert the freshly-cut .ts into an .mp4.
 
@@ -2921,6 +3032,10 @@ def _transcode_to_mp4(
                 cmd += ["-metadata:s:a:%d" % out_pos,
                         "handler_name=visual impaired"]
             out_pos += 1
+    # The programme's title and description from the broadcast guide, as the
+    # file's own tags - written here, during the one conversion, because a
+    # second remux of a finished .mp4 lost the last Opus frame (see cover).
+    cmd += _mp4_detail_args(details)
     cmd += [
         "-movflags", "+faststart",
         "-f", "mp4",
@@ -4648,8 +4763,42 @@ def export_ranges(*args, **kwargs):
     """
     from smartcut.media_container import live_containers
     before = {id(c) for c in live_containers()}
+
+    # With the Working folder set to Use folder, the whole save happens
+    # there and only the finished file is brought to the output folder.
+    # Every working file the export makes is named from out_path - the .ts
+    # or .mkv intermediate, the re-encode, the audio rewrites, the chapter
+    # list - so pointing out_path into a folder of the save's own moves the
+    # lot, and nothing below needs to know.
+    args = list(args)
+    if len(args) >= 2:
+        final_path = args[1]
+    else:
+        final_path = kwargs.get("out_path")
+    work_dir = _save_work_dir(final_path, args[0] if args
+                              else kwargs.get("source_path"))
+    work_path = None
+    keep_work = False
+    if work_dir:
+        work_path = os.path.join(work_dir, os.path.basename(final_path))
+        if len(args) >= 2:
+            args[1] = work_path
+        else:
+            kwargs["out_path"] = work_path
+        kwargs["final_path"] = final_path
     try:
-        return _export_ranges(*args, **kwargs)
+        stats = _export_ranges(*args, **kwargs)
+        if work_dir:
+            try:
+                _deliver(work_path, final_path,
+                         progress_cb=kwargs.get("progress_cb"),
+                         cancel_cb=kwargs.get("cancel_cb"))
+            except ExportError:
+                keep_work = True
+                raise
+            if isinstance(stats, dict):
+                stats["out_path"] = final_path
+        return stats
     finally:
         for c in live_containers():
             if id(c) not in before:
@@ -4658,6 +4807,112 @@ def export_ranges(*args, **kwargs):
                 except Exception:
                     logger.debug("Closing a source container failed",
                                  exc_info=True)
+        if work_dir and not keep_work:
+            shutil.rmtree(work_dir, ignore_errors=True)
+
+
+def _save_work_dir(final_path, source_path):
+    """A fresh folder in the Working folder for one save, or None to work
+    beside the output as always.
+
+    None also when the output is already inside the Working folder - the
+    Joiner's scene pieces are, and moving them would gain nothing - when
+    the output folder does not exist (the export reports that itself, as it
+    always has), and when the output is the recording itself (which the
+    export refuses with its own message).
+    """
+    if not final_path:
+        return None
+    try:
+        from utils.qsf_temp import save_work_root, SAVE_PREFIX
+        root = save_work_root()
+    except Exception:
+        logger.debug("Working folder lookup failed", exc_info=True)
+        return None
+    if not root:
+        return None
+    out_dir = os.path.dirname(os.path.abspath(final_path))
+    if not os.path.isdir(out_dir):
+        return None
+    try:
+        from utils.same_file import is_same_file
+        if source_path and is_same_file(final_path, source_path):
+            return None
+    except Exception:
+        pass
+    norm_root = os.path.normcase(os.path.abspath(root)) + os.sep
+    if os.path.normcase(out_dir + os.sep).startswith(norm_root):
+        return None
+    try:
+        return tempfile.mkdtemp(prefix=SAVE_PREFIX, dir=root)
+    except OSError as exc:
+        logger.warning("Could not make a folder in the working folder %s "
+                       "(%s); saving beside the output instead.", root, exc)
+        return None
+
+
+def _deliver(work_path, final_path, progress_cb=None, cancel_cb=None):
+    """Bring a save finished in the Working folder to where it was asked for.
+
+    On the same drive it is a rename, instant and all-or-nothing.  Across
+    drives it is a copy - to a temporary name beside the destination, renamed
+    only once complete - so a copy that fails or is cancelled part-way never
+    leaves a short file under the real name.  If the copy fails the saved
+    file is left in the working folder and the error says where, rather than
+    throwing away what may have been an hour's encode.
+    """
+    try:
+        same = (os.stat(os.path.dirname(work_path)).st_dev
+                == os.stat(os.path.dirname(os.path.abspath(final_path))).st_dev)
+    except OSError:
+        same = False
+    if same:
+        try:
+            os.replace(work_path, final_path)
+            logger.info("Moved the finished file from the working folder "
+                        "to %s.", final_path)
+            return
+        except OSError as exc:
+            logger.info("Rename from the working folder failed (%s); "
+                        "copying instead.", exc)
+
+    part = final_path + ".snipwright-part"
+    total = os.path.getsize(work_path) or 1
+    done = 0
+    started = time.perf_counter()
+    last_pct = -1
+    try:
+        with open(work_path, "rb") as src, open(part, "wb") as dst:
+            while True:
+                if cancel_cb is not None and cancel_cb():
+                    raise _Cancelled()
+                chunk = src.read(16 * 1024 * 1024)
+                if not chunk:
+                    break
+                dst.write(chunk)
+                done += len(chunk)
+                pct = min(100, int(done * 100 / total))
+                if progress_cb is not None and pct != last_pct:
+                    last_pct = pct
+                    progress_cb({"percent": pct, "phase": "move"})
+        os.replace(part, final_path)
+    except _Cancelled:
+        _safe_remove(part)
+        raise
+    except OSError as exc:
+        _safe_remove(part)
+        logger.error("Copying the finished file to %s failed: %s. It is "
+                     "still in the working folder: %s",
+                     final_path, exc, work_path)
+        raise ExportError(
+            "The file was saved, but copying it to %s failed: %s\n\n"
+            "It is still in the working folder:\n%s"
+            % (os.path.dirname(os.path.abspath(final_path)),
+               exc.strerror or exc, work_path))
+    _safe_remove(work_path)
+    secs = time.perf_counter() - started
+    logger.info("Copied the finished file from the working folder to %s "
+                "(%.1f GB in %.0fs).", final_path, done / 1024.0 ** 3, secs)
 
 
 def _export_ranges(
@@ -4686,6 +4941,7 @@ def _export_ranges(
         markers=None,
         summary_label=None,
         summary_compact=False,
+        final_path=None,
 ):
     """Cut and export the kept ranges.
 
@@ -4706,7 +4962,13 @@ def _export_ranges(
     "source" leaves it untouched).  Applied losslessly to the cut's video
     bitstream before any mux - the pixels are never re-encoded, only the aspect
     signalling changes - so a 16:9-flagged 4:3 recording can be set right.
+
+    final_path: where the finished file is going, when out_path is in the
+    Working folder (export_ranges() moves it there afterwards).  Used for
+    what is logged and reported, so the log names the file the person asked
+    for rather than a working name.
     """
+    shown_path = final_path or out_path
     if not keep_ranges:
         raise ExportError("No segments to export.")
 
@@ -4716,7 +4978,7 @@ def _export_ranges(
     # this is the backstop for any route that does not (an export handed to
     # the Batch Manager keeps the path it was given).
     from utils.same_file import is_same_file
-    if is_same_file(out_path, source_path):
+    if is_same_file(shown_path, source_path):
         raise ExportError(
             "The output is the recording being saved from, so it cannot be "
             "saved over. Choose another name or folder.")
@@ -4769,17 +5031,20 @@ def _export_ranges(
     logger.info(
         "Export start: %s -> %s | %d scene(s), format=%s, fps=%.3f, "
         "audio tracks=%d",
-        source_path, out_path, len(keep_ranges), out_format, fps, n_audio,
+        source_path, shown_path, len(keep_ranges), out_format, fps, n_audio,
     )
     # Record where the output and its working files will be written.  An export
     # that stalls at 0% is almost always a destination problem - a folder that
     # doesn't exist, isn't writable, or is a disconnected network share - and
     # without this the log gives a reader nothing to go on.
-    _dest_dir = os.path.dirname(out_path) or "."
+    _dest_dir = os.path.dirname(shown_path) or "."
     logger.info(
         "Output folder: %s (exists=%s, writable=%s)",
         _dest_dir, os.path.isdir(_dest_dir), os.access(_dest_dir, os.W_OK),
     )
+    if final_path:
+        logger.info("Working in the working folder: %s",
+                    os.path.dirname(out_path))
     logger.debug("Keep ranges (frames): %s", keep_ranges)
 
     _log_source_details(source_path)
@@ -4933,6 +5198,13 @@ def _export_ranges(
     success = False
     aspect_source = None        # temp aspect-corrected source for .ts/.mp4
     cover_source = source_path  # the real file, whatever is cut below
+    # The programme's title and description, for an .mkv or .mp4.  A joiner
+    # scene piece is skipped: it is an intermediate, and its scenes may come
+    # from different programmes.
+    programme = None
+    if (want_mkv or want_mp4) and not summary_compact:
+        programme = _programme_details_for(source_path, keep_ranges,
+                                           frame_index)
     try:
         # A 4:3/16:9 override can't be stamped onto the finished cut for .ts/.mp4
         # - smartcut's output has an SPS at every seam and the bitstream filter
@@ -4944,7 +5216,8 @@ def _export_ranges(
         # inside the helper, so this can never shorten the export.
         if not want_mkv and aspect not in (None, "", "source"):
             aspect_source = _aspect_correct_source(
-                source_path, aspect, cancel_cb=cancel_cb
+                source_path, aspect, cancel_cb=cancel_cb,
+                work_dir=os.path.dirname(out_path) if final_path else None,
             )
             if aspect_source:
                 source_path = aspect_source
@@ -5366,6 +5639,7 @@ def _export_ranges(
                 cancel_cb=cancel_cb,
                 ad_source=source_path,
                 drop_audio=silent_output,
+                details=programme,
             )
             # The source's cover picture goes in during this conversion; see
             # _carry_cover_picture, which reports on it afterwards.
@@ -5666,6 +5940,14 @@ def _export_ranges(
                 % why,
             ))
 
+    # The programme's details on an .mkv, in place and last for the same
+    # reason as the cover: a re-encode above rebuilds the file.  An .mp4 had
+    # them written during its conversion.
+    if programme and want_mkv:
+        why = _write_mkv_details(out_path, programme, cancel_cb=cancel_cb)
+        if why:
+            logger.warning("Programme details were not written: %s.", why)
+
     # Stop the clock here, after the crop re-encode, so the reported time and
     # frames/sec include it rather than just the fast cut that preceded it.
     elapsed = time.perf_counter() - start_time
@@ -5964,7 +6246,7 @@ def _export_ranges(
         video_bitrate = int(out_size * 8 / duration_secs)
 
     stats = {
-        "out_path": out_path,
+        "out_path": shown_path,
         "errors": [NoteText(_SEE_LOGS, label) for label, _full in errors],
         "notes": [NoteText(_SEE_LOGS, label) for label, _full in notes],
         # The same, with their full explanations, for a caller that reports

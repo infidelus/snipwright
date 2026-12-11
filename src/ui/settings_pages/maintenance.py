@@ -2,11 +2,12 @@
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QHBoxLayout, QLabel, QPushButton, QSpinBox, QComboBox,
+    QHBoxLayout, QLabel, QPushButton, QSpinBox, QComboBox, QRadioButton,
+    QButtonGroup, QLineEdit, QFileDialog,
 )
 
 from ui.settings_pages import SettingsPage
-from ui.settings_widgets import hint, PlainFolderRow
+from ui.settings_widgets import hint
 from ui.settings_pages.files import _divider
 from PySide6.QtCore import QT_TRANSLATE_NOOP
 
@@ -20,7 +21,7 @@ class MaintenancePage(SettingsPage):
         self._build_update_check()
 
         self.add(_divider())
-        self.add(QLabel(self.tr("Quick Stream Fix working copies")))
+        self.add(QLabel(self.tr("Working folder")))
         self._build_working_copies()
 
         cache_row = QHBoxLayout()
@@ -132,30 +133,55 @@ class MaintenancePage(SettingsPage):
         where the temp folder is never cleared automatically, being able to see
         the figure matters.
         """
-        from utils.qsf_temp import base_dir, temp_dir
+        import tempfile
+        from utils.qsf_temp import temp_dir, working_mode
+        from ui.settings_widgets import native_path
 
         # Where they go.  Retention does not solve the problem this does:
         # deleting copies afterwards is no help when one copy needs more room
         # than the drive has, and a working copy is a full remux of the source.
         # Raised by a user whose Windows system drive filled up mid-repair.
-        self._qsf_dir = PlainFolderRow(
-            self.tr("Working copy folder"),
-            self._settings().get("qsf_temp_dir", ""),
-            # The folder the setting names; the copies themselves go in a
-            # folder of their own inside it - see utils/qsf_temp.py.
-            base_dir(),
-        )
-        self.add(self._qsf_dir)
+        # A choice of two, as VideoReDo had: Automatic is how Snipwright has
+        # always worked, Use folder sends Quick Stream Fix, the Joiner and
+        # every save's working files to one place.  Saves never go to the
+        # system temporary folder - on Linux that is often held in memory.
+        s = self._settings()
+        self._wf_auto = QRadioButton(self.tr("Automatic"))
+        self._wf_use = QRadioButton(self.tr("Use folder:"))
+        group = QButtonGroup(self)
+        group.addButton(self._wf_auto)
+        group.addButton(self._wf_use)
+        self.add(self._wf_auto)
         self.add(hint(self.tr(
-            "Leave blank to use the system temporary folder, shown above as "
-            "the placeholder. A working copy is roughly the size of the "
-            "recording it was made from, so somewhere with room for several "
-            "of them is worth choosing - on Windows the system folder is on "
-            "the system drive, which is usually the smallest. If the folder "
-            "set here goes missing or cannot be written to, the system folder "
-            "is used instead. The Joiner works here too while it saves, and "
-            "needs about twice the size of the joined video."
+            "Quick Stream Fix and the Joiner use the system temporary folder "
+            "(%s), and a save works in the folder it is saving to.")
+            % native_path(tempfile.gettempdir())))
+
+        use_row = QHBoxLayout()
+        use_row.addWidget(self._wf_use)
+        self._qsf_dir = QLineEdit(native_path(s.get("qsf_temp_dir", "") or ""))
+        use_row.addWidget(self._qsf_dir, 1)
+        self._wf_browse = QPushButton(self.tr("Browse…"))
+        self._wf_browse.setFocusPolicy(Qt.NoFocus)
+        self._wf_browse.clicked.connect(self._browse_working_folder)
+        use_row.addWidget(self._wf_browse)
+        self.add_layout(use_row)
+        self.add(hint(self.tr(
+            "Quick Stream Fix, the Joiner and every save do their work here, "
+            "and only the finished file is written to the output folder - so "
+            "the output drive needs room for the finished file alone, rather "
+            "than about twice that. A drive with plenty of room is worth "
+            "choosing; a fast local one also speeds saves to a network "
+            "share. If the folder goes missing or cannot be written to, "
+            "Automatic is used instead."
         )))
+
+        if working_mode(s) == "folder":
+            self._wf_use.setChecked(True)
+        else:
+            self._wf_auto.setChecked(True)
+        self._wf_use.toggled.connect(self._working_mode_changed)
+        self._working_mode_changed(self._wf_use.isChecked())
 
         row = QHBoxLayout()
         self._qsf_label = QLabel()
@@ -194,6 +220,19 @@ class MaintenancePage(SettingsPage):
         self.add_layout(age_row)
 
         self._refresh_working_copies()
+
+    def _working_mode_changed(self, use):
+        self._qsf_dir.setEnabled(use)
+        self._wf_browse.setEnabled(use)
+
+    def _browse_working_folder(self):
+        import os
+        from ui.settings_widgets import native_path
+        start = self._qsf_dir.text().strip() or os.path.expanduser("~")
+        chosen = QFileDialog.getExistingDirectory(
+            self, self.tr("Choose folder"), start)
+        if chosen:
+            self._qsf_dir.setText(native_path(chosen))
 
     def _refresh_working_copies(self):
         from utils.qsf_temp import list_working_copies, human_size
@@ -268,7 +307,11 @@ class MaintenancePage(SettingsPage):
     def save(self, config):
         settings = config.setdefault("settings", {})
         settings["update_check"] = self._update_check.currentData()
-        settings["qsf_temp_dir"] = self._qsf_dir.folder()
+        folder = self._qsf_dir.text().strip()
+        settings["qsf_temp_dir"] = folder
+        # Use folder with no folder named is Automatic, said honestly.
+        settings["working_folder_mode"] = (
+            "folder" if self._wf_use.isChecked() and folder else "auto")
         settings["qsf_temp_max_age_days"] = self._qsf_age.value()
         settings["cache_max_age_days"] = self._cache_age.value()
         settings["renamer_cache_max_age_days"] = self._renamer_age.value()

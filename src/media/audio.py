@@ -2,7 +2,9 @@
 
 Audio is decoded with PyAV (only the audio stream - cheap, and crucially no
 video decoding to fight the video preview or spam the console) and played
-through Qt's QAudioSink in PULL mode:
+through the sound server directly on Linux (media/pulse_output.py, which
+knows where the sound being HEARD is - Qt's sink does not, see there), and
+through Qt's QAudioSink elsewhere, in PULL mode:
 
     PyAV decode thread  ->  PCM ring buffer  ->  QAudioSink pulls (its thread)
 
@@ -20,11 +22,22 @@ so the rest of the application is unaffected.  (On Linux, Qt Multimedia ships
 in the full PySide6 / PySide6-Addons package.)
 """
 
+import sys
 import time
 import threading
 import logging
 
 from utils.applog import log_verbose
+from utils.sound_delay import OutputDelay
+
+try:
+    from media.pulse_output import PulseOutput
+except Exception:                       # numpy or ctypes missing
+    PulseOutput = None
+try:
+    from media.wasapi_output import WasapiOutput
+except Exception:
+    WasapiOutput = None
 
 log = logging.getLogger("snipwright")
 
@@ -187,6 +200,14 @@ class _DecodeThread(threading.Thread):
         # Bytes to leave off the front of the first frame kept; None until
         # that frame is reached.
         trim = None
+        # Where the next frame starts, in container-relative seconds, for
+        # frames that arrive without a timestamp of their own.  A Blu-ray
+        # rip's TrueHD in Matroska is laced: of 400 packets after a seek,
+        # 397 had no pts.  Those frames used to pass the skip below
+        # unchecked, so after a jump the sound began at the video keyframe
+        # the seek landed on - 0.6-0.8 s of earlier sound, playing that
+        # much late (Iron Man, 2026-12-10, measured against ffmpeg).
+        next_at = None
         for packet in gen:
             if self._stop_event.is_set():
                 break
@@ -202,8 +223,14 @@ class _DecodeThread(threading.Thread):
                 # Seeking lands on a packet at or before the target; skip the
                 # few frames that precede where we actually want to start.
                 # Compare in container-relative (0-based) seconds.
+                base0 = None
                 if frame.pts is not None and tb:
                     base0 = (frame.pts - start_offset) * tb
+                elif next_at is not None:
+                    base0 = next_at
+                if base0 is not None and frame.sample_rate:
+                    next_at = base0 + frame.samples / frame.sample_rate
+                if base0 is not None:
                     if base0 < self._start - 0.05:
                         n_skipped += 1
                         continue
@@ -439,8 +466,23 @@ class AudioController:
         self._volume = max(0.0, min(1.0, float(volume)))
         self._latency = float(latency_ms) / 1000.0
 
+        # The sound device's own delay after the sound server takes the
+        # sound (Linux; see utils/sound_delay.py).  playing_for() holds the
+        # picture back by it.  Read once the sound is under way on each Play
+        # (a sleeping device has nothing to read), so the first Play after
+        # start-up uses none and every later one the last reading.
+        self.output_delay = OutputDelay()
+        self.allow_output_delay = True
+        self._delay_asked = False
+
         self._sink = None
         self._src = None
+        self._direct = None   # PulseOutput (Linux) or WasapiOutput (Windows)
+        # Whether playing_for() is the sound server's smooth position of the
+        # sound being heard (the direct output), which the picture can
+        # follow throughout a Play, rather than Qt's stepped figure.
+        self.true_position = False
+        self._delay_logged = None
         self._buffer = _PcmBuffer()
         self._decoder = None
         self._play_start = 0.0
@@ -478,7 +520,42 @@ class AudioController:
             self._fmt.setChannelCount(_CHANNELS)
             self._fmt.setSampleFormat(QAudioFormat.SampleFormat.Int16)
 
-            self._create_sink()
+            if not self._open_direct():
+                self._create_sink()
+
+    def _open_direct(self):
+        """Play through the sound server directly, if it can be reached
+        (Linux).  Returns True if it is in use."""
+        if sys.platform.startswith("win"):
+            maker, route = WasapiOutput, "Windows audio (WASAPI)"
+        else:
+            maker, route = PulseOutput, "the sound server (PulseAudio interface)"
+        if maker is None:
+            return False
+        if self._direct is not None:
+            if self._direct.usable():
+                return True
+            try:
+                self._direct.close()
+            except Exception:
+                pass
+            self._direct = None
+            self.true_position = False
+        try:
+            self._direct = maker.create()
+        except Exception:
+            log.debug("audio: sound server output failed", exc_info=True)
+            self._direct = None
+        if self._direct is None:
+            return False
+        self._direct.set_volume(self._volume)
+        self.true_position = True
+        if self._announced_device != route:
+            log.info("audio: output through %s — %d Hz, %d ch; the picture "
+                     "follows the sound actually being heard",
+                     route, _RATE, _CHANNELS)
+            self._announced_device = route
+        return True
 
     def _create_sink(self):
         """(Re)create the audio sink against the current default output device.
@@ -679,7 +756,11 @@ class AudioController:
         """
         if not self._source or not (_HAVE_AV and _HAVE_QT_AUDIO):
             return
+        self._delay_asked = False
 
+        if self._direct is not None and not self._open_direct():
+            log.warning("audio: the direct sound output stopped working - "
+                        "playing through Qt instead")
         # If the sink failed to come up at launch (device not ready) or has
         # since gone into an error state, rebuild it now - the device is very
         # likely available by the time the user actually presses play.  This is
@@ -690,7 +771,9 @@ class AudioController:
         # and made the log useless for working out what was wrong.
         err = self._sink_error()
 
-        if not self._sink_usable(err):
+        if self._direct is not None:
+            pass
+        elif not self._sink_usable(err):
             log_verbose(
                 log,
                 "audio: sink unusable (error=%r, type=%s) - rebuilding",
@@ -698,7 +781,8 @@ class AudioController:
                 type(err).__name__,
             )
             self._create_sink()
-        if not self.available or self._sink is None or self._src is None:
+        if self._direct is None and (not self.available or self._sink is None
+                                    or self._src is None):
             return
 
         self._halt()
@@ -724,7 +808,8 @@ class AudioController:
         # _halt()'s wait (a slow drive) would otherwise add sound from the
         # old position to the new play's, which would count as ready.
         self._buffer = _PcmBuffer()
-        self._src.set_buffer(self._buffer)
+        if self._src is not None:
+            self._src.set_buffer(self._buffer)
 
         self._decoder = _DecodeThread(self._buffer, self._source, decode_from,
                                       self._audio_track)
@@ -755,17 +840,81 @@ class AudioController:
                 log_verbose(log, "audio: not ready after %.1fs - the picture "
                             "starts without it", _START_WAIT)
             return 0.0
-        if not self._active or self._sink is None:
+        if not self._active:
+            return 0.0
+        if self._direct is not None:
+            return self._direct_playing_for(now)
+        if self._sink is None:
             return 0.0
         try:
             played = self._sink.processedUSecs() / 1_000_000.0
         except Exception:
             return 0.0
-        # Opened, but nothing played yet.  Not for ever: an output that never
+        # processedUSecs is what the sound server has taken, not what has
+        # been heard: the device's own delay comes after it.  Taking it off
+        # holds the picture back by that much, as mpv does - without it the
+        # sound was filmed about 105 ms behind mpv's (2026-12-01).
+        delay = self.output_delay.seconds if self.allow_output_delay else 0.0
+        if (self.allow_output_delay and not self._delay_asked
+                and played > 0.5):
+            self._delay_asked = True
+            self.output_delay.refresh()
+        played -= delay
+        # Opened, but nothing heard yet.  Not for ever: an output that never
         # reports progress must not hold the picture.
-        if played <= 0.0 and now - self._opened_at < 0.5:
+        if played <= 0.0 and now - self._opened_at < 0.5 + delay:
             return None
         return max(0.0, played)
+
+    def _direct_playing_for(self, now):
+        """playing_for() through the sound server: its own position of the
+        sound being heard, so the device's delay and the server's queue are
+        already allowed for - and measured afresh on every Play."""
+        pulse = self._direct
+        if pulse.failed():
+            return 0.0
+        played = pulse.position(include_device=self.allow_output_delay)
+        if played is not None and played > 0.5 and not self._delay_asked:
+            self._delay_asked = True
+            self._log_delays()
+        if played is None or played <= 0.0:
+            # Opened, nothing heard yet.  Not for ever.
+            if now - self._opened_at < 1.0:
+                return None
+            return 0.0
+        # Sound that joined late (the picture went on without it) begins
+        # with what the picture had already passed dropped, so the stream's
+        # own position starts that far into the Play.  Without this the
+        # picture, following the sound, was eased BACK by the whole wait -
+        # a second or more after a long jump on a Blu-ray, closing at a
+        # tenth of a second a second (2026-12-10).
+        if self._released_at is not None:
+            played += self._dropped / (_RATE * _FRAME_BYTES)
+        return played
+
+    def _log_delays(self):
+        d = self._direct.delays()
+        if d is None:
+            return
+        queued, device = d
+        # The device part at INFO when it changes; the whole, which varies
+        # a little every Play, only in the verbose log.
+        if round(device * 1000) != self._delay_logged:
+            self._delay_logged = round(device * 1000)
+            log.info("Sound output delay: %d ms in the sound device (as the "
+                     "sound system reports it); the picture follows the "
+                     "sound actually being heard.", self._delay_logged)
+        log_verbose(log, "audio: heard %.0f ms after it is handed over "
+                    "(%.0f queued + %.0f in the device)",
+                    (queued + device) * 1000, queued * 1000, device * 1000)
+
+    def _last_device_delay(self):
+        """The device delay to allow for when the sound joins late."""
+        if not self.allow_output_delay:
+            return 0.0
+        if self._direct is not None:
+            return (self._delay_logged or 0) / 1000.0
+        return self.output_delay.seconds
 
     def _open_when_ready(self, now):
         """Open the output if enough sound is decoded (or all there is)."""
@@ -774,7 +923,12 @@ class AudioController:
         if self._released_at is not None:
             # The picture has gone on without the sound: drop what it has
             # already passed, so the sound comes in where the picture is.
-            passed = int((now - self._released_at) * _RATE) * _FRAME_BYTES
+            # Plus the device's delay: sound joining now is heard that much
+            # later, so it must start that much further on to meet the
+            # picture.
+            delay = self._last_device_delay()
+            passed = (int((now - self._released_at + delay) * _RATE)
+                      * _FRAME_BYTES)
             if passed > self._dropped:
                 self._dropped += len(
                     self._buffer.read(passed - self._dropped))
@@ -789,9 +943,13 @@ class AudioController:
             return                      # nothing to play from here
 
         try:
-            if not self._src.isOpen():
-                self._src.open(QIODevice.OpenModeFlag.ReadOnly)
-            self._sink.start(self._src)        # pull mode
+            if self._direct is not None:
+                if not self._direct.start(self._buffer):
+                    return
+            else:
+                if not self._src.isOpen():
+                    self._src.open(QIODevice.OpenModeFlag.ReadOnly)
+                self._sink.start(self._src)        # pull mode
             self._opened_at = now
             self._active = True
         except Exception:
@@ -809,6 +967,8 @@ class AudioController:
 
     def set_volume(self, vol01):
         self._volume = max(0.0, min(1.0, float(vol01)))
+        if self._direct is not None:
+            self._direct.set_volume(self._volume)
         if self._sink is not None:
             try:
                 self._sink.setVolume(self._volume)
@@ -828,6 +988,13 @@ class AudioController:
             self._decoder.stop()
             self._decoder.join(timeout=0.5)
             self._decoder = None
+
+        if self._direct is not None:
+            try:
+                self._direct.stop()
+            except Exception:
+                log.debug("audio: stopping the sound server stream failed",
+                          exc_info=True)
 
         if self._sink is not None:
             try:

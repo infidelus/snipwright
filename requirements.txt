@@ -19,8 +19,9 @@
 # on could not export anything.  A new version goes in here only after it
 # has been tried against Snipwright, never automatically.
 #
-# These versions need Python 3.12, 3.13 or 3.14 (numpy 2.5.3 and PyAV 19
-# need 3.12 or newer; PySide6 6.11.2 stops at 3.14).  The installers check for that range,
+# These versions need Python 3.12 to 3.15 (numpy 2.5.3 and PyAV 19 need
+# 3.12 or newer; PySide6 6.11.x stops at 3.14, so on 3.15 pip takes 6.12.1,
+# the first to declare it).  The installers check for that range,
 # so change it there too if a new version here moves it.
 #
 # The same list is repeated in src/packaging/install-linux.sh and
@@ -28,9 +29,9 @@
 # in step.  dev/scripts/check-dependency-updates.py reports newer releases.
 
 PySide6>=6.11.2,!=6.12.0,<6.13  # Qt 6 GUI toolkit (the interface); tested: 6.11.2, 6.11.3, 6.12.1
-av>=18.1.0,!=19.0.0,<20  # PyAV - decoding/muxing for the cutting engine; ships its own FFmpeg (18.1: 8.1.2, 19.0.1/19.0.2: 9.0.2); tested: 18.1.0, 19.0.1, 19.0.2
+av>=18.1.0,!=18.1.1,!=19.0.0,<20  # PyAV - decoding/muxing for the cutting engine; ships its own FFmpeg (18.1: 8.1.2, 19.0.1/19.0.2: 9.0.2); tested: 18.1.0, 19.0.1, 19.0.2
 numpy>=2.5.3,<2.6    # array maths used during cutting and by the advert detector; tested: 2.5.3, 2.5.4, 2.5.5
 bitstring==4.4.0     # bit-level parsing of the broadcast streams
-bitarray>=3.11.0,!=3.12.0,!=3.12.1,<4  # used by bitstring; tested: 3.11.0, 3.12.2, 3.12.3, 3.12.4
+bitarray>=3.11.0,!=3.12.0,!=3.12.1,!=3.12.5,<4  # used by bitstring; tested: 3.11.0, 3.12.2, 3.12.3, 3.12.4
 tibs==0.5.7          # used by bitstring
 tqdm>=4.70.1,<5      # progress reporting in the cutting engine; tested: 4.70.1

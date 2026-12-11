@@ -17,7 +17,16 @@ _TIMEOUT = 15
 
 
 class TmdbError(Exception):
-    """Anything that stops a TMDB request returning usable data."""
+    """Anything that stops a TMDB request returning usable data.
+
+    ``status`` is the HTTP status when TMDB answered with one (404 when it has
+    no such show, season or episode), else None.  A caller can tell "not
+    there" apart from a bad key or no network by it.
+    """
+
+    def __init__(self, message, status=None):
+        super().__init__(message)
+        self.status = status
 
 
 class TmdbClient:
@@ -42,11 +51,14 @@ class TmdbClient:
         except urllib.error.HTTPError as e:
             if e.code == 401:
                 raise TmdbError(
-                    "TMDB rejected the API key (401) - check it in Settings."
+                    "TMDB rejected the API key (401) - check it in Settings.",
+                    status=401,
                 )
             if e.code == 404:
-                raise TmdbError("TMDB has no entry for that request (404).")
-            raise TmdbError("TMDB request failed (HTTP %s)." % e.code)
+                raise TmdbError("TMDB has no entry for that request (404).",
+                                status=404)
+            raise TmdbError("TMDB request failed (HTTP %s)." % e.code,
+                            status=e.code)
         except urllib.error.URLError as e:
             raise TmdbError("Couldn't reach TMDB: %s" % e.reason)
         except (ValueError, json.JSONDecodeError):

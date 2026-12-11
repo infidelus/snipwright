@@ -48,6 +48,9 @@ _PHASE_LABELS = {
     "rebuild_audio": QT_TRANSLATE_NOOP("ExportProgressDialog", "Rebuilding audio…"),
     "graft_audio": QT_TRANSLATE_NOOP("ExportProgressDialog", "Copying audio…"),
     "done": QT_TRANSLATE_NOOP("ExportProgressDialog", "Finishing"),
+    # A save made in the Working folder, being copied to where it was asked
+    # for once everything else is done.
+    "move": QT_TRANSLATE_NOOP("ExportProgressDialog", "Copying to the output folder…"),
 }
 
 

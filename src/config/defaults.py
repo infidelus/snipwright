@@ -40,6 +40,10 @@ DEFAULT_CONFIG = {
 
         "qsf_on_open": False,
 
+        # Write the programme's title and description from the recording's
+        # broadcast guide into a saved .mkv or .mp4 (2.19.0).
+        "write_programme_details": True,
+
         "qsf_no_rewarn": False,
 
         # Delete cached frame indices and the QSF registry entry for a file
@@ -103,12 +107,12 @@ DEFAULT_CONFIG = {
         # playback (not while frame-stepping or jumping).
         "volume": 80,
 
-        # A/V sync trim, in milliseconds.  This shifts where the SOUND is
-        # seeked to, to line it up with the picture.  If the sound runs AHEAD
-        # of the video, use a negative value (e.g. -6000 pulls the sound 6s
-        # earlier); if it lags behind, use a positive value.  The app reads
-        # this once at startup, so close and reopen after editing it.
+        # Settings > Sound.  A/V sync trim, in milliseconds: positive makes
+        # the sound earlier against the picture, negative later.  On top of
+        # it, allow_output_delay holds the picture back by the sound
+        # device's own delay as the sound server reports it (Linux).
         "audio_latency_ms": 0,
+        "allow_output_delay": True,
 
         # Show hover tooltips on the transport buttons and time boxes.  Handy
         # while you're learning the controls; turn off once they're second
@@ -145,6 +149,17 @@ DEFAULT_CONFIG = {
 
         # The thumbnail strip under the preview (View > Show Thumbnails).
         "show_thumbnails": True,
+        # The sound waveform under the thumbnails (View > Show Sound
+        # Waveform); hidden with them whatever this says.
+        "show_waveform": True,
+        # View > Thumbnail Interval: seconds between thumbnails, 0 for every
+        # frame.  View > Thumbnail Spacing: pixels between them (0, 2, 4).
+        # View > Waveform Colour (#rrggbb) and View > Waveform Scale
+        # ("db" or "linear").
+        "waveform_colour": "#b8c4d0",
+        "waveform_scale": "db",
+        "thumbnail_interval": 0,
+        "thumbnail_spacing": 4,
 
         # How far the skip buttons and their keyboard shortcuts move, in
         # seconds.  "small" is keyboard-only; "medium" and "large" are the two
@@ -309,6 +324,11 @@ DEFAULT_CONFIG = {
 
         # The whole window full screen, and back (View > Full Screen).
         "full_screen": "F11",
+
+        # Widen or narrow the thumbnails' interval (View > Thumbnail
+        # Interval) - VideoReDo's keys for its thumbnail zoom.
+        "thumbnails_zoom_out": "F7",
+        "thumbnails_zoom_in": "F8",
 
         # Save the frame on screen as a picture (Edit > Capture Frame),
         # VideoReDo's key for it.

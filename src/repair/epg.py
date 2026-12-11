@@ -29,6 +29,7 @@ all - 650,000 of them in a 700 MB file).
 """
 
 import os
+import re
 
 import numpy as np
 
@@ -578,3 +579,233 @@ def logo_confirmed_switch(switch, present, times, gap=EPG_LOGO_GAP,
                 return switch
             return float(start)
     return switch
+
+
+# --- Programme title and description (2.19.0) -----------------------------
+#
+# The same present/following table also names the programme: its short event
+# descriptor (tag 0x4D) carries a title and a short description - about 250
+# characters at most, often with the series and episode in the text.  A save
+# writes them into the .mkv or .mp4 so a player shows what the programme is.
+#
+# Surveyed on 2026-12-08 over the 37 corpus recordings: 9 carry no EIT at all
+# (the recorder kept none), 25 carry plain text, and 3 carry the compressed
+# UK encoding - one of the two BBC One recordings, BBC Three and Channel 4,
+# varying from programme to programme even on one channel.  That encoding
+# (a string beginning 0x1F) needs the broadcasters' decoding tables, whose
+# well-known open copies come from GPL projects; Snipwright is MIT-licensed,
+# so until that is looked into such text is reported and not written.
+
+_DETAILS_WINDOW = 24 * 1024 * 1024      # read either side of the chosen point
+_DETAILS_HEAD = 64 * 1024 * 1024        # the first part, as a fallback
+
+# ISO/IEC 6937 - the DVB default character table when a string names none.
+# Its printable ASCII is ASCII; above that, 0xC1-0xCF are accents that come
+# BEFORE the letter they sit on, and a few code points differ from Latin-1.
+_6937_ACCENTS = {
+    0xC1: "̀", 0xC2: "́", 0xC3: "̂", 0xC4: "̃",
+    0xC5: "̄", 0xC6: "̆", 0xC7: "̇", 0xC8: "̈",
+    0xCA: "̊", 0xCB: "̧", 0xCD: "̋", 0xCE: "̨",
+    0xCF: "̌",
+}
+_6937_SINGLE = {
+    0xA4: "$", 0xA6: "#", 0xA8: "¤", 0xA9: "‘", 0xAA: "“",
+    0xAC: "←", 0xAD: "↑", 0xAE: "→", 0xAF: "↓",
+    0xB4: "×", 0xB8: "÷", 0xB9: "’", 0xBA: "”",
+    0xD0: "―", 0xD4: "™", 0xD5: "♪", 0xE0: "Ω",
+    0xE1: "Æ", 0xE2: "Đ", 0xE3: "ª", 0xE4: "Ħ",
+    0xE6: "Ĳ", 0xE7: "Ŀ", 0xE8: "Ł", 0xE9: "Ø",
+    0xEA: "Œ", 0xEB: "º", 0xEC: "Þ", 0xED: "Ŧ",
+    0xEE: "Ŋ", 0xEF: "ŉ", 0xF0: "ĸ", 0xF1: "æ",
+    0xF2: "đ", 0xF3: "ð", 0xF4: "ħ", 0xF5: "ı",
+    0xF6: "ĳ", 0xF7: "ŀ", 0xF8: "ł", 0xF9: "ø",
+    0xFA: "œ", 0xFB: "ß", 0xFC: "þ", 0xFD: "ŧ",
+    0xFE: "ŋ", 0xFF: "­",
+}
+# Single-byte tables a string can name with its first byte (EN 300 468
+# annex A): 0x01-0x0B are ISO 8859-5 to 8859-15.
+_DVB_TABLES = {1: "iso8859_5", 2: "iso8859_6", 3: "iso8859_7",
+               4: "iso8859_8", 5: "iso8859_9", 6: "iso8859_10",
+               7: "iso8859_11", 9: "iso8859_13", 10: "iso8859_14",
+               11: "iso8859_15"}
+
+
+# "New: Van Der Valk" - the guide's way of flagging a new episode or series
+# for the schedule, not part of the programme's name, so a saved file's
+# title drops it (on request).  Only at the very start, and only
+# when something is left after it.
+_NEW_PREFIX = re.compile(r"^\s*new(?:\s+series)?\s*:\s*", re.IGNORECASE)
+
+
+def tidy_title(title):
+    """The title without a leading "New:" or "New series:"."""
+    rest = _NEW_PREFIX.sub("", title or "", count=1)
+    return rest if rest.strip() else (title or "")
+
+
+class CompressedText(Exception):
+    """The string uses the compressed UK encoding, which is not read yet."""
+
+
+def _decode_6937(b):
+    import unicodedata
+    out, accent = [], None
+    for c in b:
+        if c in _6937_ACCENTS:
+            accent = _6937_ACCENTS[c]
+            continue
+        if c < 0x80:
+            ch = chr(c)
+        elif c in _6937_SINGLE:
+            ch = _6937_SINGLE[c]
+        elif 0xA0 <= c <= 0xFF:
+            ch = bytes([c]).decode("latin-1")
+        else:
+            continue
+        if accent:
+            ch = unicodedata.normalize("NFC", ch + accent)
+            accent = None
+        out.append(ch)
+    return "".join(out)
+
+
+def dvb_text(b):
+    """A DVB string as text.  Raises CompressedText for the 0x1F encoding.
+
+    The control codes in 0x80-0x9F mark emphasis on and off (0x86, 0x87) and
+    a line break (0x8A); the first two are dropped and the last becomes a
+    space, since a title or description is written on one line.
+    """
+    if not b:
+        return ""
+    first = b[0]
+    if first == 0x1F:
+        raise CompressedText()
+    if first >= 0x20:
+        text = _decode_6937(bytes(x for x in b if not 0x80 <= x <= 0x9F
+                                  or x == 0x8A).replace(b"\x8a", b" "))
+    elif first == 0x10 and len(b) >= 3:
+        part = (b[1] << 8) | b[2]
+        try:
+            text = b[3:].decode("iso8859_%d" % part, "replace")
+        except LookupError:
+            text = b[3:].decode("latin-1", "replace")
+    elif first == 0x15:
+        text = b[1:].decode("utf-8", "replace")
+    elif first == 0x11:
+        text = b[1:].decode("utf-16-be", "replace")
+    elif first in _DVB_TABLES:
+        text = b[1:].decode(_DVB_TABLES[first], "replace")
+    else:
+        text = b[1:].decode("latin-1", "replace")
+    text = "".join(" " if ch in "\x8a\n\r" else ch for ch in text
+                   if ch == "\x8a" or not ("\x80" <= ch <= "\x9f"))
+    return " ".join(text.split())
+
+
+def _now_event_in(path, off, size, service, start, length):
+    """The short event descriptor of the first "now" section found in the
+    byte range, as (title bytes, text bytes), or None."""
+    with open(path, "rb") as fh:
+        start = off + (max(0, start - off) // size) * size
+        fh.seek(start)
+        raw = fh.read(length)
+    buf = None
+    k = 0
+    # The range may not start on a packet; find the sync pattern first.
+    while k + size * 2 < len(raw) and not (raw[k] == 0x47
+                                            and raw[k + size] == 0x47):
+        k += 1
+    while k + 188 <= len(raw):
+        row = raw[k:k + 188]
+        k += size
+        if row[0] != 0x47 or ((row[1] & 0x1F) << 8 | row[2]) != 0x12:
+            continue
+        pl = _payload(row)
+        if not pl:
+            continue
+        if row[1] & 0x40:
+            ptr = pl[0]
+            done = None
+            if buf is not None:
+                buf += pl[1:1 + ptr]
+                done = bytes(buf)
+            rest = pl[1 + ptr:]
+            buf = bytearray(rest) if rest and rest[0] == 0x4E else None
+            if done is None:
+                continue
+            sec = done
+        else:
+            if buf is not None:
+                buf += pl
+            continue
+        if len(sec) < 3:
+            continue
+        ln = (((sec[1] & 0x0F) << 8) | sec[2]) + 3
+        sec = sec[:ln]
+        if len(sec) < ln or len(sec) < 30 or sec[0] != 0x4E:
+            continue
+        sid = sec[3] << 8 | sec[4]
+        if (service and sid != service) or sec[6] != 0:
+            continue
+        if _crc32_mpeg(sec) != 0:
+            continue
+        j = 14
+        dlen = ((sec[j + 10] & 0x0F) << 8) | sec[j + 11]
+        d = sec[j + 12:j + 12 + dlen]
+        q = 0
+        while q + 2 <= len(d):
+            tag, ln_d = d[q], d[q + 1]
+            body = d[q + 2:q + 2 + ln_d]
+            if tag == 0x4D and len(body) >= 5:
+                nl = body[3]
+                title = body[4:4 + nl]
+                tl = body[4 + nl] if 4 + nl < len(body) else 0
+                return title, body[5 + nl:5 + nl + tl]
+            q += 2 + ln_d
+    return None
+
+
+def programme_details(path, fraction=0.5):
+    """(title, description, reason) for the programme on at `fraction` of
+    the way through the recording.
+
+    Read where the programme is - the middle of what the user keeps - and
+    not from the start, which is padding that usually still belongs to the
+    programme before.  The byte position stands in for the time, which is
+    close enough so far from a programme change.  `reason` is None when a
+    title was found, and otherwise says why there is nothing, in English for
+    the log.  Never raises.
+    """
+    try:
+        with open(path, "rb") as fh:
+            off, size = _layout(fh)
+        service, _vpid, _scte = _programme_pids(path, off, size)
+        total = os.path.getsize(path)
+        mid = int(total * min(max(fraction, 0.0), 1.0))
+        found = _now_event_in(path, off, size, service,
+                              max(off, mid - _DETAILS_WINDOW // 2),
+                              _DETAILS_WINDOW)
+        if found is None:
+            # Nothing near the middle: try the start before giving up, so a
+            # recording whose table is sparse still gets its details.
+            found = _now_event_in(path, off, size, service, off,
+                                  _DETAILS_HEAD)
+        if found is None:
+            return None, None, "the recording carries no programme guide"
+        raw_title, raw_text = found
+        try:
+            title = dvb_text(raw_title)
+        except CompressedText:
+            return None, None, ("the programme guide's text is compressed, "
+                                "which Snipwright does not read yet")
+        try:
+            description = dvb_text(raw_text)
+        except CompressedText:
+            description = None
+        title = tidy_title(title)
+        if not title:
+            return None, None, "the programme guide gives no title"
+        return title, description or None, None
+    except Exception as exc:
+        return None, None, "the programme guide could not be read (%s)" % exc

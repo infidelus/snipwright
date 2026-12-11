@@ -103,6 +103,7 @@ def page_classes():
     from ui.settings_pages.general import GeneralPage
     from ui.settings_pages.files import FilesPage
     from ui.settings_pages.logs import LoggingPage
+    from ui.settings_pages.sound import SoundPage
     from ui.settings_pages.ad_detection import AdDetectionPage
     from ui.settings_pages.tools import ToolsPage
     from ui.settings_pages.charms import CharmsPage
@@ -112,6 +113,7 @@ def page_classes():
         GeneralPage,
         CharmsPage,
         FilesPage,
+        SoundPage,
         LoggingPage,
         AdDetectionPage,
         ToolsPage,

@@ -79,8 +79,8 @@ def base_dir():
     """The folder chosen for working copies (the setting), or the system
     temporary folder.
 
-    The system temporary folder unless `settings.qsf_temp_dir` names
-    somewhere else.  Configurable because retention does not solve the
+    The system temporary folder unless the Working folder setting is Use
+    folder and `settings.qsf_temp_dir` names one.  Configurable because retention does not solve the
     problem it looks like it solves: cleaning up afterwards is no help when a
     single working copy needs more room than the drive has in the first
     place, and a working copy is a full remux of the source - roughly the
@@ -93,24 +93,133 @@ def base_dir():
     to run because a setting has gone stale - a disconnected share, a renamed
     drive - would be a worse failure than the one this exists to prevent.
     """
-    configured = ""
+    chosen = _chosen_folder()
+    if chosen:
+        return chosen
+    return tempfile.gettempdir()
+
+
+def working_mode(settings=None):
+    """"auto" or "folder" - the Working folder choice in Settings.
+
+    Automatic is how Snipwright has always worked: Quick Stream Fix and the
+    Joiner use the system temporary folder, and a save writes its working
+    files beside the file being saved.  Use folder sends all three to the
+    folder chosen.
+
+    The choice was added after the folder (2.19.0).  A setting saved before
+    then has a folder and no choice, and a folder was only ever set by
+    someone who wanted it used, so that reads as Use folder.
+    """
+    if settings is None:
+        try:
+            from config.loader import ensure_config
+            settings = ensure_config().get("settings", {}) or {}
+        except Exception:
+            settings = {}
+    mode = str(settings.get("working_folder_mode", "") or "").strip()
+    folder = str(settings.get("qsf_temp_dir", "") or "").strip()
+    if mode not in ("auto", "folder"):
+        mode = "folder" if folder else "auto"
+    if mode == "folder" and not folder:
+        mode = "auto"
+    return mode
+
+
+def _chosen_folder():
+    """The folder Use folder names, when that is the choice and the folder
+    can be written to; otherwise "".
+
+    Falls back quietly (with a warning in the log) for the reason base_dir()
+    gives: a repair or a save that refuses to run because a share has gone
+    away would be worse than one that runs somewhere else.
+    """
     try:
         from config.loader import ensure_config
-        configured = str(
-            ensure_config().get("settings", {}).get("qsf_temp_dir", "") or ""
-        ).strip()
+        settings = ensure_config().get("settings", {}) or {}
     except Exception:
-        configured = ""
+        return ""
+    if working_mode(settings) != "folder":
+        return ""
+    configured = str(settings.get("qsf_temp_dir", "") or "").strip()
+    expanded = os.path.expanduser(configured)
+    if os.path.isdir(expanded) and os.access(expanded, os.W_OK):
+        return expanded
+    log.warning(
+        "The working folder is not usable, falling back to the system "
+        "temporary folder (and to the output folder while saving): %s",
+        expanded,
+    )
+    return ""
 
-    if configured:
-        expanded = os.path.expanduser(configured)
-        if os.path.isdir(expanded) and os.access(expanded, os.W_OK):
-            return expanded
-        log.warning(
-            "The configured Quick Stream Fix folder is not usable, falling "
-            "back to the system temporary folder: %s", expanded,
-        )
-    return tempfile.gettempdir()
+
+# What a save's own working folder is called, inside WORKING_SUBFOLDER.  One
+# per save, so two saves at once - the editor and the Batch Manager - can
+# never meet, and a crash leaves one folder to sweep rather than loose files.
+SAVE_PREFIX = "save-"
+
+
+def save_work_root():
+    """Where a save writes its working files, or None to write them beside
+    the output as always (Automatic, or a chosen folder that has gone).
+
+    Never the system temporary folder: on Linux that is very often held in
+    memory (tmpfs), and a long HD save's working file there would sit in RAM
+    beside whatever else is running.  Automatic keeps saves out of it.
+    """
+    if not _chosen_folder():
+        return None
+    return temp_dir()
+
+
+def prune_save_leftovers(max_age_days):
+    """Remove save and Joiner working folders left by a crash.
+
+    Each save and each join removes its own folder when it finishes, however
+    it finishes - except a save whose finished file could not be copied to
+    the output folder, which is left so the file can be rescued (the error
+    says where).  Age protects one still in use by another Snipwright.
+    Returns (folders_deleted, bytes_reclaimed).
+    """
+    try:
+        days = float(max_age_days)
+    except (TypeError, ValueError):
+        return 0, 0
+    if days <= 0:
+        return 0, 0
+    import shutil
+    import time
+    cutoff = time.time() - days * 86400
+    root = os.path.join(base_dir(), WORKING_SUBFOLDER)
+    try:
+        names = os.listdir(root)
+    except OSError:
+        return 0, 0
+    gone = freed = 0
+    for name in names:
+        if not (name.startswith(SAVE_PREFIX)
+                or name.startswith("snipwright-joiner-")):
+            continue
+        path = os.path.join(root, name)
+        try:
+            if not os.path.isdir(path) or os.path.islink(path):
+                continue
+            newest = os.path.getmtime(path)
+            size = 0
+            for dirpath, _dirs, files in os.walk(path):
+                for f in files:
+                    st = os.stat(os.path.join(dirpath, f))
+                    size += st.st_size
+                    newest = max(newest, st.st_mtime)
+        except OSError:
+            continue
+        if newest >= cutoff:
+            continue
+        shutil.rmtree(path, ignore_errors=True)
+        if not os.path.exists(path):
+            gone += 1
+            freed += size
+    return gone, freed
 
 
 def looks_like_working_copy(path):

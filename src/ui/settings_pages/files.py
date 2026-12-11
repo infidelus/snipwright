@@ -65,6 +65,20 @@ class FilesPage(SettingsPage):
         )
         self.add(self._export_row)
 
+        self._programme_details = QCheckBox(
+            self.tr("Write the programme's title and description into saved "
+                    "videos"))
+        self._programme_details.setChecked(
+            bool(s.get("write_programme_details", True)))
+        self.add(self._programme_details)
+        self.add(hint(
+            self.tr("Taken from the broadcast guide in the recording, for "
+            ".mkv and .mp4 files - players show them, and media libraries "
+            "can use them when nothing is found online. Recordings without "
+            "a guide, and guide text sent in the compressed UK format, are "
+            "saved without them.")
+        ))
+
         self._project_row = PathRow(
             self.tr("Project files:"),
             p.get("project_mode", "last"),
@@ -155,6 +169,8 @@ class FilesPage(SettingsPage):
         settings = config.setdefault("settings", {})
         settings["qsf_on_open"] = self._qsf_on_open.isChecked()
         settings["qsf_no_rewarn"] = self._qsf_no_rewarn.isChecked()
+        settings["write_programme_details"] = (
+            self._programme_details.isChecked())
 
         paths = config.setdefault("paths", {})
         paths["favourite_folders"] = [

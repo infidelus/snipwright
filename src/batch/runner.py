@@ -190,6 +190,19 @@ def _index_and_export(
 
     os.makedirs(out_folder, exist_ok=True)
 
+    # Room for it?  A job that would fill the drive fails here with the
+    # figures, and the batch carries on with the next - which may be going
+    # to another drive, or be small enough to fit.
+    from utils.free_space import save_check, describe
+    try:
+        est = index.estimated_bytes(keep_ranges,
+                                    os.path.getsize(export_source))
+    except Exception:
+        est = 0
+    short = save_check(est, dest, label="Batch")
+    if short:
+        raise JobError("Not enough free space: " + describe(short))
+
     return export_ranges(
         export_source,
         dest,
@@ -263,6 +276,12 @@ def _process_join(job, out_folder, modifier, config, taken,
     job.dest_path = dest
     taken.add(dest)
     os.makedirs(os.path.dirname(dest) or out_folder, exist_ok=True)
+
+    from export.joiner_render import join_free_space_check
+    from utils.free_space import describe
+    short = join_free_space_check(entries, dest, profile, label="Batch join")
+    if short:
+        raise JobError("Not enough free space: " + describe(short))
 
     worker = JoinerRenderWorker(entries, dest, profile, reencode_target)
     outcome = {}

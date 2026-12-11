@@ -279,6 +279,39 @@ def _probe_video(path):
     return codec, interlaced
 
 
+def profile_is_lossless_copy(profile):
+    """See JoinerRenderWorker._profile_is_lossless_copy - here as well so the
+    free space check can ask before a worker exists."""
+    p = profile
+    if p is None:
+        return True
+    return (
+        getattr(p, "video", "copy") == "copy"
+        and getattr(p, "crop_mode", "none") == "none"
+        and tuple(getattr(p, "resize", (0, 0)) or (0, 0)) == (0, 0)
+        and getattr(p, "aspect", "source") == "source"
+        and getattr(p, "audio", "copy") == "copy"
+    )
+
+
+def join_free_space_check(entries, out_path, profile, label="Join"):
+    """utils.free_space.join_check for a Joiner list: the shortfalls, if any.
+    Title cards are a few megabytes and are left out."""
+    from utils.free_space import join_check, entry_estimate
+    est = 0
+    for e in entries:
+        if getattr(e, "is_title", False) or not getattr(e, "source", ""):
+            continue
+        mb = float(getattr(e, "size_mb", 0) or 0)
+        if mb > 0:
+            est += int(mb * 1024 * 1024)
+        else:
+            est += entry_estimate(e.source, e.start, e.end,
+                                  getattr(e, "total_duration", 0))
+    return join_check(est, out_path, not profile_is_lossless_copy(profile),
+                      label=label)
+
+
 class JoinerRenderWorker(QThread):
     """Renders every joiner entry and joins them into one output file."""
 
@@ -348,16 +381,7 @@ class JoinerRenderWorker(QThread):
         Any of HEVC, crop, a resize, an aspect override, or AAC re-encode means the
         joined stream has to be processed, which we do in one whole-file pass
         (below), identical to how Save Video handles the same profile."""
-        p = self._profile
-        if p is None:
-            return True
-        return (
-            getattr(p, "video", "copy") == "copy"
-            and getattr(p, "crop_mode", "none") == "none"
-            and tuple(getattr(p, "resize", (0, 0)) or (0, 0)) == (0, 0)
-            and getattr(p, "aspect", "source") == "source"
-            and getattr(p, "audio", "copy") == "copy"
-        )
+        return profile_is_lossless_copy(self._profile)
 
     def cancel(self):
         self._cancel = True

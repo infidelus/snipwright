@@ -144,13 +144,15 @@ editor window has four main areas:</p>
 <ul>
   <li><strong>Preview</strong> &mdash; the current frame.</li>
   <li><strong>Thumbnail bar</strong> &mdash; a strip of frames around the cursor, for
-  finding cut points precisely. Click a thumbnail to jump to it.</li>
+  finding cut points precisely. Click a thumbnail to jump to it. Beneath each thumbnail
+  is that frame's sound, drawn as a waveform, so you can see where a voice starts or
+  where the short silence at the edge of an advert break falls.</li>
   <li><strong>Scene list</strong> &mdash; the cuts you have made in Cut Mode (the default),
   or the scenes you have chosen to keep in Scene Mode.</li>
   <li><strong>Transport controls</strong> &mdash; play, step and seek, with the current
   scene's start, end and duration shown alongside.</li>
 </ul>
-<p align="center" class="figrow"><img class="gimg m800" src="img/editor-overview.png" width="800" height="519" alt="The Snipwright editor window"></p>
+<p align="center" class="figrow"><img class="gimg m800" src="img/editor-overview.png" width="800" height="555" alt="The Snipwright editor window"></p>
 <p align="center" class="cap">The editor window: &#9312; preview &middot; &#9313; scene list &middot;
 &#9314; thumbnail bar and timeline (green&nbsp;=&nbsp;keep, red&nbsp;=&nbsp;cut) &middot;
 &#9315; transport controls.</p>
@@ -178,6 +180,28 @@ remembered for next time.</p>
   <li><strong>Show Thumbnails</strong> &mdash; hides or shows the thumbnail bar under the
   preview. While it is hidden, no thumbnails are made, so stepping through a recording
   does no extra work.</li>
+  <li><strong>Show Sound Waveform</strong> &mdash; hides or shows the waveform under the
+  thumbnails. It belongs to the thumbnail bar, so it goes when that is hidden. It shows
+  the first audio track; for a newly opened recording it is worked out in the background
+  while the recording is indexed, appears as soon as the recording is ready and fills in
+  from the beginning over the next few seconds, and Snipwright keeps it with its other cached data so a
+  recording opened again shows it straight away. Clicking it jumps to the frame above,
+  like clicking the thumbnail.</li>
+  <li><strong>Waveform Colour</strong> &mdash; light grey (the default), blue, green,
+  yellow or white, or <strong>Custom&hellip;</strong> for any colour you like.</li>
+  <li><strong>Waveform Scale</strong> &mdash; <strong>Decibels</strong> (the default) draws
+  quiet sound large, which makes even a short silence stand out as a gap.
+  <strong>Linear</strong> draws it in proportion, so quiet passages look small and speech
+  shows more rise and fall &mdash; useful because broadcast sound is kept loud nearly all
+  the time, which on the decibel scale fills the strip almost to the top.</li>
+  <li><strong>Thumbnail Interval</strong> &mdash; how far apart in time the thumbnails
+  are. <strong>Every Frame</strong> (the usual choice) shows the frames either side of the
+  cursor; the others, from 0.1 to 60 seconds, spread them out so the strip shows a longer
+  stretch of the recording, with the cursor's frame still in the middle. The waveform
+  widens with them. <strong>Zoom Out</strong> (<kbd>F7</kbd>) and <strong>Zoom
+  In</strong> (<kbd>F8</kbd>) step through the choices, as in VideoReDo.</li>
+  <li><strong>Thumbnail Spacing</strong> &mdash; the gap between thumbnails: 4 pixels,
+  2 pixels, or none, so that they touch as VideoReDo's did.</li>
   <li><strong>Show Picture Type</strong> &mdash; marks each frame I, P or B on the
   thumbnails, on the preview, on both or on neither. This is the only place to set it,
   and Snipwright remembers the choice.</li>
@@ -222,8 +246,9 @@ always worth checking each one before saving.</p>
 <h3>Navigating</h3>
 <p>Use the transport buttons or the keyboard to move through the recording: step one
 frame at a time, skip forwards or backwards, or jump to the start or end. Watch the
-thumbnail bar as you step &mdash; it makes finding the exact frame of a cut much easier.
-To jump to a specific timecode, use <strong>Goto</strong> (<kbd>Ctrl+G</kbd>).</p>
+thumbnail bar as you step &mdash; it makes finding the exact frame of a cut much easier,
+and the waveform under it shows the sound frame by frame: an advert break usually has a
+moment of silence at each end. To jump to a specific timecode, use <strong>Goto</strong> (<kbd>Ctrl+G</kbd>).</p>
 <p>There are three skip distances, 10, 30 and 120 seconds by default:</p>
 <ul>
   <li>The <strong>short skip</strong> (10 seconds) has no button &mdash; it is on the
@@ -288,7 +313,7 @@ window of its own that can be placed anywhere and resized &mdash; the picture gr
 to the recording&rsquo;s full size &mdash; and <strong>Dock</strong> puts it back; it
 opens the way you last left it. The arrow keys and the other shortcuts keep stepping through
 the recording either way, even after a click in the floating window.</p>
-<p align="center" class="figrow"><img class="gimg m800" src="img/reference-frame.png" width="800" height="519" alt="The Reference Frame panel docked above the scene list, showing a 100% match"></p>
+<p align="center" class="figrow"><img class="gimg m800" src="img/reference-frame.png" width="800" height="555" alt="The Reference Frame panel docked above the scene list, showing a 100% match"></p>
 <p align="center" class="cap">The Reference Frame panel above the scene list: the frame in the editor matches the reference.</p>
 <h3>Cutting in Cut Mode</h3>
 <ol>
@@ -616,7 +641,12 @@ SubRip text in an <code>.mkv</code>. A <code>.ts</code> cannot hold text subtitl
 summary says so. A <strong>cover
 picture</strong> &mdash; the thumbnail a downloaded video often carries &mdash; is kept in
 <code>.mkv</code> and <code>.mp4</code>; a <code>.ts</code> has nowhere to put one, and the
-summary says so.</div>
+summary says so. The <strong>programme's title and description</strong>, from the broadcast
+guide the recording carries, are written into <code>.mkv</code> and <code>.mp4</code> files,
+where players show them &mdash; taken from the middle of what you keep, so the end of the
+programme before does not name it. Some recordings carry no guide, and some broadcasters send
+the text compressed in a form Snipwright does not read yet; those are saved without, and the
+log says why. Turn it off under <strong>Settings &rarr; Files &amp; folders</strong>.</div>
 <h3>Favourite folders</h3>
 <p>If you keep different series on different drives, add those folders under
 <strong>Settings &rarr; Files &amp; folders &rarr; Favourite folders</strong>. The Save Video
@@ -633,6 +663,22 @@ so a one-off diversion doesn't quietly become the new default.</p>
 <div class="note">A folder that isn't currently available &mdash; an external drive that isn't
 mounted, say &mdash; still appears in the list, greyed out. It is easier to see that a drive
 is missing than to wonder where the entry went.</div>
+
+<h3>Free space</h3>
+<p>Before a save starts, Snipwright checks there is room for it. A save needs more than the
+finished file while it works &mdash; about twice as much, because the file is cut first and
+then finished into its final form beside itself &mdash; so the check asks for a little over
+twice the estimated size of the result, plus half a gigabyte, on the drive the save works
+on. If that looks short, a warning shows how much is free and how much is needed on each
+drive concerned, and you can cancel or choose <strong>Save Anyway</strong>: the figures are
+an estimate, and you may be about to make room. The Joiner is checked the same way before
+it starts, and so are Quick Stream Fix &mdash; whose repaired copy is about the size of the
+recording &mdash; and Trim and Copy, which need room for the one file they write. In the Batch Manager a job without room fails with the figures against it, and the
+batch carries on with the next.</p>
+<div class="note">If the output drive is often tight, set a <strong>working folder</strong>
+on another drive (see section 8). The save then does its work there and only the finished
+file is written to the output folder, so the output drive needs room for the finished file
+alone.</div>
 
 <h3>If an export is taking longer than you expected</h3>
 <p>A lossless save is usually over in seconds, but a full re-encode &mdash; HEVC, a crop or a
@@ -985,7 +1031,15 @@ the Batch Manager.</div>
   <li><strong>Charms bar</strong> &mdash; whether the Charms bar is shown and what its
   buttons do; see <a href="#view">The View menu and the Charms bar</a>.</li>
   <li><strong>Files &amp; folders</strong> &mdash; your recording, output and working
-  folders.</li>
+  folders, and whether the programme's title and description are written into saved
+  videos.</li>
+  <li><strong>Sound</strong> &mdash; lining the preview's sound up with its picture. On
+  Linux, <strong>Allow for the sound device's delay</strong> (on unless you turn it off)
+  asks the sound system how long sound takes to reach your speakers or headphones and holds
+  the picture back by that much, as video players do. <strong>Sound timing
+  adjustment</strong> moves the sound by a set number of milliseconds on top of that, if it
+  still seems out of step: a positive number makes it earlier, a negative one later. Both
+  apply from the next time you press Play, and neither changes a saved video.</li>
   <li><strong>Advert detection</strong> &mdash; which detector to use, Chalkline's logo
   learning and the Remembered logos dialog, and Comskip's program path with its
   <code>.ini</code> and the optional per-channel <code>.ini</code> selection. All of it is
@@ -994,8 +1048,8 @@ the Batch Manager.</div>
   and mkvmerge), and the TMDB API key the renamers use.</li>
   <li><strong>Logging</strong> &mdash; where the log files are written, how many are kept,
   and verbose logging.</li>
-  <li><strong>Maintenance</strong> &mdash; housekeeping: cached indexes, the working copy
-  folder and how long working copies are kept, and checking for new versions.</li>
+  <li><strong>Maintenance</strong> &mdash; housekeeping: cached indexes, the working folder
+  and how long working copies are kept, and checking for new versions.</li>
 </ul>
 <div class="note">The <strong>Theme</strong> on the General page lets you follow your
 desktop's own colours or pin a look for Snipwright, and applies straight away.
@@ -1010,24 +1064,33 @@ usual in video editors.</div>
 <p>Keyboard shortcuts can also be viewed and customised here, through the built-in config
 editor.</p>
 
-<h3>Quick Stream Fix working copies</h3>
-<p>Repairing a recording with Quick Stream Fix writes a working copy of it to the
-<strong>working copy folder</strong>, and the editor cuts that copy rather than the original.
-That folder is set under <strong>Settings &rarr; Maintenance</strong>; left blank it is the
-system temporary folder, which is what the field shows as its placeholder. The copies go in a
-folder of their own inside it, <code>snipwright-working</code>, so the tidying-up described
-below never touches anything else in the folder you choose. Those copies are
-whole video files &mdash; often several gigabytes &mdash; and they are kept, so you can close
-Snipwright and come back to a recording later without repairing it again. Under
+<h3>The working folder</h3>
+<p>The <strong>Working folder</strong> under <strong>Settings &rarr; Maintenance</strong>
+decides where Snipwright does its working. <strong>Automatic</strong>, the default, is how
+it has always worked: Quick Stream Fix and the Joiner use the system temporary folder, and a
+save works in the folder it is saving to. <strong>Use folder</strong> sends all three to the
+folder you choose. A save then does all its work there and only the finished file is written
+to the output folder &mdash; moved if the two are on the same drive, otherwise copied under a
+temporary name and renamed once complete, so a half-copied file never appears under the real
+name. The output drive then needs room for the finished file alone, and a fast local drive
+also speeds up saves to a network share.</p>
+<p>Repairing a recording with Quick Stream Fix writes a working copy of it to that folder,
+and the editor cuts that copy rather than the original. The copies go in a folder of their
+own inside it, <code>snipwright-working</code>, so the tidying-up described below never
+touches anything else in the folder you choose. Those copies are whole video files &mdash;
+often several gigabytes &mdash; and they are kept, so you can close Snipwright and come back
+to a recording later without repairing it again. Under
 <strong>Settings &rarr; Maintenance</strong> they are deleted once they reach a set age, a
 week by default.</p>
 <div class="note">Choosing a folder of your own is worth doing, because a working copy is
 roughly the size of the recording it came from and several can exist at once. The Joiner
-works in the same folder while it saves &mdash; every scene, and then the joined video &mdash;
-so it needs room for about twice the size of the result there. On Windows the
-system temporary folder sits on the system drive, which is usually the smallest one you have.
-If the folder you set goes missing or cannot be written to, Snipwright falls back to the
-system folder rather than failing the repair.</div>
+needs room for about twice the size of the result there &mdash; every scene, and then the
+joined video &mdash; and a save about twice its finished size. On Windows the system
+temporary folder sits on the system drive, which is usually the smallest one you have; on
+Linux it is often held in memory, which is why Automatic never saves through it. If the
+folder you set goes missing or cannot be written to, Snipwright falls back to Automatic
+rather than failing the repair or the save. If a save finishes but cannot be copied to the
+output folder, the file is left in the working folder and the message says where.</div>
 <div class="note">This matters more on Windows than on Linux. Linux clears <code>/tmp</code>
 at every reboot, so working copies disappear on their own; Windows never clears its temporary
 folder, so without the age setting they would build up indefinitely. The same page shows how
@@ -1086,6 +1149,7 @@ rather than the current setting.</p>
   <tr><td>Show video program info</td><td><kbd>Ctrl+L</kbd></td></tr>
   <tr><td>Undo / Redo</td><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td></tr>
   <tr><td>Full Screen</td><td><kbd>F11</kbd></td></tr>
+  <tr><td>Thumbnail zoom out / in</td><td><kbd>F7</kbd> / <kbd>F8</kbd></td></tr>
   <tr><td>Capture Frame</td><td><kbd>Ctrl+C</kbd></td></tr>
   <tr><td>Set Reference Frame</td><td><kbd>Ctrl+E</kbd></td></tr>
 </table>
@@ -1129,7 +1193,9 @@ rather than the current setting.</p>
   <li><strong>Preview audio is slightly out of sync:</strong> occasionally, and more often on
   high-definition sources, the sound in the preview window can sit a little ahead of or behind
   the picture. This affects the preview only &mdash; the exported file is always in sync,
-  because cutting works directly from the source rather than from the preview.</li>
+  because cutting works directly from the source rather than from the preview. If it is
+  consistently early or late on your system, set <strong>Sound timing adjustment</strong>
+  under <strong>Settings &rarr; Sound</strong>.</li>
   <li><strong>Cutting a Blu-ray or 4K file is slower:</strong> very large,
   high-bitrate sources (Blu-ray and UHD) take far longer to analyse for cut points than a
   broadcast recording &mdash; the cut itself is still lossless. This is expected for that

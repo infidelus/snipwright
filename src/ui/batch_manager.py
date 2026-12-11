@@ -55,6 +55,7 @@ _PHASE_TEXT = {
     "finalise": QT_TRANSLATE_NOOP("BatchManager", "Finalising"),
     "done": QT_TRANSLATE_NOOP("BatchManager", "Finishing"),
     "join": QT_TRANSLATE_NOOP("BatchManager", "Joining"),
+    "move": QT_TRANSLATE_NOOP("BatchManager", "Copying to output"),
 }
 
 _STATUS_TEXT = {
@@ -64,6 +65,27 @@ _STATUS_TEXT = {
     CANCELLED: QT_TRANSLATE_NOOP("BatchManager", "Cancelled"),
     NEEDS_REVIEW: QT_TRANSLATE_NOOP("BatchManager", "Needs review"),
 }
+
+# The Status column sizes itself to its longest text, so a whole failure
+# message pushed the Edit button out of sight behind a long scroll (found in
+# testing, 2026-12-07).  The cell shows a short headline; the full message
+# is the cell's tooltip, which always shows here - the tooltip setting only
+# quietens the editor window.
+_HEADLINE_MAX = 40
+
+
+def _headline(message):
+    """The start of a failure message: its first line, up to the first colon
+    or full stop, and no longer than _HEADLINE_MAX characters."""
+    text = (message or "").strip().splitlines()[0] if message else ""
+    for mark in (": ", ". "):
+        if mark in text:
+            text = text.split(mark, 1)[0]
+    text = text.rstrip(".:")
+    if len(text) > _HEADLINE_MAX:
+        text = text[:_HEADLINE_MAX - 1].rstrip() + "\u2026"
+    return text
+
 
 COL_GRIP = 0
 COL_PROJECT = 1
@@ -739,9 +761,7 @@ class BatchManagerDialog(QDialog):
             combo.setEnabled(self._profile_editable(job))
 
 
-            self.table.setItem(r, COL_STATUS, QTableWidgetItem(
-                self._status_for(job)
-            ))
+            self.table.setItem(r, COL_STATUS, self._status_item(job))
 
             # Edit button: opens this project in the editor so its (often
             # approximate, e.g. Comskip-detected) cut points can be adjusted
@@ -809,7 +829,7 @@ class BatchManagerDialog(QDialog):
         if job.status == NEEDS_REVIEW:
             return self.tr("Needs review — Edit to repair & confirm")
         if job.status == FAILED and job.message:
-            return f"Failed: {job.message.splitlines()[0]}"
+            return self.tr("Failed: %s") % _headline(job.message)
         note = getattr(job, "profile_note", None)
         if job.status == DONE and note:
             return self.tr("Done - profile \u201c%s\u201d not found, \u201c%s\u201d "
@@ -819,12 +839,22 @@ class BatchManagerDialog(QDialog):
             _STATUS_TEXT.get(job.status, QT_TRANSLATE_NOOP("BatchManager", "Queued")),
         )
 
+    def _status_item(self, job):
+        """The Status cell for `job`.  Both places that make one - the full
+        table rebuild and the per-row update - come here: the tooltip was
+        first added to the per-row update alone, and a failed job seen
+        after the table was rebuilt (opening the window) had none."""
+        item = QTableWidgetItem(self._status_for(job))
+        # The cell shows only a headline; the whole message is the tooltip,
+        # so it can be read without opening the log.
+        if job.status == FAILED and job.message:
+            item.setToolTip(job.message)
+        return item
+
     def _set_row_status(self, row):
         jobs = self._jobs()
         if 0 <= row < len(jobs):
-            self.table.setItem(row, COL_STATUS, QTableWidgetItem(
-                self._status_for(jobs[row])
-            ))
+            self.table.setItem(row, COL_STATUS, self._status_item(jobs[row]))
             # The profile combo follows the job's state - lock it once the job
             # starts or finishes, leave it editable while still pending.
             combo = self.table.cellWidget(row, COL_PROFILE)

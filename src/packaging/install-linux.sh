@@ -123,7 +123,7 @@ esac
 if [ -z "$FAMILY" ]; then
     info "This distribution was not recognised (Debian/Ubuntu/Mint, Fedora,"
     info "Arch and openSUSE are).  Install these yourself, then re-run to"
-    info "finish the setup: Python 3.12-3.14 with venv support, ffmpeg (a"
+    info "finish the setup: Python 3.12-3.15 with venv support, ffmpeg (a"
     info "build that decodes H.264, HEVC and MPEG-2), mkvtoolnix, and the Qt"
     info "xcb-cursor, EGL and xkbcommon-x11 libraries."
 else
@@ -192,13 +192,15 @@ fi
 # --- 2. virtual environment + Python dependencies -------------------------
 say "2/4  Virtual environment"
 
-# Snipwright needs Python 3.12, 3.13 or 3.14 - the range the locked versions
-# in requirements.txt are built for.  Linux Mint 22's system Python is 3.12.
-# Prefer an explicit python3.12 (then 3.13, 3.14) if present, so the venv is
+# Snipwright needs Python 3.12 to 3.15 - the range the locked versions in
+# requirements.txt are built for.  Linux Mint 22's system Python is 3.12;
+# Fedora 45's is 3.15, which only PySide6 6.12.1 and later support (pip
+# skips the older ones there by itself, as they declare Python below 3.15).
+# Prefer an explicit python3.12 (then 3.13, 3.14, 3.15) if present, so the venv is
 # built on a suitable one even where the default python3 is something else;
 # fall back to python3 otherwise, and check it below.
 BUILD_PY="$(command -v python3.12 || command -v python3.13 || command -v python3.14 \
-            || command -v python3 || true)"
+            || command -v python3.15 || command -v python3 || true)"
 if [ -z "$BUILD_PY" ]; then
     info "No python3 found on PATH - install Python 3.12 and re-run."
     exit 1
@@ -233,12 +235,12 @@ PY="$VENV/bin/python"
 # with a pip error about "no matching distribution", which says nothing useful.
 VENV_VER="$("$PY" -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
 case "$VENV_VER" in
-    3.12|3.13|3.14) ;;
+    3.12|3.13|3.14|3.15) ;;
     *)
-        info "Snipwright needs Python 3.12, 3.13 or 3.14, but this environment"
+        info "Snipwright needs Python 3.12 to 3.15, but this environment"
         info "uses Python $VENV_VER."
         case "$PY_VER" in
-            3.12|3.13|3.14)
+            3.12|3.13|3.14|3.15)
                 # The system has a suitable Python; the environment is just old.
                 info "It was made earlier on another Python.  Remove it and re-run,"
                 info "and it will be rebuilt on Python $PY_VER:"
@@ -261,8 +263,8 @@ info "Installing the Python dependencies into the environment…"
 # explains each range) - keep the two in step.  PyAV 19.0.0 broke every
 # export on a fresh install the day after it was published, because nothing
 # stopped pip taking it.
-KNOWN_DEPS=("PySide6>=6.11.2,!=6.12.0,<6.13" "av>=18.1.0,!=19.0.0,<20" "numpy>=2.5.3,<2.6"
-            "bitstring==4.4.0" "bitarray>=3.11.0,!=3.12.0,!=3.12.1,<4" "tibs==0.5.7" "tqdm>=4.70.1,<5")
+KNOWN_DEPS=("PySide6>=6.11.2,!=6.12.0,<6.13" "av>=18.1.0,!=18.1.1,!=19.0.0,<20" "numpy>=2.5.3,<2.6"
+            "bitstring==4.4.0" "bitarray>=3.11.0,!=3.12.0,!=3.12.1,!=3.12.5,<4" "tibs==0.5.7" "tqdm>=4.70.1,<5")
 
 # Install the dependencies.  Prefer requirements.txt, fall back to the known
 # set.  We do NOT hide pip's output or let a failure pass silently - a partial

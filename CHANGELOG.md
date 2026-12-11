@@ -6,6 +6,144 @@ All notable changes to Snipwright are documented here. Releases before
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project aims to follow [Semantic Versioning](https://semver.org/).
 
+## [2.19.0] - 2026-12-11
+
+### Added
+
+- **A sound waveform under the thumbnails**, as VideoReDo had. Beneath each
+  thumbnail is that frame's own sound, so the frame where a voice starts, or
+  the moment of silence at the edge of an advert break, can be seen while
+  stepping. It goes with the thumbnails when they are hidden, a click on it
+  jumps to the frame above, and **View > Show Sound Waveform** turns it off.
+  It shows the first audio track. A newly opened recording's waveform is
+  worked out in the background while the recording is indexed, without
+  holding anything up, and a transport stream is read in several parts at
+  once. It appears as soon as the recording is ready - for an hour of HD
+  usually already complete, otherwise filling in over the next few
+  seconds. It is then kept with the frame index, so the recording shows it at
+  once next time, and clearing the cache in Settings > Maintenance clears it
+  too.
+- **Thumbnail interval and spacing**, VideoReDo's thumbnail options.
+  **View > Thumbnail Interval** spreads the thumbnails out from every frame
+  to 0.1, 0.25, 0.5, 1, 2, 5, 10, 30 or 60 seconds apart, so the strip shows
+  a longer stretch of the recording with the cursor's frame still in the
+  middle; **F7** and **F8** zoom out and in through the steps, as in
+  VideoReDo, and the sound waveform widens with them. Stepping changes only
+  the middle thumbnail until the cursor passes the next point, so the
+  others are not decoded again. **View > Thumbnail Spacing** sets the gap
+  between thumbnails to 4 pixels (as before), 2, or none.
+- **The waveform's colour and scale.** **View > Waveform Colour** offers
+  light grey (the default), blue, green, yellow and white, or any colour
+  through **Custom…**. **View > Waveform Scale** chooses between
+  **Decibels** (the default), which makes even a short silence stand out,
+  and **Linear**, which shows more of speech's rise and fall on broadcast
+  sound - kept loud nearly throughout, it fills the strip almost to the top
+  on the decibel scale. Both are remembered.
+- **A free space check before every save.** Snipwright now checks there is
+  room before Save Video, the Joiner or a Batch Manager job starts, rather
+  than finding out when the drive fills part-way through. A save needs
+  about twice the finished file while it works, so the check asks for a
+  little over twice the estimated size, plus half a gigabyte. If that looks
+  short, a warning shows each drive's free and needed space, with **Save
+  Anyway** for when you know better than the estimate. In the Batch
+  Manager a job without room fails with the figures, and the batch carries
+  on with the next job. Quick Stream Fix (on opening, on demand, and Save
+  a Copy) and Trim and Copy are checked the same way before they write
+  anything.
+- **A working folder for saves.** The Quick Stream Fix folder in Settings >
+  Maintenance is now the **Working folder**, with a choice of
+  **Automatic** - how Snipwright has always worked - or **Use folder**,
+  which sends Quick Stream Fix, the Joiner and every save's working files
+  to the folder you choose. Only the finished file is then written to the
+  output folder, so the output drive needs room for the finished file
+  alone rather than about twice that, and a fast local working folder also
+  speeds up saves to a network share. A finished file copied from another
+  drive arrives under a temporary name and is renamed once complete. If
+  you had already chosen a Quick Stream Fix folder, it starts on Use
+  folder with that folder, so your saves will now use it too.
+- **Python 3.15 is supported.** The installers now accept Python 3.12 to
+  3.15, so on a system whose Python is 3.15 (Fedora 45, for one) they set
+  up Snipwright and its menu entries instead of stopping. On 3.15 the
+  interface uses PySide6 6.12.1, the first version that supports it; the
+  other packages are unchanged.
+- **Saved videos carry the programme's title and description.** A
+  recording off air carries the broadcast guide, and Snipwright now
+  writes the programme's title and short description from it into a
+  saved .mkv or .mp4, where players show them. The guide's "New:" or
+  "New series:" in front of a title is left out. They are taken from the
+  middle of what you keep, so the end of the programme before - often
+  still "on" in the guide during the padding - does not name it. The
+  Batch Manager does the same; the Joiner does not, as its scenes can
+  come from different programmes. Some recordings carry no guide, and
+  some broadcasters send the text compressed in a form Snipwright does
+  not read yet (Channel 4 and some BBC programmes, for example); those
+  are saved as before and the log says why. On by default; Settings >
+  Files & folders turns it off.
+- **Settings > Sound.** The preview's sound timing adjustment, which could
+  only be set by editing the configuration file and needed a restart, is
+  now a setting, and takes effect the next time Play is pressed. Beside it,
+  on Linux, is the switch for allowing for the sound device's delay.
+
+### Changed
+
+- **New installs stay on tested package versions.** PyAV 18.1.1 and
+  bitarray 3.12.5 came out after the last release and fall inside the
+  versions Snipwright allows; neither has been tested with it, so the
+  installers and `requirements.txt` now leave them out. Nothing changes
+  for an existing install.
+
+### Fixed
+
+- **Steadier sound and picture in the preview.** The preview's sound now
+  goes to the sound system directly - PipeWire or PulseAudio on Linux,
+  Windows' own audio (WASAPI) on Windows - and the picture follows the
+  position of the sound actually being heard, as video players do. Before,
+  the picture could only follow how much sound had been handed over: the
+  time it then took to reach the speakers - the sound device's own delay,
+  about 30-50 ms on a USB speaker, plus a queue that differed from one
+  Play to the next - was not allowed for, so the sound came a little after
+  the picture, by a different amount (up to about a tenth of a second)
+  each time Play was pressed. The device's delay can be left out again in
+  the new Settings > Sound (on Linux). Each frame is also now shown at its
+  proper time: it could appear up to one frame late. If the sound system
+  cannot be reached, the sound plays as before.
+- **Sound out of step after a jump on Blu-ray rips.** On a Blu-ray rip in
+  Matroska with TrueHD sound, the preview's sound could be up to about
+  three quarters of a second late after clicking somewhere new on the
+  timeline, by a different amount each time. Most of that kind of sound
+  carries no timestamp of its own, so after a jump the sound started from
+  where the video's nearest keyframe was rather than from the frame
+  clicked. It now starts at the right point. Saved videos were never
+  affected.
+- **The TV Renamer no longer fails a whole show over one season TMDB does
+  not have.** Matching files to a show whose seasons are numbered
+  differently - a miniseries kept as season 5 of its parent series, for
+  example - stopped with "TMDB has no entry for that request (404)" and
+  matched none of them, even the ones you had set by hand. Only the files
+  from the missing season are now marked "season not on TMDB -
+  double-click to set it", and the rest are matched as usual.
+- **Starting Snipwright again while it is already open no longer leaves a
+  busy pointer on GNOME.** The new start hands over to the window already
+  open, and now passes on the desktop's launch token with it, which the
+  open window uses to come forward. Nothing used the token before, so
+  GNOME showed a busy pointer until it timed out, about 15 seconds. This
+  covers Wayland desktops; on X11 the token is not passed on.
+- **Starting Snipwright twice in quick succession no longer opens two
+  windows.** A second start - a double-click on the menu entry, or a
+  file opened while Snipwright was still starting - found the first copy
+  not yet answering, gave up at once and opened a window of its own. It
+  now waits up to ten seconds for the first copy to be ready, then hands
+  over to it.
+- **A failed Batch Manager job's whole reason can be read, and the Edit
+  button stays in view.** The Status column showed the first line of the
+  message, which was either cut short or, when long, widened the column
+  until Edit needed a scroll to reach. It now shows a short headline -
+  "Failed: Not enough free space" - and resting the pointer on it shows
+  the whole message. "Failed:" is in German too, when Snipwright is set to
+  German.
+- **The TV Renamer's notes appear in German** when Snipwright is set to
+  German ("episode not on TMDB" and the others were always in English).
+
 ## [2.18.1] - 2026-12-02
 
 ### Fixed

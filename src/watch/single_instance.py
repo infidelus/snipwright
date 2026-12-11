@@ -27,6 +27,7 @@ preventing it costs a lock and a socket.  See HANDOVER.md item 1h.
 
 import os
 import tempfile
+import time
 
 
 def watcher_lock_path():
@@ -143,8 +144,14 @@ class EditorInstance:
 
     # -- second process: hand over and go -------------------------------- #
 
-    def hand_off(self, path=None):
+    def hand_off(self, path=None, token=None):
         """Ask the running editor to come forward, and open `path` if given.
+
+        `token` is this launch's Wayland activation token, when the desktop
+        gave it one.  The running copy uses it to come forward: the token
+        carries the user's own click, so the raise is allowed, and using it
+        tells the desktop the launch is over - GNOME otherwise shows a busy
+        pointer until the token times out (issue #14).
 
         Returns True if the running copy acknowledged.  A False here means the
         lock was held but nothing answered the socket - a half-dead instance -
@@ -158,8 +165,12 @@ class EditorInstance:
             sock.connectToServer(editor_socket_name())
             if not sock.waitForConnected(1000):
                 return False
-            payload = (path or "").encode("utf-8")
-            sock.write(payload + b"\n")
+            # Line one is the path, as it always was; the token follows on a
+            # line of its own, so a path can never be mistaken for one.
+            payload = (path or "") + "\n"
+            if token:
+                payload += "token=" + token + "\n"
+            sock.write(payload.encode("utf-8"))
             sock.flush()
             sock.waitForBytesWritten(1000)
             # Wait for the acknowledgement before quitting, so the running copy
@@ -171,10 +182,38 @@ class EditorInstance:
         except Exception:
             return False
 
+    def hand_off_when_ready(self, path=None, token=None, wait=10.0):
+        """Hand over, waiting up to `wait` seconds for the running copy to answer.
+
+        The copy holding the lock only starts listening once its window is
+        built - one to three seconds after it took the lock, longer on a slow
+        or busy machine.  A second start inside that gap (a double-click on
+        the menu entry, or a file opened while Snipwright is still starting)
+        found nothing listening, gave up at once and opened a second window
+        (seen on the Fedora VM, 2026-12-08: two starts a second apart).  So
+        keep knocking until it answers.
+
+        Returns "handed" once it has the path, "acquired" if the lock came
+        free meanwhile - the other copy closed or died, and this process now
+        holds the lock and should start normally - or "silent" if neither
+        happened in time: a half-dead instance, and the caller may start
+        anyway rather than leave the user with nothing.
+        """
+        deadline = time.monotonic() + max(0.0, wait)
+        while True:
+            if self.hand_off(path, token=token):
+                return "handed"
+            if self.acquire():
+                return "acquired"
+            if time.monotonic() >= deadline:
+                return "silent"
+            time.sleep(0.25)
+
     # -- first process: listen for the next one --------------------------- #
 
     def listen(self, on_open):
-        """Start listening.  `on_open(path)` is called with '' for no path.
+        """Start listening.  `on_open(path, token)` is called with '' for no
+        path, and token None when the launch brought none.
 
         Never raises: if the server cannot be created, a later launch will not
         be able to hand over and will start its own window instead.
@@ -203,8 +242,13 @@ class EditorInstance:
                         raw = bytes(conn.readAll()).decode("utf-8", "replace")
                         conn.write(b"ok\n")
                         conn.flush()
-                        path = raw.strip()
-                        on_open(path)
+                        lines = raw.split("\n")
+                        path = lines[0].strip()
+                        token = None
+                        for line in lines[1:]:
+                            if line.startswith("token="):
+                                token = line[len("token="):].strip() or None
+                        on_open(path, token)
                     except Exception:
                         pass
                     finally:

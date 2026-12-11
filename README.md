@@ -71,8 +71,8 @@ distilling the part many people relied on most into a free, open-source tool.
   Mint, so Linux is the best-supported platform. Windows has had limited
   testing — it installs and runs — and macOS has had none at all, though
   there's no reason it shouldn't work. See [Status](#status) for the caveats.
-- **Python 3.12, 3.13 or 3.14.** Linux Mint 22 and later include 3.12; the
-  Windows installer fetches 3.14 if needed.
+- **Python 3.12 to 3.15.** Linux Mint 22 and later include 3.12, Fedora 45
+  has 3.15; the Windows installer fetches 3.14 if needed.
 - **Python packages:** PySide6, PyAV (`av`), numpy, bitstring, tqdm — see
   [`requirements.txt`](requirements.txt). Each is held to the versions
   Snipwright has been tested with: bug-fix releases of a tested version are
@@ -165,7 +165,7 @@ git clone https://github.com/infidelus/snipwright.git
 cd snipwright
 
 # A virtual environment is recommended, so the locked package versions
-# don't clash with anything else you've installed (use Python 3.12-3.14):
+# don't clash with anything else you've installed (use Python 3.12-3.15):
 python3 -m venv .venv
 source .venv/bin/activate
 

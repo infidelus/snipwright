@@ -28,16 +28,58 @@ from PySide6.QtWidgets import (
 
 from media.renderer import render_frame
 from media.scrub_worker import frame_label
+from ui.waveform_strip import STRIP_HEIGHT as WAVE_HEIGHT, WaveformStrip
 
 
 # Target width per thumbnail; the real width flexes slightly so the strip
 # fills the bar edge-to-edge with no gaps.
 THUMB_TARGET_WIDTH = 120
 THUMB_HEIGHT = 68
+# The gap between thumbnails, in pixels - the default.  View > Thumbnail
+# Spacing offers the choices below; VideoReDo's sat edge to edge.
 THUMB_SPACING = 4
+SPACING_CHOICES = (0, 2, 4)
+
+# View > Thumbnail Interval: how far apart in time the thumbnails are.  0
+# shows consecutive frames; the rest are VideoReDo's own steps, which its
+# F7/F8 zoom moved through.
+INTERVAL_CHOICES = (0, 0.1, 0.25, 0.5, 1, 2, 5, 10, 30, 60)
 THUMB_MIN_WIDTH = 80
 MIN_THUMBS = 3
 MAX_PIXMAP_CACHE = 400
+
+# The thumbnails' place in the bar: this far from the top, which with the
+# bar at THUMB_HEIGHT + 32 centres them as they always were.
+THUMB_TOP = 16
+# The sound waveform sits this far below the thumbnails, in the dark margin
+# that was already there, and the bar grows only by what it needs beyond.
+WAVE_GAP = 4
+WAVE_BOTTOM = 6
+
+
+def _valid_spacing(value):
+    try:
+        value = int(value)
+    except (TypeError, ValueError):
+        return THUMB_SPACING
+    return value if value in SPACING_CHOICES else THUMB_SPACING
+
+
+def _valid_interval(value):
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return 0
+    for choice in INTERVAL_CHOICES:
+        if abs(choice - value) < 1e-6:
+            return choice
+    return 0
+
+
+def _bar_height(with_waveform):
+    if with_waveform:
+        return THUMB_TOP + THUMB_HEIGHT + WAVE_GAP + WAVE_HEIGHT + WAVE_BOTTOM
+    return THUMB_HEIGHT + 32
 
 
 class _Thumb(QLabel):
@@ -421,15 +463,121 @@ class ThumbnailBar(QWidget):
             QSizePolicy.Fixed,
         )
 
+        # The sound waveform beneath the thumbnails (View > Show Sound
+        # Waveform).  A child of this bar, so it covers the same frames and
+        # hides when the thumbnails are hidden, as VideoReDo's did.
+        self.waveform = WaveformStrip(self)
+        self._show_waveform = bool(
+            getattr(window, "config", {}).get("settings", {}).get(
+                "show_waveform", True))
+        self.waveform.setVisible(self._show_waveform)
+
+        settings = getattr(window, "config", {}).get("settings", {})
+        self._spacing = _valid_spacing(settings.get("thumbnail_spacing"))
+        self._interval = _valid_interval(settings.get("thumbnail_interval"))
+
         self.setFixedHeight(
-            THUMB_HEIGHT + 32
+            _bar_height(self._show_waveform)
         )
 
         self._rebuild_labels()
 
     def minimumSizeHint(self):
         # Zero width: the bar never forces the window wider (see __init__).
-        return QSize(0, THUMB_HEIGHT + 32)
+        return QSize(0, _bar_height(self._show_waveform))
+
+    @property
+    def interval(self):
+        return self._interval
+
+    def set_spacing(self, pixels):
+        """Set the gap between thumbnails (one of SPACING_CHOICES)."""
+        pixels = _valid_spacing(pixels)
+        if pixels == self._spacing:
+            return
+        self._spacing = pixels
+        # More or fewer may now fit across the bar.
+        self._rebuild_labels()
+        self._place()
+        self.refresh()
+
+    def set_interval(self, seconds):
+        """Set how far apart in time the thumbnails are (0 = every frame)."""
+        seconds = _valid_interval(seconds)
+        if seconds == self._interval:
+            return
+        self._interval = seconds
+        self.refresh()
+
+    def _strip_frames(self, total):
+        """The frame each thumbnail shows, left to right; -1 for none.
+
+        Every frame: the cursor's frame centred, with its neighbours either
+        side, held in place at the ends so the bar stays full - as it always
+        has.
+
+        An interval: the cursor's frame centred, and either side of it the
+        points of a fixed grid every `interval` seconds, nearest first.  A
+        grid rather than the cursor's time plus multiples of the interval,
+        so stepping leaves every other thumbnail where it was and only the
+        centre one changes - the rest are already decoded.  Times go
+        through the frame index, never frame arithmetic, which drifts on
+        field-coded material (see CLAUDE.md).
+        """
+        count = self._count
+        half = count // 2
+        window = self.main
+        cursor = max(0, min(window.current_frame, total - 1))
+        index = getattr(window, "index", None)
+
+        if not self._interval or index is None:
+            start = cursor - half
+            max_start = max(0, total - count)
+            start = max(0, min(start, max_start))
+            return [start + i if 0 <= start + i < total else -1
+                    for i in range(count)]
+
+        step = self._interval
+        now = index.seconds_of(cursor)
+        end = index.seconds_of(total - 1)
+
+        def frame_at(m):
+            t = m * step
+            if t < 0 or t > end:
+                return -1
+            return index.index_of_seconds(t)
+
+        left = []
+        m = math.floor(now / step)
+        while len(left) < half and m * step >= -step:
+            f = frame_at(m)
+            if f < 0:
+                break
+            if f < cursor and (not left or f < left[-1]):
+                left.append(f)
+            m -= 1
+        right = []
+        m = math.floor(now / step) + 1
+        while len(right) < count - half - 1 and m * step <= end + step:
+            f = frame_at(m)
+            if f < 0:
+                break
+            if f > cursor and (not right or f > right[-1]):
+                right.append(f)
+            m += 1
+        left += [-1] * (half - len(left))
+        right += [-1] * (count - half - 1 - len(right))
+        return list(reversed(left)) + [cursor] + right
+
+    def set_waveform_visible(self, show):
+        """Show or hide the sound waveform under the thumbnails."""
+        show = bool(show)
+        if show == self._show_waveform:
+            return
+        self._show_waveform = show
+        self.waveform.setVisible(show)
+        self.setFixedHeight(_bar_height(show))
+        self._place()
 
     # ------------------------------------------------------------------ #
     # Layout / sizing
@@ -448,7 +596,7 @@ class ThumbnailBar(QWidget):
             return MIN_THUMBS
 
         side = max(0.0, (width - THUMB_TARGET_WIDTH) / 2)
-        per_side = math.ceil(side / (THUMB_TARGET_WIDTH + THUMB_SPACING))
+        per_side = math.ceil(side / (THUMB_TARGET_WIDTH + self._spacing))
 
         return max(MIN_THUMBS, 2 * per_side + 1)
 
@@ -461,12 +609,15 @@ class ThumbnailBar(QWidget):
         n = len(self._labels)
         if not n:
             return
-        pitch = THUMB_TARGET_WIDTH + THUMB_SPACING
+        pitch = THUMB_TARGET_WIDTH + self._spacing
         first_x = (self.width() - THUMB_TARGET_WIDTH) // 2 - (n // 2) * pitch
-        y = (self.height() - THUMB_HEIGHT) // 2
+        y = THUMB_TOP
         for i, label in enumerate(self._labels):
             label.setGeometry(first_x + i * pitch, y,
                               THUMB_TARGET_WIDTH, THUMB_HEIGHT)
+        self.waveform.setGeometry(0, y + THUMB_HEIGHT + WAVE_GAP,
+                                  self.width(), WAVE_HEIGHT)
+        self.waveform.update()
 
     def _rebuild_labels(self):
         """(Re)create the thumb labels when the fitting count changes."""
@@ -624,6 +775,11 @@ class ThumbnailBar(QWidget):
         if self.isHidden():
             return
 
+        # The waveform reads the thumbnails' frames as it paints, so it
+        # needs repainting whenever they may have changed - which is every
+        # refresh.  update() only schedules it, after this has finished.
+        self.waveform.update()
+
         window = self.main
 
         if not self._labels:
@@ -641,17 +797,13 @@ class ThumbnailBar(QWidget):
                 label.setStyleSheet(_STYLE_EMPTY)
             return
 
-        count = self._count
-        half = count // 2
-
-        start = window.current_frame - half
-        max_start = max(0, total - count)
-        start = max(0, min(start, max_start))
+        frames_shown = self._strip_frames(total)
 
         self._wanted = {}
+        to_decode = []
 
         for i, label in enumerate(self._labels):
-            frame_index = start + i
+            frame_index = frames_shown[i] if i < len(frames_shown) else -1
 
             if frame_index < 0 or frame_index >= total:
                 label.frame_index = -1
@@ -666,7 +818,15 @@ class ThumbnailBar(QWidget):
 
             pixmap = self._cached_pixmap(frame_index)
 
-            if pixmap is None:
+            if (pixmap is None and self._interval
+                    and frame_index != window.current_frame):
+                # With an interval the neighbours are seconds apart, so each
+                # is a seek and a decode, not a cheap next frame: hand them
+                # to the background worker as refresh() does.  Only the
+                # cursor's own thumbnail is decoded on the spot.
+                to_decode.append(
+                    (frame_index, THUMB_TARGET_WIDTH, THUMB_HEIGHT))
+            elif pixmap is None:
                 # Decode this one inline (cheap: a sequential fast-path frame).
                 frame = frames[frame_index]
                 if frame is not None:
@@ -687,11 +847,21 @@ class ThumbnailBar(QWidget):
             self._apply_letter(label, frame_index)
             self._apply_style(label, frame_index)
 
+        if to_decode:
+            worker = getattr(window, "thumb_worker", None)
+            if worker is not None:
+                worker.request(sorted(to_decode, key=lambda t: t[0]))
+
     def refresh(self):
         # Hidden from the View menu: decode nothing for a strip nobody can
         # see.  Showing it again calls refresh(), which catches up.
         if self.isHidden():
             return
+
+        # The waveform reads the thumbnails' frames as it paints, so it
+        # needs repainting whenever they may have changed - which is every
+        # refresh.  update() only schedules it, after this has finished.
+        self.waveform.update()
 
         window = self.main
 
@@ -700,9 +870,6 @@ class ThumbnailBar(QWidget):
 
         frames = window.frames
         total = len(frames)
-
-        count = self._count
-        half = count // 2
 
         if not total:
             for label in self._labels:
@@ -714,12 +881,9 @@ class ThumbnailBar(QWidget):
             return
 
         # Cursor centred in general, but clamp at the file ends so the bar
-        # stays full (frames fall off the side rather than showing blanks).
-        start = window.current_frame - half
-
-        max_start = max(0, total - count)
-
-        start = max(0, min(start, max_start))
+        # stays full (frames fall off the side rather than showing blanks);
+        # with an interval, a grid either side (see _strip_frames).
+        frames_shown = self._strip_frames(total)
 
         # Map of which frame each visible label wants, so a thumbnail decoded
         # later (off-thread) can be matched to the right label and stale
@@ -730,7 +894,7 @@ class ThumbnailBar(QWidget):
 
         for i, label in enumerate(self._labels):
 
-            frame_index = start + i
+            frame_index = frames_shown[i] if i < len(frames_shown) else -1
 
             # Only short files leave trailing slots empty.
             if frame_index < 0 or frame_index >= total:

@@ -401,6 +401,12 @@ class TrimCopyDialog(QDialog):
             if resp != QMessageBox.StandardButton.Yes:
                 return
 
+        from utils.free_space import copy_check
+        from ui.free_space_warning import confirm_room
+        if not confirm_room(self, copy_check(length, dst, label="Trim and Copy"),
+                            "copy"):
+            return
+
         self.start_button.setEnabled(False)
         self.close_button.setText(self.tr("Cancel"))
         self.progress.setValue(0)

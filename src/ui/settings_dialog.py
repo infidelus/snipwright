@@ -157,6 +157,11 @@ class SettingsDialog(QDialog):
         removed += sc_removed
         freed += sc_freed
         records = qsf_registry.clear_all()
+        # The sound waveforms are cached data of the same kind.
+        from ui.waveform_strip import clear_waveform_cache
+        wf_removed, wf_freed = clear_waveform_cache()
+        removed += wf_removed
+        freed += wf_freed
 
         if freed >= 1024 * 1024:
             size_txt = f"{freed / (1024 * 1024):.1f} MB"

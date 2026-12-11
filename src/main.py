@@ -211,6 +211,9 @@ class MainWindow(QMainWindow):
             if gone:
                 log.info("Removed %d cached source index/indices.", gone)
 
+            from ui.waveform_strip import prune_waveform_cache
+            prune_waveform_cache(max_age)
+
         except Exception:
             pass
 
@@ -286,6 +289,9 @@ class MainWindow(QMainWindow):
         self.thumb_thread = None
 
         self.transport_timer = QTimer()
+        # Precise: during playback it ticks several times a frame (see
+        # _playback_interval), and a coarse timer may fire up to 5% late.
+        self.transport_timer.setTimerType(Qt.PreciseTimer)
         self.transport_started = False
         self.playing = False
 
@@ -341,17 +347,19 @@ class MainWindow(QMainWindow):
         # the sound up with the picture.  If the sound runs AHEAD of the
         # picture, make this negative (pulls the sound earlier); if it lags,
         # positive.  From audio_latency_ms in the config.
-        self._audio_offset = (
-            self.config
-            .get("settings", {})
-            .get("audio_latency_ms", 0)
-        ) / 1000.0
+        # From Settings > Sound (audio_latency_ms), along with whether to
+        # allow for the sound device's own delay.
+        self._audio_offset = 0.0
+        self._apply_sound_settings()
         #
         # Playback timing anchors (wall-clock compensated, set on play start).
         #
 
         self._play_anchor_time = None
         self._play_anchor_frame = 0
+        # Whether the anchor follows the sound server's position (see the
+        # playback tick).
+        self._anchor_follows_sound = False
 
         # True while the user is dragging the timeline, so playback yields the
         # playhead to the drag instead of fighting it.
@@ -1250,6 +1258,97 @@ class MainWindow(QMainWindow):
         thumbs_action.setCheckable(True)
         thumbs_action.setChecked(bool(s.get("show_thumbnails", True)))
         thumbs_action.toggled.connect(self.set_thumbnails_visible)
+
+        # Part of the thumbnail strip, so it also goes when that is hidden.
+        wave_action = view_menu.addAction(self.tr("Show Sound Waveform"))
+        wave_action.setCheckable(True)
+        wave_action.setChecked(bool(s.get("show_waveform", True)))
+        wave_action.toggled.connect(self.set_waveform_visible)
+
+        # The waveform's colour and scale - VideoReDo's graph colour and
+        # "dB scaling" options.
+        from ui.waveform_strip import (COLOUR_CHOICES, valid_colour,
+                                       valid_scale)
+        colour_menu = view_menu.addMenu(self.tr("Waveform Colour"))
+        colour_group = QActionGroup(colour_menu)
+        colour_names = {
+            "grey": self.tr("Light Grey"),
+            "blue": self.tr("Blue"),
+            "green": self.tr("Green"),
+            "yellow": self.tr("Yellow"),
+            "white": self.tr("White"),
+        }
+        current_colour = valid_colour(s.get("waveform_colour"))
+        preset = False
+        for key, value in COLOUR_CHOICES:
+            act = colour_menu.addAction(colour_names[key])
+            act.setCheckable(True)
+            act.setChecked(value == current_colour)
+            preset = preset or value == current_colour
+            act.setActionGroup(colour_group)
+            act.triggered.connect(
+                lambda _checked=False, v=value: self.set_waveform_colour(v))
+        colour_menu.addSeparator()
+        custom = colour_menu.addAction(self.tr("Custom…"))
+        custom.setCheckable(True)
+        custom.setChecked(not preset)
+        custom.setActionGroup(colour_group)
+        custom.triggered.connect(
+            lambda _checked=False: self.choose_waveform_colour())
+        self._colour_group = colour_group
+        self._custom_colour_action = custom
+
+        scale_menu = view_menu.addMenu(self.tr("Waveform Scale"))
+        scale_group = QActionGroup(scale_menu)
+        current_scale = valid_scale(s.get("waveform_scale"))
+        for label, value in ((self.tr("Decibels"), "db"),
+                             (self.tr("Linear"), "linear")):
+            act = scale_menu.addAction(label)
+            act.setCheckable(True)
+            act.setChecked(value == current_scale)
+            act.setActionGroup(scale_group)
+            act.triggered.connect(
+                lambda _checked=False, v=value: self.set_waveform_scale(v))
+
+        # How far apart in time the thumbnails are, and the gap between
+        # them - VideoReDo's thumbnail options, Zoom Out/In on F7/F8 as
+        # there.
+        # Built before the thumbnail bar exists, so both read the setting.
+        from ui.thumbnail_bar import (INTERVAL_CHOICES, SPACING_CHOICES,
+                                      _valid_spacing)
+        interval_menu = view_menu.addMenu(self.tr("Thumbnail Interval"))
+        interval_group = QActionGroup(interval_menu)
+        self._interval_actions = {}
+        for value in INTERVAL_CHOICES:
+            act = interval_menu.addAction(self._interval_label(value))
+            act.setCheckable(True)
+            act.setActionGroup(interval_group)
+            act.triggered.connect(
+                lambda _checked=False, v=value: self.set_thumbnail_interval(v))
+            self._interval_actions[value] = act
+        interval_menu.addSeparator()
+        zoom_out = interval_menu.addAction(
+            self._menu_label(self.tr("Zoom Out"), "thumbnails_zoom_out"))
+        zoom_out.triggered.connect(
+            lambda _checked=False: self.zoom_thumbnails(+1))
+        zoom_in = interval_menu.addAction(
+            self._menu_label(self.tr("Zoom In"), "thumbnails_zoom_in"))
+        zoom_in.triggered.connect(
+            lambda _checked=False: self.zoom_thumbnails(-1))
+        self._check_interval_action()
+
+        spacing_menu = view_menu.addMenu(self.tr("Thumbnail Spacing"))
+        spacing_group = QActionGroup(spacing_menu)
+        current_spacing = _valid_spacing(s.get("thumbnail_spacing"))
+        for value in SPACING_CHOICES:
+            label = (self.tr("Touching") if value == 0
+                     else self.tr("%d pixels") % value)
+            act = spacing_menu.addAction(label)
+            act.setCheckable(True)
+            act.setChecked(value == current_spacing)
+            act.setActionGroup(spacing_group)
+            act.triggered.connect(
+                lambda _checked=False, v=value: self.set_thumbnail_spacing(v))
 
         # The picture type (I/P/B) display - set here only; it was once in
         # Settings > General too.  Saved to settings.frame_type_display.
@@ -2202,6 +2301,11 @@ class MainWindow(QMainWindow):
             )
             if reply != QMessageBox.Yes:
                 return
+
+        from export.joiner_render import join_free_space_check
+        if not self._room_to_save(
+                join_free_space_check(entries, out, profile)):
+            return
 
         self._remember_dir("export", out)
 
@@ -3617,6 +3721,7 @@ class MainWindow(QMainWindow):
             self._apply_tooltip_setting()
             self._apply_jump_settings()
             self._apply_edit_mode_now()
+            self._apply_sound_settings()
             self._prompt_language_restart(old_language)
 
         elif result == SettingsDialog.EDITED_EXTERNALLY:
@@ -3635,7 +3740,19 @@ class MainWindow(QMainWindow):
             self._apply_tooltip_setting()
             self._apply_jump_settings()
             self._apply_edit_mode_now()
+            self._apply_sound_settings()
             self._prompt_language_restart(old_language)
+
+    def _apply_sound_settings(self):
+        """Settings > Sound, taking effect from the next Play."""
+        s = self.config.get("settings", {})
+        try:
+            self._audio_offset = float(s.get("audio_latency_ms", 0)) / 1000.0
+        except (TypeError, ValueError):
+            self._audio_offset = 0.0
+        audio = getattr(self, "audio", None)
+        if audio is not None:
+            audio.allow_output_delay = bool(s.get("allow_output_delay", True))
 
     def _prompt_language_restart(self, old_language):
         """If the interface language was changed, tell the user it needs a
@@ -3868,6 +3985,80 @@ class MainWindow(QMainWindow):
         self._save_view_setting("show_thumbnails", bool(visible))
         self._apply_thumbnails()
 
+    def _interval_label(self, seconds):
+        """A menu label for a thumbnail interval, in the interface language."""
+        if not seconds:
+            return self.tr("Every Frame")
+        number = ("%g" % seconds)
+        if self.config.get("settings", {}).get("language", "en") == "de":
+            number = number.replace(".", ",")
+        if seconds == 1:
+            return self.tr("1 second")
+        return self.tr("%s seconds") % number
+
+    def _check_interval_action(self):
+        from ui.thumbnail_bar import _valid_interval
+        current = _valid_interval(
+            self.config.get("settings", {}).get("thumbnail_interval"))
+        for value, act in getattr(self, "_interval_actions", {}).items():
+            act.setChecked(value == current)
+
+    def set_thumbnail_interval(self, seconds):
+        self._save_view_setting("thumbnail_interval", seconds)
+        self.thumbnail_bar.set_interval(seconds)
+        self._check_interval_action()
+
+    def zoom_thumbnails(self, direction):
+        """Step the thumbnail interval: +1 zooms out (wider), -1 in."""
+        from ui.thumbnail_bar import INTERVAL_CHOICES
+        choices = list(INTERVAL_CHOICES)
+        pos = choices.index(self.thumbnail_bar.interval)
+        pos = max(0, min(len(choices) - 1, pos + direction))
+        self.set_thumbnail_interval(choices[pos])
+
+    def set_thumbnail_spacing(self, pixels):
+        self._save_view_setting("thumbnail_spacing", pixels)
+        self.thumbnail_bar.set_spacing(pixels)
+
+    def set_waveform_colour(self, colour):
+        from ui.waveform_strip import valid_colour
+        colour = valid_colour(colour)
+        self._save_view_setting("waveform_colour", colour)
+        self.thumbnail_bar.waveform.set_colour(colour)
+
+    def choose_waveform_colour(self):
+        """View > Waveform Colour > Custom…: any colour, from the picker."""
+        from PySide6.QtGui import QColor
+        from PySide6.QtWidgets import QColorDialog
+        from ui.waveform_strip import COLOUR_CHOICES
+        current = QColor(self.thumbnail_bar.waveform.colour)
+        chosen = QColorDialog.getColor(current, self,
+                                       self.tr("Waveform Colour"))
+        if chosen.isValid():
+            self.set_waveform_colour(chosen.name())
+        # Tick whichever entry now matches - a preset if the picker landed
+        # on one, Custom otherwise, or back where it was if cancelled.
+        now = self.thumbnail_bar.waveform.colour
+        presets = [v for _k, v in COLOUR_CHOICES]
+        for act in self._colour_group.actions():
+            if act is self._custom_colour_action:
+                act.setChecked(now not in presets)
+        if now in presets:
+            pos = presets.index(now)
+            self._colour_group.actions()[pos].setChecked(True)
+
+    def set_waveform_scale(self, scale):
+        from ui.waveform_strip import valid_scale
+        scale = valid_scale(scale)
+        self._save_view_setting("waveform_scale", scale)
+        self.thumbnail_bar.waveform.set_scale(scale)
+
+    def set_waveform_visible(self, visible):
+        self._save_view_setting("show_waveform", bool(visible))
+        bar = getattr(self, "thumbnail_bar", None)
+        if bar is not None:
+            bar.set_waveform_visible(visible)
+
     def set_picture_type(self, mode):
         self._save_view_setting("frame_type_display", mode)
         self._apply_frame_type_display()
@@ -4066,6 +4257,17 @@ class MainWindow(QMainWindow):
                 "Removed %d Quick Stream Fix working copy/copies older than "
                 "%s day(s), freeing %s.", gone, days, human_size(freed)
             )
+        # And save or Joiner folders a crash left in the working folder.
+        from utils.qsf_temp import prune_save_leftovers
+        try:
+            dirs, dir_bytes = prune_save_leftovers(days)
+        except Exception:
+            log.debug("Sweeping old save folders failed", exc_info=True)
+            dirs, dir_bytes = 0, 0
+        if dirs:
+            log.info(
+                "Removed %d save or Joiner working folder(s) older than %s "
+                "day(s), freeing %s.", dirs, days, human_size(dir_bytes))
         return gone, freed
 
     def _qsf_temp_path(self, ext):
@@ -4446,6 +4648,8 @@ class MainWindow(QMainWindow):
         ext = os.path.splitext(filename)[1] or ".ts"
 
         tmp_path = self._qsf_temp_path(ext)
+        if not self._room_for_repair(filename, tmp_path):
+            return
 
         progress = QProgressDialog(
             self.tr("Quick Stream Fix on open (remuxing)…"),
@@ -4508,6 +4712,10 @@ class MainWindow(QMainWindow):
         self._reset_media_state()
 
         self.current_filename = filename
+
+        # The sound waveform's pass over the file starts now, beside the
+        # indexing below, rather than waiting for it (see begin()).
+        self.thumbnail_bar.waveform.begin(filename)
 
         #
         # Build (or load from cache) the frame index off the UI thread.
@@ -5168,6 +5376,8 @@ class MainWindow(QMainWindow):
 
         ext = os.path.splitext(source)[1] or ".ts"
         tmp_path = self._qsf_temp_path(ext)
+        if not self._room_for_repair(source, tmp_path):
+            return
 
         progress = QProgressDialog(
             self.tr("Repairing stream (remuxing)…"),
@@ -5310,6 +5520,16 @@ class MainWindow(QMainWindow):
                         "folder.") % os.path.basename(out_path))
             return
 
+        # A repaired copy is a full remux, about the size of the recording.
+        from utils.free_space import copy_check
+        try:
+            src_size = os.path.getsize(self.current_filename)
+        except OSError:
+            src_size = 0
+        if not self._room_to_save(
+                copy_check(src_size, out_path, label="Save a Copy"), "copy"):
+            return
+
         progress = QProgressDialog(
             self.tr("Repairing stream (remuxing)…"),
             self.tr("Cancel"),
@@ -5360,6 +5580,24 @@ class MainWindow(QMainWindow):
 
         worker.start()
 
+    def _room_to_save(self, short, what="save"):
+        """Warn when a drive looks too full for what is about to be written
+        (ui/free_space_warning.py).  True to go ahead."""
+        from ui.free_space_warning import confirm_room
+        return confirm_room(self, short, what)
+
+    def _room_for_repair(self, source, tmp_path):
+        """Quick Stream Fix's working copy is a full remux - about the size
+        of the recording - written to the working folder, which on Linux is
+        often held in memory.  Asked before every repair route."""
+        from utils.free_space import copy_check
+        try:
+            size = os.path.getsize(source)
+        except OSError:
+            size = 0
+        return self._room_to_save(
+            copy_check(size, tmp_path, label="Quick Stream Fix"), "repair")
+
     def _mkvmerge_available(self):
         """True if mkvmerge can be found - the path set in Settings, or on PATH.
         """
@@ -5396,6 +5634,17 @@ class MainWindow(QMainWindow):
             ExportProgressDialog,
             ExportCompleteDialog,
         )
+
+        # Room for it?  Asked before anything is written, rather than found
+        # out when the drive fills an hour into an encode.
+        from utils.free_space import save_check
+        try:
+            est = self.index.estimated_bytes(
+                keep_ranges, os.path.getsize(self.current_filename))
+        except Exception:
+            est = 0
+        if not self._room_to_save(save_check(est, out_path)):
+            return
 
         base = os.path.basename(out_path)
 
@@ -5617,6 +5866,8 @@ class MainWindow(QMainWindow):
         source = self.current_filename
         ext = os.path.splitext(source)[1] or ".ts"
         tmp_path = self._qsf_temp_path(ext)
+        if not self._room_for_repair(source, tmp_path):
+            return
 
         progress = QProgressDialog(
             self.tr("Repairing the stream (Quick Stream Fix)…"),
@@ -5797,9 +6048,7 @@ class MainWindow(QMainWindow):
         # Keep playback timing in step with the source frame rate.
         #
 
-        self.transport_timer.setInterval(
-            int(1000 / self.fps)
-        )
+        self.transport_timer.setInterval(self._playback_interval())
 
         self.fetcher = FrameFetcher(
             self.current_filename,
@@ -5823,6 +6072,10 @@ class MainWindow(QMainWindow):
         )
 
         self.current_frame = 0
+
+        # The sound waveform under the thumbnails, started in _load_file
+        # alongside the indexing; this lines it up with the index.
+        self.thumbnail_bar.waveform.attach(self.current_filename, index)
 
         # The mode takes effect when a video is opened, so point the buttons
         # (and the scene list's columns) at it now - this is what makes a
@@ -6191,6 +6444,8 @@ class MainWindow(QMainWindow):
 
         if hasattr(self, "thumbnail_bar"):
             self.thumbnail_bar.clear_cache()
+            # Stops a sound waveform still being worked out for the old file.
+            self.thumbnail_bar.waveform.reset()
 
     def update_timecode(self):
 
@@ -6200,6 +6455,12 @@ class MainWindow(QMainWindow):
         if time.monotonic() < getattr(self, "_status_hold_until", 0.0):
             return
         self.statusBar().clearMessage()
+
+    def _playback_interval(self):
+        """The playback tick, in ms: a quarter of a frame, so a frame is
+        shown within a few ms of its time."""
+        fps = self.fps if getattr(self, "fps", 0) else DEFAULT_FPS
+        return max(4, round(1000 / fps / 4))
 
     def transport_step(self):
 
@@ -6249,6 +6510,30 @@ class MainWindow(QMainWindow):
                     return
                 self._play_anchor_time = time.perf_counter() - heard
                 self._play_anchor_frame = self.current_frame
+                self._anchor_follows_sound = bool(
+                    self._audio_active
+                    and getattr(self.audio, "true_position", False))
+            elif (getattr(self, "_anchor_follows_sound", False)
+                    and self._audio_active and heard):
+                # The sound server's position for the sound being heard
+                # settles over the first fraction of a second of a Play (by
+                # 15-80 ms, measured at the sound card, 2026-12-10), and the
+                # sound card's clock and the PC's drift apart slowly over a
+                # long Play.  Ease the picture's clock towards it, at most
+                # a millisecond a tick - too little to see - rather than
+                # trusting the first reading for the whole Play.  Only for
+                # a position that moves smoothly (the direct output): Qt's
+                # figure moves in steps of the server's block size, and
+                # chasing it would make the picture wobble.
+                drift = (time.perf_counter() - heard) - self._play_anchor_time
+                if abs(drift) > 0.040:
+                    # More than a frame out - sound that joined late after a
+                    # jump, typically on a Blu-ray that is slow to decode:
+                    # snap the picture to the sound at once rather than
+                    # easing over a second or more (on request).
+                    self._play_anchor_time += drift
+                elif abs(drift) > 0.002:
+                    self._play_anchor_time += max(-0.001, min(0.001, drift))
 
             elapsed = (
                 time.perf_counter()
@@ -6265,17 +6550,27 @@ class MainWindow(QMainWindow):
             # "Play across join": hop over the removed part, then stop a few
             # seconds in.  The playback anchor moves with the hop, so the
             # wall clock carries on from the far side.  Decided on the frame
-            # that will actually be shown - the one-frame-forward rule below
-            # used to come after it, and showed two removed frames before
-            # the hop.
+            # that will actually be shown.
             join_play = getattr(self, "_join_play", None)
-            if join_play is not None and target <= self.current_frame:
-                target = self.current_frame + 1
+            if target <= self.current_frame:
+                # Not yet time for the next frame: the timer ticks several
+                # times a frame (_playback_interval).  It used to tick once
+                # a frame and show the next frame on every tick, so each
+                # frame appeared on the first tick after its time - up to a
+                # whole frame (40 ms) late, by an amount fixed for the Play
+                # by where the timer happened to start.  Measured at the
+                # sound card (2026-12-10), that was what was left of the
+                # sync's Play-to-Play spread once the sound's own position
+                # was known.
+                return
             join_hopped = False
             if join_play is not None:
                 if not join_play["jumped"] and target > join_play["jump_at"]:
                     join_play["jumped"] = True
                     target = join_play["jump_to"]
+                    # The sound restarts on the far side (_resync_audio),
+                    # and its position with it: stop following the old one.
+                    self._anchor_follows_sound = False
                     self._play_anchor_time = time.perf_counter()
                     self._play_anchor_frame = target
                     snapped = True
@@ -6308,8 +6603,6 @@ class MainWindow(QMainWindow):
             # playback tracks real time rather than drifting slow).
             #
 
-            if target <= self.current_frame and not join_hopped:
-                target = self.current_frame + 1
 
             self.current_frame = target
             if join_hopped:
@@ -7456,6 +7749,14 @@ class MainWindow(QMainWindow):
             self.toggle_full_screen()
             return
 
+        if self.keys.match(event, "thumbnails_zoom_out"):
+            self.zoom_thumbnails(+1)
+            return
+
+        if self.keys.match(event, "thumbnails_zoom_in"):
+            self.zoom_thumbnails(-1)
+            return
+
         if self.keys.match(event, "capture_frame"):
             self.capture_frame()
             return
@@ -7561,9 +7862,7 @@ class MainWindow(QMainWindow):
 
                 self._play_anchor_time = None
 
-                self.transport_timer.setInterval(
-                    round(1000 / self.fps)
-                )
+                self.transport_timer.setInterval(self._playback_interval())
 
                 self.transport_timer.start()
 
@@ -8047,6 +8346,12 @@ class MainWindow(QMainWindow):
             except Exception:
                 pass
 
+        # The sound waveform's ffmpeg pass, likewise.
+        try:
+            self.thumbnail_bar.waveform.shutdown()
+        except Exception:
+            pass
+
         # Remember the window size for next launch (use the normal, non-
         # maximised geometry so a maximised session doesn't save a giant size),
         # plus whether it was maximised so we can restore that state.
@@ -8304,15 +8609,31 @@ try:
     if not _instance.acquire():
         _args = [a for a in sys.argv[1:] if not a.startswith("-")]
         _wanted = _args[0] if _args else ""
-        if _instance.hand_off(_wanted):
-            log.info("Snipwright is already running - handed over %s",
-                     _wanted or "(no file)")
+        # The desktop's activation token for this launch (Wayland), handed
+        # over so the running copy can use it - see _bring_to_front().
+        _token = os.environ.get("XDG_ACTIVATION_TOKEN") or None
+        # The running copy may still be starting - it answers only once its
+        # window exists - so give it a few seconds rather than opening a
+        # second window straight away.
+        _outcome = _instance.hand_off_when_ready(_wanted, token=_token,
+                                                 wait=10.0)
+        if _outcome == "handed":
+            log.info("Snipwright is already running - handed over %s%s",
+                     _wanted or "(no file)",
+                     " with the launch's activation token" if _token else "")
             sys.exit(0)
-        # The lock was held but nothing answered: a half-dead instance.  Better
-        # to start than to leave the user with an editor that will not open.
-        log.warning("Snipwright appears to be running but did not respond; "
-                    "starting anyway.")
-        _instance = None
+        if _outcome == "acquired":
+            # The other copy closed before it answered; this one now holds
+            # the lock and carries on as the only copy.
+            log.info("The other Snipwright closed while this one waited; "
+                     "starting normally.")
+        else:
+            # The lock was held but nothing answered in ten seconds: a
+            # half-dead instance.  Better to start than to leave the user
+            # with an editor that will not open.
+            log.warning("Snipwright appears to be running but did not "
+                        "respond within 10 seconds; starting anyway.")
+            _instance = None
 except SystemExit:
     raise
 except Exception:
@@ -8357,7 +8678,7 @@ QTimer.singleShot(0, _log_startup_time)
 # the editor; a .vprj/.edl project loads its video and cuts.  Anything we don't
 # recognise is ignored - the app just opens empty.  Done after show() so the
 # window exists to receive it and any error dialog has a parent.
-def _bring_to_front():
+def _bring_to_front(token=None):
     """Come forward when another launch hands a file over.
 
     A window manager normally REFUSES to let a background application take
@@ -8383,12 +8704,26 @@ def _bring_to_front():
     focus-stealing prevention exists to stop, and is unreliable anyway.
 
     These calls stay because they are harmless where refused and DO work on
-    other desktops.  The legitimate fix, if this is ever wanted properly, is to
-    pass the launching process's activation token (`DESKTOP_STARTUP_ID` /
-    `XDG_ACTIVATION_TOKEN`) across with the file path, so the raise carries the
-    user's own interaction instead of being asked for unprompted.  See
-    HANDOVER.md item 1h.
+    other desktops.
+
+    On Wayland the second launch now hands over its activation token
+    (XDG_ACTIVATION_TOKEN), and it is used here, so the raise carries the
+    user's own click instead of being asked for unprompted.  It also ends
+    the launch for the desktop: GNOME showed a busy pointer for 15 seconds
+    after a second start, waiting for a token nothing used (issue #14).
+    Qt's Wayland plugin activates with XDG_ACTIVATION_TOKEN from the
+    environment when one is set, and clears it once used - so it is put
+    there, just before the window asks to be activated.  X11's
+    DESKTOP_STARTUP_ID is not handled: Qt offers no way to hand it to a
+    window from Python.
     """
+    if token:
+        try:
+            if QApplication.platformName() == "wayland":
+                os.environ["XDG_ACTIVATION_TOKEN"] = token
+                log.info("Using the launch's activation token to come forward.")
+        except Exception:
+            log.debug("Could not set the activation token", exc_info=True)
     try:
         if window.isMinimized():
             window.showNormal()
@@ -8451,9 +8786,9 @@ _open_launch_argument()
 # handed over arrives on the Qt event loop, so it lands on the GUI thread and
 # can open dialogs safely.
 if _instance is not None:
-    def _handed_over(path):
+    def _handed_over(path, token=None):
         try:
-            _bring_to_front()
+            _bring_to_front(token)
             log.info("Another launch handed over: %s", path or "(no file)")
             _open_launch_argument(path)
         except Exception:

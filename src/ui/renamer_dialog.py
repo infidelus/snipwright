@@ -204,14 +204,41 @@ def _resolve_series(client, display_name):
     }
 
 
+# Reasons a file can't be renamed, shown in its Status column.  Marked here
+# and translated where they are shown (RenamerDialog._status_text), so the
+# rows themselves - which have no widget to translate with - keep plain keys.
+_NOTE_NO_SE = QT_TRANSLATE_NOOP("RenamerDialog",
+                                "no S/E — double-click to set it")
+_NOTE_NO_MATCH = QT_TRANSLATE_NOOP("RenamerDialog",
+                                   "no TMDB match — double-click to choose")
+_NOTE_NO_EPISODE = QT_TRANSLATE_NOOP("RenamerDialog", "episode not on TMDB")
+_NOTE_NO_SEASON = QT_TRANSLATE_NOOP(
+    "RenamerDialog", "season not on TMDB — double-click to set it")
+
+
 def _season_titles(client, series_id, seasons):
-    """Fetch episode titles for the given seasons -> {(season, ep): title}."""
-    titles = {}
+    """Fetch episode titles for the given seasons.
+
+    Returns ``(titles, missing)``: ``{(season, ep): title}``, and the seasons
+    TMDB has no entry for.  A season the show does not have is not a failure
+    of the whole lookup: a file named for another numbering - a miniseries
+    kept as season 5 of its parent show, say - only flags its own row.  It
+    used to raise, and nothing in the group was matched (2026-12, Farscape:
+    The Peacekeeper Wars).  Any other error - a bad key, no network - still
+    raises.
+    """
+    titles, missing = {}, set()
     for season in seasons:
-        data = client.tv_season(series_id, season)
+        try:
+            data = client.tv_season(series_id, season)
+        except TmdbError as e:
+            if getattr(e, "status", None) == 404:
+                missing.add(season)
+                continue
+            raise
         for ep in data.get("episodes", []):
             titles[(season, ep.get("episode_number"))] = ep.get("name", "")
-    return titles
+    return titles, missing
 
 
 def apply_series_to_rows(client, rows, series, pattern):
@@ -221,20 +248,24 @@ def apply_series_to_rows(client, rows, series, pattern):
     season present.  Raises ``TmdbError`` if a season lookup fails.
     """
     seasons = sorted({r.season for r in rows if r.has_se})
-    titles = _season_titles(client, series["id"], seasons) if series else {}
+    titles, missing = (_season_titles(client, series["id"], seasons)
+                       if series else ({}, set()))
 
     for r in rows:
         r.series = series
         r.meta = None
         if not r.has_se:
-            r.new_name, r.note = None, "no S/E — double-click to set it"
+            r.new_name, r.note = None, _NOTE_NO_SE
             continue
         if series is None:
-            r.new_name, r.note = None, "no TMDB match — double-click to choose"
+            r.new_name, r.note = None, _NOTE_NO_MATCH
+            continue
+        if r.season in missing:
+            r.new_name, r.note = None, _NOTE_NO_SEASON
             continue
         title = titles.get((r.season, r.episode))
         if title is None:
-            r.new_name, r.note = None, "episode not on TMDB"
+            r.new_name, r.note = None, _NOTE_NO_EPISODE
             continue
         if len(r.episodes) > 1:
             # A file holding several episodes should not be named after the
@@ -1241,7 +1272,7 @@ class RenamerDialog(QDialog):
         if row.status == "done":
             return self.tr("Done")
         if row.note:
-            return row.note
+            return self.tr(row.note)
         if row.new_name is None:
             return self.tr("not matched yet")
         if self._already_named(row):
