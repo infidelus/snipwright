@@ -243,7 +243,7 @@ class MaintenancePage(SettingsPage):
         total = sum(r[1] for r in rows)
         self._qsf_label.setText(
             self.tr("%d working copy/copies using %s")
-            % (len(rows), human_size(total))
+            % (len(rows), human_size(total, shown=True))
         )
 
     def _open_temp_folder(self):
@@ -267,7 +267,7 @@ class MaintenancePage(SettingsPage):
                 self.tr("Delete %d working copy/copies, freeing %s?\n\n"
                         "Anything still in use is skipped - open in the editor, "
                         "being exported, or needed by a queued batch job.")
-                % (len(rows), human_size(total)),
+                % (len(rows), human_size(total, shown=True)),
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No) != QMessageBox.Yes:
             return
@@ -289,7 +289,7 @@ class MaintenancePage(SettingsPage):
         self._refresh_working_copies()
         QMessageBox.information(
             self, self.tr("Working copies"),
-            self.tr("Deleted %d file(s), freeing %s.") % (gone, human_size(freed)))
+            self.tr("Deleted %d file(s), freeing %s.") % (gone, human_size(freed, shown=True)))
 
     def _check_now(self):
         win = self.window()

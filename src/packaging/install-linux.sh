@@ -196,15 +196,63 @@ say "2/4  Virtual environment"
 # requirements.txt are built for.  Linux Mint 22's system Python is 3.12;
 # Fedora 45's is 3.15, which only PySide6 6.12.1 and later support (pip
 # skips the older ones there by itself, as they declare Python below 3.15).
-# Prefer an explicit python3.12 (then 3.13, 3.14, 3.15) if present, so the venv is
-# built on a suitable one even where the default python3 is something else;
-# fall back to python3 otherwise, and check it below.
-BUILD_PY="$(command -v python3.12 || command -v python3.13 || command -v python3.14 \
-            || command -v python3.15 || command -v python3 || true)"
+# Choose the system's own default python3 when it is a supported version:
+# it is the one the distribution maintains and updates, so an environment
+# built on it is the least likely to be left behind (Fedora 45's is 3.15,
+# Linux Mint 27's 3.14, Mint 22's 3.12).  Otherwise take the newest
+# supported Python - 3.14, then 3.13, 3.12, and 3.15 last (the newest, and
+# the one fewest packages have been tried on) - the same order as
+# install-windows.ps1.  The SYSTEM's copy is preferred over
+# one in your home folder: a Python a tool such as uv or pyenv put in
+# ~/.local is that tool's to remove or replace, and the environment built
+# on it stops working when it does.  This used to try python3.12 first
+# wherever it was, so on Linux Mint 27 (system Python 3.14) it built on a
+# uv-managed 3.12 in ~/.local/bin (found 2026-12-12).  A candidate must
+# also be able to make an environment ("import venv, ensurepip"): Debian
+# and Ubuntu ship python3.N without that unless python3.N-venv is
+# installed.  If nothing passes, the plain python3 is the fallback; its
+# version is checked below.
+usable_python() {
+    "$1" -c 'import sys, venv, ensurepip
+sys.exit(0 if (3, 12) <= sys.version_info[:2] <= (3, 15) else 1)' >/dev/null 2>&1
+}
+pick_python() {
+    local want_home minor cand
+    # The system's default python3 first, if it is supported.
+    while IFS= read -r cand; do
+        case "$cand" in
+            ""|"$HOME"/*) continue ;;
+        esac
+        if usable_python "$cand"; then
+            printf '%s\n' "$cand"
+            return 0
+        fi
+    done < <(type -ap python3 2>/dev/null || true)
+    for want_home in no yes; do
+        for minor in 3.14 3.13 3.12 3.15; do
+            while IFS= read -r cand; do
+                [ -n "$cand" ] || continue
+                case "$cand" in
+                    "$HOME"/*) [ "$want_home" = yes ] || continue ;;
+                    *)         [ "$want_home" = no ]  || continue ;;
+                esac
+                if usable_python "$cand"; then
+                    printf '%s\n' "$cand"
+                    return 0
+                fi
+            done < <(type -ap "python$minor" 2>/dev/null || true)
+        done
+    done
+    command -v python3 || true
+}
+BUILD_PY="$(pick_python)"
 if [ -z "$BUILD_PY" ]; then
     info "No python3 found on PATH - install Python 3.12 and re-run."
     exit 1
 fi
+case "$BUILD_PY" in
+    "$HOME"/*) info "Using $BUILD_PY - no suitable system Python was found." ;;
+esac
 PY_VER="$("$BUILD_PY" -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
 
 if [ ! -x "$VENV/bin/python" ]; then
@@ -263,8 +311,7 @@ info "Installing the Python dependencies into the environment…"
 # explains each range) - keep the two in step.  PyAV 19.0.0 broke every
 # export on a fresh install the day after it was published, because nothing
 # stopped pip taking it.
-KNOWN_DEPS=("PySide6>=6.11.2,!=6.12.0,<6.13" "av>=18.1.0,!=18.1.1,!=19.0.0,<20" "numpy>=2.5.3,<2.6"
-            "bitstring==4.4.0" "bitarray>=3.11.0,!=3.12.0,!=3.12.1,!=3.12.5,<4" "tibs==0.5.7" "tqdm>=4.70.1,<5")
+KNOWN_DEPS=("PySide6>=6.11.2,!=6.12.0,<6.13" "av>=19.0.1,<20" "numpy>=2.5.3,<2.6")
 
 # Install the dependencies.  Prefer requirements.txt, fall back to the known
 # set.  We do NOT hide pip's output or let a failure pass silently - a partial
@@ -290,7 +337,7 @@ install_deps
 # PySide6's own __init__.py among them, and reports success.  Python then
 # still imports PySide6, as an empty package, so only asking for something
 # __init__.py defines shows that it has gone.
-if ! "$PY" -c 'import PySide6, av, numpy, bitstring, tqdm
+if ! "$PY" -c 'import PySide6, av, numpy
 from PySide6 import __version__' >/dev/null 2>&1; then
     info "Some dependencies are missing or incomplete - reinstalling them cleanly…"
     if [ -f "$REQ" ]; then
@@ -310,7 +357,7 @@ say "4/4  Checking the installation"
 # package loads none of Qt's libraries, so an openSUSE install passed this
 # check and then could not start, from the menu or a terminal, because Qt
 # needed a system library that was not there (2026-10-24).
-if err="$("$PY" -c 'import PySide6, av, numpy, bitstring, tqdm
+if err="$("$PY" -c 'import PySide6, av, numpy
 from PySide6 import __version__, QtCore, QtGui, QtWidgets' 2>&1)"; then
     info "All Python dependencies import cleanly."
 else

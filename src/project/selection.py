@@ -16,6 +16,12 @@ class SelectionManager:
         # scene.  See the inverted-span guard in commit_range().
         self._marked_since_commit = set()
 
+        # Which markers were put on an EDGE of the recording by mark_in() /
+        # mark_out() rather than placed by the user, since the last commit.
+        # Add Selection asks before such a span replaces scenes (main.py,
+        # commit_selection) - the forgotten-Mark-Out case.
+        self._edge_paired = set()
+
         #
         # Saved keep ranges
         #
@@ -28,6 +34,7 @@ class SelectionManager:
 
         self.pending_in = None
         self.pending_out = None
+        self._edge_paired = set()
 
     def finish_edit(self):
         """Finish a scene or cut without discarding the IN/OUT markers.
@@ -44,6 +51,7 @@ class SelectionManager:
         See the inverted-span guard there.
         """
         self._marked_since_commit = set()
+        self._edge_paired = set()
 
     def clear_all(self):
 
@@ -72,6 +80,7 @@ class SelectionManager:
 
         self.pending_in = frame
         self._marked_since_commit.add("in")
+        self._edge_paired.discard("in")
 
     def set_out(
             self,
@@ -80,6 +89,55 @@ class SelectionManager:
 
         self.pending_out = frame
         self._marked_since_commit.add("out")
+        self._edge_paired.discard("out")
+
+    # Mark In / Mark Out as VideoReDo does them (2.19.1, contributed in
+    # issue 15 and checked against VideoReDo itself).  A marker is never
+    # left alone: the first mark puts the other one on the far edge of the
+    # recording, so the range runs to the end (or from the start) at once,
+    # and a mark placed at or past the other marker sends that one to the
+    # edge instead of leaving a span that runs backwards.  Nudging a marker
+    # without crossing the other still moves only that one.
+
+    def mark_in(self, frame, last_frame):
+        """Place IN; pair it with the end if OUT is unset or not after it."""
+        if self.pending_out is None or frame >= self.pending_out:
+            self.set_in(frame)
+            self.set_out(last_frame)
+            self._edge_paired.add("out")
+        else:
+            self.set_in(frame)
+
+    def mark_out(self, frame):
+        """Place OUT; pair it with the start if IN is unset or not before it."""
+        if self.pending_in is None or frame <= self.pending_in:
+            self.set_out(frame)
+            self.set_in(0)
+            self._edge_paired.add("in")
+        else:
+            self.set_out(frame)
+
+    def markers_at_edges(self, last_frame):
+        """Put IN on the first frame and OUT on the last, as VideoReDo
+        shows them when a recording opens.  Both count as edge-paired, so
+        Add Selection still asks before that span replaces scenes."""
+        self.pending_in = 0
+        self.pending_out = last_frame
+        self._marked_since_commit = set()
+        self._edge_paired = {"in", "out"}
+
+    def edge_paired(self):
+        """Whether a pending marker was put on an edge by pairing."""
+        return bool(self._edge_paired)
+
+    def scenes_overlapped(self):
+        """How many saved ranges the pending span overlaps - the scenes
+        commit_range() would replace or shorten."""
+        if self.pending_in is None or self.pending_out is None:
+            return 0
+        start = min(self.pending_in, self.pending_out)
+        end = max(self.pending_in, self.pending_out)
+        return sum(1 for a, b in self.ranges if not (b < start or a > end))
 
     def commit_range(self):
 

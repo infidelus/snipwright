@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QSizePolicy,
 )
 
+from utils.numfmt import decimal
 from utils.timecode import (
     frame_to_timecode,
     seconds_to_timecode,
@@ -320,7 +321,7 @@ class InfoPanel(QWidget):
         )
 
         self.rows["Cursor"]["mb"].setText(
-            f"{mb_for(cursor_ranges, window.current_frame):.2f}"
+            decimal(mb_for(cursor_ranges, window.current_frame), 2)
         )
 
         #
@@ -371,7 +372,7 @@ class InfoPanel(QWidget):
         self.rows["Selection"]["time"].setText(selection_text)
 
         self.rows["Selection"]["mb"].setText(
-            f"{mb_for(selection_ranges, selection_frames):.2f}"
+            decimal(mb_for(selection_ranges, selection_frames), 2)
         )
 
         #
@@ -389,7 +390,7 @@ class InfoPanel(QWidget):
         )
 
         self.rows["Output"]["mb"].setText(
-            f"{mb_for(kept_ranges, total_kept):.2f}"
+            decimal(mb_for(kept_ranges, total_kept), 2)
         )
 
         #
@@ -438,7 +439,7 @@ class InfoPanel(QWidget):
                 frame_to_timecode(total_frames)
             )
             self.rows["Program"]["mb"].setText(
-                f"{file_mb:.2f}"
+                decimal(file_mb, 2)
             )
         else:
             self.rows["Program"]["time"].setText(self.tr("--:--:--.--"))
@@ -457,7 +458,7 @@ class InfoPanel(QWidget):
             )
             joiner_mb = joiner.total_size_mb()
             self.rows["Joiner"]["mb"].setText(
-                f"{joiner_mb:.2f}" if joiner_mb > 0 else "--"
+                decimal(joiner_mb, 2) if joiner_mb > 0 else "--"
             )
         else:
             self.rows["Joiner"]["time"].setText(self.tr("--:--:--.--"))

@@ -408,8 +408,11 @@ def _picture_area(video_stream, target, copied=False):
     if copied:
         return 0, 0, tw, th
     sar = video_stream.sample_aspect_ratio or Fraction(1)
-    dw = int(video_stream.width * sar / 2) * 2 or video_stream.width
-    dh = video_stream.height
+    # Width and height through codec_context: PyAV 19.1 deprecates them on
+    # the stream.
+    cc = video_stream.codec_context
+    dw = int(cc.width * sar / 2) * 2 or cc.width
+    dh = cc.height
     f = min(tw / dw, th / dh)
     pw = int(round(dw * f / 2)) * 2
     ph = int(round(dh * f / 2)) * 2
@@ -589,7 +592,8 @@ def _scene_sets_dvd(path, start, offset, length, writer, copied=False):
         except Exception:
             pass
         px, py, pw, ph = _picture_area(video, writer.canvas, copied)
-        canvas = (video.width or SD_CANVAS[0], video.height or SD_CANVAS[1])
+        canvas = (video.codec_context.width or SD_CANVAS[0],
+                  video.codec_context.height or SD_CANVAS[1])
         sx, sy = pw / canvas[0], ph / canvas[1]
         sets = []
         for packet in c.demux(sub):
@@ -641,7 +645,7 @@ def carry_dvb_subtitles(joined, out_path, segments, durations, sources=None,
     """
     with av.open(joined) as probe:
         v = probe.streams.video[0]
-        canvas = (v.width, v.height)
+        canvas = (v.codec_context.width, v.codec_context.height)
         base = float((v.start_time or 0) * v.time_base)
     writer = _Writer(canvas)
     sets, carried, redrawn, converted, language = [], 0, 0, 0, ""

@@ -62,7 +62,13 @@ logger = logging.getLogger("snipwright")
 #    open restores per-stream data under the old numbering and the old,
 #    incomplete packet list - measured: the second export of a file then kept
 #    only the AD track's stamped frames, 367 of 2197, whatever the code.
-CACHE_VERSION = 6
+#
+# 7: PyAV 19.1.0 adopted (FFmpeg 9.1 inside).  The key is path, size and
+#    modification time only, so an index walked by the previous PyAV would
+#    be restored under its stream numbering; FFmpeg versions can number
+#    streams differently (see 6).  Bumped with every PyAV change, as
+#    CLAUDE.md requires.
+CACHE_VERSION = 7
 
 CACHE_DIR = Path.home() / ".config" / "snipwright" / "smartcut-index"
 

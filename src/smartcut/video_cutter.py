@@ -139,10 +139,14 @@ def create_video_output_stream(
             rate=q(in_stream.guessed_rate),
             options={'x265-params': 'log_level=error'}
         ))
-        out_stream.width = in_stream.width
-        out_stream.height = in_stream.height
+        # Codec settings go through codec_context: PyAV 19.1 deprecates
+        # them on the stream, and gives setting the stream's
+        # sample_aspect_ratio a new meaning (the container's, not the
+        # codec's) - this keeps the codec's, as every earlier PyAV did.
+        out_stream.codec_context.width = in_stream.codec_context.width
+        out_stream.codec_context.height = in_stream.codec_context.height
         if q(in_stream.sample_aspect_ratio) is not None:
-            out_stream.sample_aspect_ratio = in_stream.sample_aspect_ratio
+            out_stream.codec_context.sample_aspect_ratio = in_stream.sample_aspect_ratio
         out_stream.metadata.update(in_stream.metadata)
         out_stream.disposition = cast(Disposition, in_stream.disposition.value)
         out_stream.time_base = in_stream.time_base
@@ -163,10 +167,10 @@ def create_video_output_stream(
                 mapped_codec_name,
                 rate=q(in_stream.guessed_rate)
             ))
-            out_stream.width = in_stream.width
-            out_stream.height = in_stream.height
+            out_stream.codec_context.width = in_stream.codec_context.width
+            out_stream.codec_context.height = in_stream.codec_context.height
             if q(in_stream.sample_aspect_ratio) is not None:
-                out_stream.sample_aspect_ratio = in_stream.sample_aspect_ratio
+                out_stream.codec_context.sample_aspect_ratio = in_stream.sample_aspect_ratio
             out_stream.metadata.update(in_stream.metadata)
             out_stream.disposition = cast(Disposition, in_stream.disposition.value)
             out_stream.time_base = in_stream.time_base
@@ -383,6 +387,9 @@ class VideoCutter:
         # Track stream continuity for hybrid CRA recoding
         self.last_remuxed_segment_gop_index = None
         self.is_first_remuxed_segment = True
+        # Source time the previous segment ended at, to tell a join that
+        # continues the source from one that skips part of it.
+        self._prev_segment_end = None
         # Track decoder continuity between GOPs: last GOP end DTS consumed
         self._last_fetch_end_dts: int | None = None
 
@@ -429,7 +436,11 @@ class VideoCutter:
         if self.video_settings.quality == VideoExportQuality.LOSSLESS:
             crf_value = 0
 
-        self.encoding_options = {'crf': str(crf_value)}
+        # MPEG-2 has no constant-quality mode and never read crf; PyAV 19.1
+        # warns about an option nobody used, so it is not passed there.
+        # Leaving it out changes nothing in the picture.
+        self.encoding_options = ({} if self.codec_name in ('mpeg2video', 'mpeg1video')
+                                 else {'crf': str(crf_value)})
         if self.codec_name == 'vp9' and self.video_settings.quality == VideoExportQuality.LOSSLESS:
             self.encoding_options['lossless'] = '1'
         # encoding_options = {}
@@ -703,7 +714,38 @@ class VideoCutter:
         return s.jump_before(ts * tb) / tb
 
     def segment(self, cut_segment: CutSegment) -> list[Packet]:
-        if cut_segment.require_recode:
+        # An MPEG-2 GOP copied straight after a cut opens with B-frames that
+        # refer back to a picture the output does not have - it was cut
+        # away.  The decoder skips them, so a scene starting on the first of
+        # those B-frames lost its first two frames (2026-12-13).  Re-encode
+        # such a GOP instead; recode_segment primes the decoder from the GOP
+        # before, so every frame of it comes out.  Only after a real gap:
+        # where the previous segment ends exactly where this one starts, the
+        # picture they refer to was just written.
+        mpeg2_after_gap = (
+            not cut_segment.require_recode
+            and self.codec_name in ('mpeg2video', 'mpeg1video')
+            and cut_segment.gop_index > 0
+            and self._prev_segment_end != cut_segment.start_time)
+        # HEVC's open GOPs had a cousin of the same fault.  Straight after a
+        # gap, a CRA GOP with leading pictures went through the hybrid path
+        # below, which re-encodes only those leading pictures.  With a short
+        # GOP the NEXT CRA's leading pictures still refer back to them - and
+        # the re-encoded ones are not the pictures they refer to, so the
+        # decoder dropped three frames of the next GOP ("Could not find ref
+        # with POC 8"; x265 keyint 12, bframes 3, a scene starting on a GOP's
+        # first leading picture, 2026-12-13).  Re-encode the whole GOP
+        # instead, as a scene starting anywhere else inside it already is;
+        # the GOP after it then takes the hybrid path from a re-encoded
+        # predecessor, the arrangement that has always worked.  Only after a
+        # real gap, so the following GOP is not re-encoded in turn.
+        hevc_after_gap = (
+            not cut_segment.require_recode
+            and not mpeg2_after_gap
+            and self._prev_segment_end != cut_segment.start_time
+            and self._should_hybrid_recode_cra(cut_segment))
+        self._prev_segment_end = cut_segment.end_time
+        if cut_segment.require_recode or mpeg2_after_gap or hevc_after_gap:
             packets = self.recode_segment(cut_segment)
         elif self._should_hybrid_recode_cra(cut_segment):
             # CRA GOP with leading pictures: recode leading pics, remux rest
@@ -753,6 +795,23 @@ class VideoCutter:
             s.gop_index > 0
             and s.gop_index < len(self.media_container.gop_has_rasl)
             and self.media_container.gop_has_rasl[s.gop_index]
+        ):
+            decoder_priming_dts = self.media_container.gop_start_times_dts[s.gop_index - 1]
+        # MPEG-2 has the same shape without saying so.  In an open GOP - what
+        # Freeview SD sends - the B-frames shown just before an I-frame are
+        # stored after it and refer back to the last P-frame of the GOP
+        # before.  Decoding from the I-frame alone, the decoder has nothing
+        # for them to refer to and skips them ("Skipping B slice due to open
+        # GOP"), so a re-encoded run that needed them simply lost them: a
+        # scene starting on one of those B-frames lost its first frame, and
+        # one ending on them lost its last two (2026-12-13, found with a
+        # test file whose frames carry their own numbers).  Start the
+        # decoder a GOP early, as for HEVC's RASL pictures; frames before the
+        # segment are discarded below, so the only cost is decoding one GOP.
+        elif (
+            s.gop_index > 0
+            and self.codec_name in ('mpeg2video', 'mpeg1video')
+            and s.gop_index - 1 < len(self.media_container.gop_start_times_dts)
         ):
             decoder_priming_dts = self.media_container.gop_start_times_dts[s.gop_index - 1]
 

@@ -36,15 +36,11 @@ _PIN = re.compile(r"^\s*([A-Za-z0-9_.\-]+)\s*==\s*([0-9][^\s#]*)")
 _RANGE = re.compile(r"^\s*([A-Za-z0-9_.\-]+)\s*>=")
 _TESTED = re.compile(r"tested:\s*([0-9][0-9.]*(?:\s*,\s*[0-9][0-9.]*)*)")
 
-# The Python libraries worth listing, as (id, distribution name).  bitstring's
-# own helpers (bitarray, tibs) are left out: they are bitstring's business,
-# and listing them adds lines without helping anyone diagnose anything.
+# The Python libraries worth listing, as (id, distribution name).
 _LIBRARIES = (
     ("pyside6", "PySide6"),
     ("pyav", "av"),
     ("numpy", "numpy"),
-    ("bitstring", "bitstring"),
-    ("tqdm", "tqdm"),
 )
 
 

@@ -73,7 +73,7 @@ distilling the part many people relied on most into a free, open-source tool.
   there's no reason it shouldn't work. See [Status](#status) for the caveats.
 - **Python 3.12 to 3.15.** Linux Mint 22 and later include 3.12, Fedora 45
   has 3.15; the Windows installer fetches 3.14 if needed.
-- **Python packages:** PySide6, PyAV (`av`), numpy, bitstring, tqdm — see
+- **Python packages:** PySide6, PyAV (`av`), numpy — see
   [`requirements.txt`](requirements.txt). Each is held to the versions
   Snipwright has been tested with: bug-fix releases of a tested version are
   accepted, but nothing newer, so a new release of one of them can't break an

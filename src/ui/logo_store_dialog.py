@@ -956,7 +956,19 @@ class LogoStoreDialog(QDialog):
             if not self._confirm_merge(entry, clash, typed):
                 self._fill_table()
                 return
+            entry_keys = list(entry.get("keys", []))
+            clash_keys = list(clash.get("keys", []))
             self._merge(entry, clash, typed, old)
+            # The learned stores - no adverts, end padding - are kept per
+            # key too, and a logo join left them apart: a recorder's new
+            # service id for a known channel kept its own two recordings of
+            # end padding while the channel's twenty-two sat under the old
+            # id, and learned_key() takes a key's own entry first
+            # (Great! Action, sid 15576 -> 28416, 2026-12-14).  Join them
+            # with the logos, onto the channel that was already there.
+            if clash_keys:
+                for k in entry_keys:
+                    self._learned_edits.append(("pair", clash_keys[0], k))
             self._fill_table()
             return
 

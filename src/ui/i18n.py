@@ -72,6 +72,19 @@ _translator = None
 _qt_translator = None
 
 
+from utils.numfmt import decimal_point  # noqa: F401 - re-exported
+
+
+def _set_number_locale(code):
+    """Make Qt's default locale follow the interface language, so numbers
+    shown in German read "1,4" (2026-12-13).  English stays British."""
+    try:
+        from PySide6.QtCore import QLocale
+        QLocale.setDefault(QLocale("en_GB" if code == "en" else code))
+    except Exception:
+        pass
+
+
 def install_language(app, code):
     """Install the translation for ``code`` on ``app``.
 
@@ -83,6 +96,7 @@ def install_language(app, code):
     wrap them.
     """
     global _translator, _qt_translator
+    _set_number_locale("en")
     for existing in (_translator, _qt_translator):
         if existing is not None:
             app.removeTranslator(existing)
@@ -98,6 +112,7 @@ def install_language(app, code):
         return "en"
     app.installTranslator(translator)
     _translator = translator
+    _set_number_locale(code)
     # Qt's built-in translations for standard widgets/dialogs.
     try:
         from PySide6.QtCore import QLibraryInfo

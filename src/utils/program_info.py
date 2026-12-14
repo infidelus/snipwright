@@ -18,6 +18,7 @@ import re as _re
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 from utils.proc import run_quick
+from utils.numfmt import decimal
 
 
 _NA = QT_TRANSLATE_NOOP("ProgramInfo", "N/A")
@@ -51,11 +52,11 @@ def _human_size(num_bytes):
         return _NA
     gb = n / (1024 ** 3)
     if gb >= 1.0:
-        return f"{gb:.3f} GB"
+        return f"{decimal(gb, 3)} GB"
     mb = n / (1024 ** 2)
     if mb >= 1.0:
-        return f"{mb:.3f} MB"
-    return f"{n / 1024:.1f} KB"
+        return f"{decimal(mb, 3)} MB"
+    return f"{decimal(n / 1024, 1)} KB"
 
 
 def _ratio(value):
@@ -145,7 +146,7 @@ def _bitrate(bps, audio=False):
         return None
     if audio:
         return f"{n / 1000:.0f} Kbps"
-    return f"{n / 1_000_000:.3f} Mbps"
+    return f"{decimal(n / 1_000_000, 3)} Mbps"
 
 
 def _channels(n):
@@ -373,7 +374,7 @@ def gather_program_info(path, frame_count=None, fps=None):
         extras = _video_header_extras(path, codec_name, _pid_int(v))
 
         avg = _ratio(v.get("avg_frame_rate"))
-        frame_rate = f"{avg:.2f} fps" if avg else _NA
+        frame_rate = f"{decimal(avg, 2)} fps" if avg else _NA
         # Broadcast .ts is constant frame rate; a differing r_frame_rate just
         # reflects field coding (50 fields vs 25 frames), not VFR.
         rate_flag = QT_TRANSLATE_NOOP("ProgramInfo", "Constant") if avg else _NA

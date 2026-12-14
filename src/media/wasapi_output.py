@@ -63,6 +63,10 @@ class _GUID(ctypes.Structure):
 
 
 class _WaveFormatEx(ctypes.Structure):
+    # WAVEFORMATEX is byte-packed (18 bytes).  Python 3.14 warns that _pack_
+    # without _layout_ will be an error from 3.19; "ms" is the layout it
+    # already used, and older Pythons ignore the attribute.
+    _layout_ = "ms"
     _pack_ = 1
     _fields_ = [("wFormatTag", ctypes.c_uint16), ("nChannels", ctypes.c_uint16),
                 ("nSamplesPerSec", ctypes.c_uint32),

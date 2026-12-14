@@ -40,6 +40,9 @@ from export.exporter import (
     _count_output_frames,
     _audio_frame_count,
     _audio_track_info,
+    DEEP_PROBE,
+    _ffmpeg_audio_meta_args,
+    _source_audio_meta,
     _Cancelled as _ExporterCancelled,
     probe_subtitle_tracks,
     ExportError,
@@ -148,6 +151,94 @@ def _describe_signature(sig):
     if width and height:
         return "%s %d×%d, %s" % (video, width, height, audio)
     return "%s, %s" % (video, audio)
+
+
+def _piece_audio(path):
+    """One dict per audio stream of a rendered scene, in order: codec,
+    channels, sample rate, language and whether it is audio description.
+    Probed deep, because an audio-description track can be silent for the
+    first minute or more of a scene."""
+    try:
+        data = json.loads(run_quick(
+            ["ffprobe", "-v", "error", *DEEP_PROBE, "-select_streams", "a",
+             "-show_entries",
+             "stream=index,codec_name,channels,sample_rate"
+             ":stream_tags=language:stream_disposition=visual_impaired",
+             "-of", "json", path],
+            capture_output=True, text=True).stdout)
+    except Exception:
+        return None
+    tracks, seen = [], set()
+    for st in data.get("streams", []):
+        if st.get("index") in seen:
+            continue            # a .ts can list a stream once per programme
+        seen.add(st.get("index"))
+        tracks.append({
+            "codec": st.get("codec_name") or "",
+            "channels": int(st.get("channels") or 0),
+            "rate": int(st.get("sample_rate") or 0),
+            "lang": (st.get("tags") or {}).get("language", ""),
+            "ad": bool((st.get("disposition") or {}).get("visual_impaired")),
+        })
+    return tracks
+
+
+def _align_tracks(full, have):
+    """For each track in `have`, its position in `full`, matching by language
+    and audio-description flag in order; None if `have` does not fit."""
+    positions, j = [], 0
+    for track in have:
+        key = (track["lang"], track["ad"])
+        while j < len(full) and (full[j]["lang"], full[j]["ad"]) != key:
+            j += 1
+        if j == len(full):
+            return None
+        positions.append(j)
+        j += 1
+    return positions
+
+
+def _duration(path):
+    try:
+        return float(run_quick(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "csv=p=0", path],
+            capture_output=True, text=True).stdout.strip())
+    except Exception:
+        return 0.0
+
+
+def _service_tags(path):
+    """The service name and provider of a .ts, to carry across a remux."""
+    try:
+        data = json.loads(run_quick(
+            ["ffprobe", "-v", "error", "-show_entries", "program_tags",
+             "-of", "json", path],
+            capture_output=True, text=True).stdout)
+    except Exception:
+        return {}
+    for prog in data.get("programs", []):
+        tags = prog.get("tags") or {}
+        if tags.get("service_name"):
+            return {k: tags[k] for k in ("service_name", "service_provider")
+                    if tags.get(k)}
+    return {}
+
+
+def _common_service(paths):
+    """The service name and provider every scene agrees on, or {}.
+
+    FFmpeg's own "Service01" is not a channel: a title card or a file from
+    another tool carries it, and it should neither name the join nor stop
+    the real scenes from agreeing on theirs."""
+    found = [_service_tags(p) for p in paths]
+    found = [t for t in found if t and t.get("service_name") != "Service01"]
+    if found and all(t == found[0] for t in found):
+        return found[0]
+    return {}
+
+
+_LAYOUTS = {1: "mono", 2: "stereo", 6: "5.1"}
 
 
 def scan_join_compatibility(entries):
@@ -420,8 +511,10 @@ class JoinerRenderWorker(QThread):
         # Translated here because the signal carries a plain str: a
         # NoteText would arrive as its English text.  The Joiner's progress
         # lines stayed English in the German interface until this.
+        from utils.numfmt import decimal_point
         self.progress.emit(percent, translate_note(
-            self._with_eta(percent, label), QCoreApplication.translate))
+            self._with_eta(percent, label), QCoreApplication.translate,
+            decimal_point()))
 
     def _with_eta(self, percent, label):
         """The status label with a time estimate appended, once one is sound.
@@ -779,6 +872,8 @@ class JoinerRenderWorker(QThread):
             shutil.copyfile(segments[0], joined)
             return joined
 
+        segments = self._align_audio(segments, tmpdir)
+
         list_path = os.path.join(tmpdir, "concat.txt")
         with open(list_path, "w", encoding="utf-8") as handle:
             for seg in segments:
@@ -787,6 +882,18 @@ class JoinerRenderWorker(QThread):
 
         cmd = [
             "ffmpeg", "-hide_banner", "-y",
+            # Probe the first scene far enough to find every track.
+            #
+            # The concat demuxer takes its streams from the first file, and
+            # ffmpeg's default probe stops after about five seconds.  A
+            # Channel 4 HD audio-description track carries no packets while
+            # nothing is being described, so a scene starting in such a
+            # stretch (38 seconds in the recording that showed it) left that
+            # track at 0 Hz, and the muxer refused it: "sample rate not set",
+            # and the whole join failed with a message blaming mixed formats.
+            # Probing stops as soon as every stream is known, so this costs
+            # nothing on an ordinary scene.
+            "-analyzeduration", "600M", "-probesize", "2G",
             "-f", "concat", "-safe", "0", "-i", list_path,
             # -map 0 or ffmpeg keeps ONE audio track and throws the rest away.
             #
@@ -802,8 +909,21 @@ class JoinerRenderWorker(QThread):
             # -map 0 takes every stream from the input in its original order,
             # which is what a lossless join is supposed to mean.
             "-map", "0",
-            "-c", "copy", joined,
+            "-c", "copy",
         ]
+        # The concat demuxer passes on no dispositions and no channel name,
+        # so a joined .ts lost the audio-description flag on its AD track
+        # (players showed it as a second English track) and called itself
+        # "Service01" from "FFmpeg" - the faults the exporter already
+        # corrects on every save.  State them again from the scenes: the
+        # dispositions from the scene with the most audio tracks (after
+        # _align_audio they all have the same tracks), the channel only when
+        # every scene agrees on it.
+        richest = max(segments, key=lambda seg: len(_audio_track_info(seg)))
+        cmd += _ffmpeg_audio_meta_args(richest)
+        for key, value in _common_service(segments).items():
+            cmd += ["-metadata", "%s=%s" % (key, value)]
+        cmd += [joined]
         result = subprocess.run(cmd, capture_output=True, text=True)
         if result.returncode != 0 or not os.path.exists(joined):
             tail = "\n".join((result.stderr or "").strip().splitlines()[-6:])
@@ -822,7 +942,9 @@ class JoinerRenderWorker(QThread):
         # numbers.  A count is cheap next to a join and turns a silent loss
         # into a line in the log.
         try:
-            before = len(_audio_track_info(segments[0]))
+            # Against the scene with the MOST tracks, not the first: the
+            # first may be the one that had a track filled in above.
+            before = max(len(_audio_track_info(seg)) for seg in segments)
             after = len(_audio_track_info(joined))
         except Exception:
             before = after = 0
@@ -832,6 +954,83 @@ class JoinerRenderWorker(QThread):
             logger.warning("Joiner: %s", full)
             self._errors.append((counted(before - after, *_JOIN_AUDIO_LOST), full))
         return joined
+
+    def _align_audio(self, segments, tmpdir):
+        """Give every scene the same audio tracks before they are joined.
+
+        The concat demuxer pairs each scene's streams with the first scene's
+        BY POSITION.  A scene that lost a track - the exporter drops an
+        audio-description track that carried nothing in that stretch, which
+        a short scene on Channel 4 HD easily does - therefore shifted every
+        later stream up one: the next scene's AD sound was written into the
+        subtitle track, its subtitles were lost, and the AD track vanished
+        from the joined file, all without a word.  A missing track is filled
+        with silence of the same shape, so the positions line up and the AD
+        track runs through the whole join.
+        """
+        infos = [_piece_audio(seg) for seg in segments]
+        if any(info is None for info in infos):
+            return segments         # cannot tell; join as before
+        full = max(infos, key=len)
+        if all(len(info) == len(full) for info in infos):
+            return segments
+
+        latm = any(t["codec"] == "aac_latm" for t in full)
+        out = []
+        for n, (seg, info) in enumerate(zip(segments, infos)):
+            if len(info) == len(full):
+                out.append(seg)
+                continue
+            positions = _align_tracks(full, info)
+            if positions is None:
+                raise RuntimeError(
+                    "Joining the scenes failed: scene %d has different audio "
+                    "tracks from the others, so they cannot be lined up."
+                    % (n + 1))
+            missing = [j for j in range(len(full)) if j not in positions]
+            length = _duration(seg)
+            fixed = os.path.join(tmpdir, "aligned_%04d.ts" % n)
+            cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                   *DEEP_PROBE, "-i", seg]
+            for j in missing:
+                t = full[j]
+                cmd += ["-f", "lavfi", "-t", "%.3f" % max(length, 0.1),
+                        "-i", "anullsrc=r=%d:cl=%s" % (
+                            t["rate"] or 48000,
+                            _LAYOUTS.get(t["channels"], "stereo"))]
+            cmd += ["-map", "0:v"]
+            for j in range(len(full)):
+                if j in positions:
+                    cmd += ["-map", "0:a:%d" % positions.index(j)]
+                else:
+                    cmd += ["-map", "%d:a" % (1 + missing.index(j))]
+            cmd += ["-map", "0:s?", "-c", "copy"]
+            for j in missing:
+                t = full[j]
+                cmd += ["-c:a:%d" % j, "aac", "-b:a:%d" % j, "96k"]
+                if t["lang"]:
+                    cmd += ["-metadata:s:a:%d" % j, "language=%s" % t["lang"]]
+                if t["ad"]:
+                    cmd += ["-disposition:a:%d" % j, "visual_impaired"]
+            for key, value in _service_tags(seg).items():
+                cmd += ["-metadata", "%s=%s" % (key, value)]
+            if latm:
+                cmd += ["-mpegts_flags", "latm"]
+            cmd += [fixed]
+            result = subprocess.run(cmd, capture_output=True, text=True)
+            if result.returncode != 0 or not os.path.exists(fixed):
+                tail = "\n".join((result.stderr or "").strip().splitlines()[-4:])
+                raise RuntimeError(
+                    "Joining the scenes failed: scene %d is missing %d audio "
+                    "track(s) and they could not be filled in.\n\n%s"
+                    % (n + 1, len(missing), tail))
+            logger.info(
+                "Joiner: scene %d has no sound on %d of the %d audio tracks "
+                "(the broadcaster sent nothing on them in that stretch); "
+                "filled with silence so the tracks line up across the join.",
+                n + 1, len(missing), len(full))
+            out.append(fixed)
+        return out
 
     def _join_reencode(self, segments, tmpdir, target, durations, fades=None):
         """Join scenes that don't share a format by re-encoding them all to a
@@ -1039,7 +1238,56 @@ class JoinerRenderWorker(QThread):
             raise RuntimeError("Re-encoding the joined video failed.")
         if dvb_scenes:
             self._carry_subtitles(joined, segments, durations, tmpdir, sources)
+        self._restate_reencoded_meta(joined, segments, tracks)
         return joined
+
+    def _restate_reencoded_meta(self, joined, segments, tracks):
+        """Put the audio-description flag, the track languages and the
+        channel name back on a re-encoded join.
+
+        The concat filter makes new streams, so they carry none of the
+        scenes' dispositions or languages, and the muxer names the result
+        "Service01" from "FFmpeg".  An AD track came out as a plain second
+        track.  Each output track takes its flags from the first real scene
+        that has that track with a language - a title card has none, and a
+        disc rip's tracks are as the disc marks them.  The channel is named
+        only when every scene comes from the same one.
+        """
+        scenes = [seg for seg, entry in zip(segments, self._entries)
+                  if not entry.is_title and entry.source]
+        metas = [_source_audio_meta(seg) for seg in scenes]
+        args = []
+        for k in range(tracks):
+            info = next((m[k] for m in metas
+                         if len(m) > k and m[k]["language"]), None)
+            if info is None:
+                continue
+            flags = "+".join(sorted(info["dispositions"])) or "0"
+            args += ["-disposition:a:%d" % k, flags,
+                     "-metadata:s:a:%d" % k, "language=%s" % info["language"]]
+        for key, value in _common_service(scenes).items():
+            args += ["-metadata", "%s=%s" % (key, value)]
+        if not args:
+            return
+        tmp = joined + ".meta.ts"
+        cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+               *DEEP_PROBE, "-i", joined, "-map", "0", "-c", "copy",
+               "-copyts", *args,
+               "-max_interleave_delta", "60000000",
+               "-muxpreload", "0", "-muxdelay", "0", tmp]
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        if result.returncode != 0 or not os.path.exists(tmp) \
+                or os.path.getsize(tmp) == 0:
+            logger.warning("Joiner: could not restore the audio flags and "
+                           "channel name on the re-encoded join: %s",
+                           (result.stderr or "").strip()[-300:])
+            if os.path.exists(tmp):
+                os.remove(tmp)
+            return
+        os.replace(tmp, joined)
+        logger.info("Joiner: restored the audio flags/languages%s on the "
+                    "re-encoded join.",
+                    " and channel name" if _common_service(scenes) else "")
 
     def _carry_copy_join_subtitles(self, joined, segments, durations, tmpdir):
         """Give a COPY join the subtitles its scenes' sources carry.

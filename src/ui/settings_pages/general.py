@@ -74,6 +74,19 @@ class GeneralPage(SettingsPage):
             "check the programme carries on at the right frame.")
         ))
 
+        # The "Don't ask again" in that question turns this off; this is how
+        # it is turned back on.
+        self._confirm_edge = QCheckBox(
+            self.tr("Ask before a scene running to the start or end replaces "
+                    "others"))
+        self._confirm_edge.setChecked(bool(s.get("confirm_edge_scene", True)))
+        self.add(self._confirm_edge)
+        self.add(hint(
+            self.tr("Mark In alone runs the selection to the end, and Mark Out "
+            "alone from the start, as in VideoReDo. In Scene Mode this asks "
+            "before such a scene replaces others.")
+        ))
+
         self._notify_batch = QCheckBox(
             self.tr("Notify me when a batch finishes"))
         self._notify_batch.setChecked(s.get("notify_batch_done", True))
@@ -181,6 +194,7 @@ class GeneralPage(SettingsPage):
         settings["show_tooltips"] = self._show_tooltips.isChecked()
         settings["play_across_join"] = self._play_across_join.isChecked()
         settings["notify_batch_done"] = self._notify_batch.isChecked()
+        settings["confirm_edge_scene"] = self._confirm_edge.isChecked()
         settings["jump_small_seconds"] = self._jump_small.value()
         settings["jump_medium_seconds"] = self._jump_medium.value()
         settings["jump_large_seconds"] = self._jump_large.value()

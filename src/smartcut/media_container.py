@@ -250,7 +250,10 @@ class MediaContainer:
             streams = [*av_container.streams.audio]
         else:
             self.video_stream = av_container.streams.video[0]
-            self.video_stream.thread_type = "FRAME"
+            # Through the codec context: PyAV 19.1 deprecates setting
+            # codec options on the stream itself (codec_context exists on
+            # every PyAV Snipwright accepts, 18 included).
+            self.video_stream.codec_context.thread_type = "FRAME"
             streams = [self.video_stream, *av_container.streams.audio]
 
             if self.video_stream.codec_context.name == 'hevc':

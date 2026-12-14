@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 
 from utils.eta import EtaTracker, RECODE_PHASES, format_seconds as _fmt_secs
 from utils.note_text import translate_note
+from utils.numfmt import decimal, decimal_point
 
 
 # Marked for translation here and translated where shown (self.tr in
@@ -58,7 +59,7 @@ def _fmt_size(num_bytes):
     mb = num_bytes / (1024 * 1024)
     if mb < 1024:
         return f"{mb:.0f} MB"
-    return f"{mb / 1024:.2f} GB"
+    return f"{decimal(mb / 1024, 2)} GB"
 
 
 def _fmt_duration(secs):
@@ -73,7 +74,7 @@ def _fmt_bitrate(bps):
         return "—"
     mbps = bps / 1_000_000
     if mbps >= 1:
-        return f"{mbps:.2f} Mbps"
+        return f"{decimal(mbps, 2)} Mbps"
     return f"{bps / 1000:.0f} kbps"
 
 
@@ -362,7 +363,8 @@ class ExportCompleteDialog(QDialog):
             if not text:
                 continue
             # Written in English for the log; shown in the user's language.
-            text = translate_note(text, QCoreApplication.translate)
+            text = translate_note(text, QCoreApplication.translate,
+                                  decimal_point())
             bg = "#2f3136" if (len(rows) + j) % 2 == 0 else "#26282c"
             row_html.append(
                 f'<tr style="background:{bg};">'
@@ -395,7 +397,8 @@ class ExportCompleteDialog(QDialog):
                 '<td style="padding:0 18px 18px 18px; color:#e0915f; '
                 'font-size:12px;">'
                 + "<br>".join(
-                    _esc(translate_note(e, QCoreApplication.translate))
+                    _esc(translate_note(e, QCoreApplication.translate,
+                                        decimal_point()))
                     for e in errors)
                 + '</td></tr>'
             )

@@ -16,7 +16,38 @@ Every template must also be marked with `QT_TRANSLATE_NOOP("ExportNotes",
 English with nothing to say so.
 """
 
+import re
+
 CONTEXT = "ExportNotes"
+
+# One printf conversion, or a literal %%.
+_CONVERSION = re.compile(r"%%|%[-+ #0]*\d*(?:\.\d+)?[sdifeEgGr]")
+_END = object()
+
+
+def _format(template, args, decimal_point):
+    """`template % args`, with decimals written the reader's way.
+
+    A German reader expects "1,4 s", not "1.4 s" (his request,
+    2026-12-13).  Only the numbers' own decimal points change: a full stop
+    anywhere else in the template, or inside a value substituted with %s,
+    is left alone.
+    """
+    if decimal_point == ".":
+        return template % args
+    values = iter(args)
+
+    def one(m):
+        spec = m.group(0)
+        if spec == "%%":
+            return "%"
+        out = spec % (next(values),)
+        return out.replace(".", decimal_point) if spec[-1] in "feEgG" else out
+
+    out = _CONVERSION.sub(one, template)
+    if next(values, _END) is not _END:
+        raise TypeError("not all arguments converted")
+    return out
 
 
 class NoteText(str):
@@ -38,7 +69,7 @@ def counted(n, one, many):
     return NoteText(one if n == 1 else many, n)
 
 
-def translate_note(text, translate):
+def translate_note(text, translate, decimal_point="."):
     """The dialog's half: `text` in the user's language.
 
     `translate` is `QCoreApplication.translate`, passed in so this module
@@ -49,10 +80,10 @@ def translate_note(text, translate):
     template = getattr(text, "template", None)
     if template is None:
         return translate(CONTEXT, str(text))
-    args = tuple(translate_note(a, translate) if isinstance(a, NoteText)
-                 else a for a in text.args)
+    args = tuple(translate_note(a, translate, decimal_point)
+                 if isinstance(a, NoteText) else a for a in text.args)
     try:
         out = translate(CONTEXT, template)
-        return out % args if args else out
-    except (TypeError, ValueError):
+        return _format(out, args, decimal_point) if args else out
+    except (TypeError, ValueError, StopIteration):
         return str(text)

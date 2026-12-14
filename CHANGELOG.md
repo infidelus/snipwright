@@ -6,6 +6,154 @@ All notable changes to Snipwright are documented here. Releases before
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project aims to follow [Semantic Versioning](https://semver.org/).
 
+## [2.20.0] - 2026-12-14
+
+### Changed
+
+- **Numbers read the German way in the German interface.** Decimals in
+  the export summary and its notes, the information panel's sizes,
+  Program Info, the Settings maintenance page and the EDL warning now
+  use a decimal comma - "2,35 GB", "1,4 s" - when Snipwright is set to
+  German, and number boxes follow the interface language rather than
+  the computer's regional setting. The log is unchanged, so it reads the
+  same whoever sends it.
+
+- **The export summary explains frames missing from the very start of
+  a recording.** A recording that begins part-way through a group of
+  pictures - common straight off a tuner - opens with frames that depend
+  on pictures broadcast before it started, and nothing can decode them.
+  An export that kept them used to say only "output ~1.4s shorter than
+  the edit"; it now says the first 1.4 s were left out because they come
+  before the recording's first keyframe, and the details give the frame
+  count. A short opening scene lost entirely that way, which fell under
+  the length check's tolerance and was not mentioned at all, is now
+  reported too.
+
+- **Mark In and Mark Out work as a pair, as in VideoReDo.** A recording
+  (or a project) now opens with the In marker on the first frame and the
+  Out marker on the last, so the first Mark In leaves the selection
+  running to the end, and the first Mark Out leaves it running from the
+  start, until you place the other marker. Placing a marker at or past the
+  other sends that one to the edge in the same way; moving a marker
+  without passing the other still moves only that one. In Scene Mode, if
+  a scene that runs to an edge like this would replace scenes you have
+  already marked - Mark In for the next scene, Mark Out forgotten - Add
+  Selection asks first. **Don't ask again** stops the question, and
+  Settings > General turns it back on. Contributed by my-helmut.
+- **An audio-description track is no longer a default track in an
+  .mkv.** Every audio track of a broadcast saved to .mkv was marked
+  default, audio description included, which left the choice of sound to
+  the player. The AD track is now marked visually impaired and not
+  default, so players open on the main sound.
+
+- **Snipwright installs four fewer Python packages.** bitstring (with
+  its helpers bitarray and tibs) and tqdm were only used by two scripts
+  that came with the cutting engine and that Snipwright never runs, so
+  they are no longer installed or listed in Help > About. Cutting and
+  everything else is unchanged; an existing installation keeps the old
+  packages until its virtual environment is rebuilt, which does no harm.
+
+- **Tested with PyAV 19.1.0.** A new installation has been taking
+  PyAV 19.1.0, released on 12 December 2026, which brings FFmpeg 9.1
+  with it. It has now been tested: exports come out identical to 19.0.2's,
+  Help > About no longer marks it as untested, and Snipwright no longer
+  uses the parts of PyAV that 19.1.0 deprecates. Each recording is
+  indexed afresh the first time it is opened after updating, because the
+  cutting engine's saved index belongs to the PyAV that made it.
+- **PyAV 18 is no longer accepted.** Its last release, 18.1.0, has been
+  withdrawn from PyPI for a memory fault when decoding audio with unusual
+  channel layouts, so Snipwright now needs PyAV 19.0.1 or later. A new
+  installation already took PyAV 19; an installation still on PyAV 18 is
+  moved to 19 the next time the installer runs.
+
+- **The Linux installer builds on your system's own Python.** It used to
+  look for Python 3.12 first wherever it was, so on a system whose own
+  Python is 3.14 it could build Snipwright on a 3.12 that another tool
+  had put in your home folder - and Snipwright would stop starting if
+  that tool later removed it. It now uses the system's default python3
+  whenever that is a supported version (3.12 to 3.15); failing that, it
+  takes 3.14, then 3.13, 3.12 and 3.15, as the Windows installer does. A
+  system copy is always preferred to one in your home folder, and one
+  that cannot make a virtual environment is passed over. An existing installation
+  keeps its environment; delete the .venv folder and re-run the installer
+  to rebuild it on the newer Python.
+
+### Fixed
+
+- **Joining two logos in Remembered logos now joins what Chalkline has
+  learned about them too.** When a channel's service number changes, the
+  way to keep its learning is to give the new row the channel's name, and
+  the logos were joined - but what had been learned about where its
+  programmes end, and whether it shows adverts, stayed apart, so the new
+  number started again from its own couple of recordings. Both now join
+  with the logos.
+
+- **HEVC recordings with short key-frame intervals no longer lose
+  frames after a cut.** Where key frames come every half second or so, a
+  scene starting on one particular frame just before a key frame lost
+  three frames from the following second of picture: the frames after
+  the next key frame depend on that stretch, and only part of it was
+  re-encoded. That stretch is now re-encoded whole. Recordings with the
+  usual longer intervals were not affected.
+- **Very short scenes export properly.** A scene, or a whole export, of
+  only one to three frames could fail with "Export produced no readable
+  video" although nothing was wrong with it - a few frames of a still
+  picture make a file of under 2 KB, too small for the tools that check
+  and convert it to recognise. The same files also came out a frame
+  short as .mp4 (a single frame came out empty), and a single HEVC
+  frame made an .mkv that would not open. All three are fixed.
+- **MPEG-2 cuts no longer lose frames at the edges of a scene.** On
+  standard-definition recordings - the MPEG-2 that Freeview SD channels
+  broadcast - a scene could come out one or two frames short: the
+  B-frames shown just before each key frame are stored after it and
+  depend on the picture before, and the re-encode at a cut started
+  without that picture, so they were skipped. A scene starting on one of
+  them lost its first frame or two, and one ending on them lost its last
+  two. Every frame now comes out, checked with test recordings whose
+  frames carry their own numbers across 119 different cuts, and on a
+  Talking Pictures TV recording. HD (H.264) and HEVC recordings were not
+  affected and are cut exactly as before.
+
+- **Chalkline no longer cuts out programme where a thin channel logo is
+  lost over busy old film.** On a Talking Pictures TV recording the logo
+  read as missing for half the frames of a four-minute stretch of the
+  film, because the grain and detail around it hid it, and a quiet
+  moment at each end was enough for that stretch to be removed as an
+  advert break. A break that only some of the logo readings agree on
+  must now begin or end on something stronger than a silence - a black
+  frame, or a silence with a change of scene - and at the start or end
+  of a recording its inner end must. So must any break shorter than 100
+  seconds: real short breaks have black frames between their adverts,
+  while a minute of old film easily has a quiet moment at each end. On
+  the test recordings this kept 242 seconds of a TPTV film and 108
+  seconds of a Great! Action episode that had been removed, and the
+  rules for short breaks and the ends of a recording kept a further 223
+  seconds of two more TPTV recordings - while still finding every advert
+  break it found before.
+
+- **The Joiner no longer fails on a scene that starts where the
+  audio-description track is quiet.** A broadcaster's AD track sends
+  nothing while nothing is being described, and when the first scene in a
+  join began in such a stretch, the join stopped with "Joining the scenes
+  failed. The clips may not share the same format", although every scene
+  had the same format. Found on a Channel 4 HD recording whose AD track
+  was silent for the first 38 seconds of the opening scene.
+- **A join no longer scrambles its tracks when one scene has no audio
+  description at all.** A scene whose audio-description track carried
+  nothing for its whole length came out without that track, and the
+  Joiner paired each scene's tracks by position - so the next scene's
+  audio description was written into the subtitle track, its subtitles
+  were lost, and the joined file had no audio description, with nothing
+  said. The missing stretch is now filled with silence, so every track
+  runs the length of the join.
+- **Joined files keep the audio-description flag and the channel name.**
+  A joined video's audio-description track showed in players as a second
+  ordinary track, and a joined .ts called itself "Service01" rather than
+  the channel it came from, as single saves did until they were fixed.
+  This holds whether the scenes were copied or re-encoded to join them;
+  a join of scenes from different channels is left unnamed.
+
+
 ## [2.19.0] - 2026-12-11
 
 ### Added

@@ -651,6 +651,55 @@ def _probe_output_extra(path):
     return audio_frames, video_bitrate
 
 
+# Stuffing packet: PID 0x1FFF, which every demuxer discards unread.
+_TS_NULL_PACKET = bytes([0x47, 0x1F, 0xFF, 0x10]) + b"\xff" * 184
+_TS_MIN_PACKETS = 100
+
+
+def _pad_tiny_ts(path):
+    """Pad a very small .ts with stuffing packets so tools recognise it.
+
+    A cut of a frame or two of a flat or still picture can be under 2 KB -
+    nine transport packets.  That is too few for the format to be told
+    apart: ffprobe guessed "mpeg" and found no video, so a good export was
+    refused as "no readable video", and mkvmerge and ffmpeg refused it as
+    an unknown file when converting to .mkv or .mp4 (2026-12-13, found
+    with a two-frame cut of a synthetic test file; a frame of real
+    broadcast HD is tens of kilobytes and never this small).  Null packets
+    carry nothing and every player and tool skips them; 100 packets
+    (18.8 KB) is comfortably past what mkvmerge needs (it took 49).
+    """
+    try:
+        size = os.path.getsize(path)
+    except OSError:
+        return
+    if size == 0 or size % 188 or size >= _TS_MIN_PACKETS * 188:
+        return
+    with open(path, "ab") as f:
+        f.write(_TS_NULL_PACKET * (_TS_MIN_PACKETS - size // 188))
+
+
+def _kept_frames_before_first_keyframe(frame_index, keep_ranges):
+    """How many kept frames are shown before the source's first keyframe.
+
+    Those cannot be decoded (see the length check in _export_ranges), so a
+    shortfall of exactly that many frames is expected rather than a fault.
+    0 whenever the index cannot say.
+    """
+    try:
+        first_kf = frame_index.keyframe_pts[0]
+        pts = frame_index.pts
+        n = 0
+        for a, b in keep_ranges:
+            for f in range(max(0, a), min(b, len(pts) - 1) + 1):
+                if pts[f] >= first_kf:
+                    break
+                n += 1
+        return n
+    except Exception:
+        return 0
+
+
 def _count_output_frames(path):
     """Count output video frames via ffprobe.
 
@@ -1631,6 +1680,22 @@ def _mkvmerge_video_track_id(exe, ts_path):
 MKVMERGE_TS_UNREADABLE = ("opus",)
 
 
+def _mkvmerge_sees_video(exe, ts_path):
+    """False only when mkvmerge reads the cut and finds no video track in it.
+
+    Any failure to ask counts as True, so a probe that cannot run never
+    changes which tool builds the .mkv.
+    """
+    try:
+        out = run_quick(
+            [exe, *MKVMERGE_PROBE, "-J", ts_path], capture_output=True, text=True,
+        ).stdout
+        tracks = json.loads(out).get("tracks", [])
+    except Exception:
+        return True
+    return any(t.get("type") == "video" for t in tracks)
+
+
 def _mkvmerge_missing_audio(exe, ts_path):
     """Codec names of the cut's audio tracks mkvmerge would not read."""
     try:
@@ -2107,6 +2172,15 @@ def _write_mkv_chapters(ts_path, mkv_path, segment_durations, aspect="source",
     if cancel_cb is not None and cancel_cb():
         raise _Cancelled()
     exe = _mkvmerge_exe()
+    if exe and not _is_matroska(ts_path) and not _mkvmerge_sees_video(exe, ts_path):
+        # A cut of a single HEVC frame: mkvmerge finds no video track in it
+        # at all - it seems to need the start of a second picture to know
+        # the first has ended - and wrote an .mkv with no tracks, which
+        # nothing could open (2026-12-13).  ffmpeg reads it; let it build
+        # the file, as it does when mkvmerge is not installed.
+        logger.info("mkvmerge finds no video in the cut; building the .mkv "
+                    "with ffmpeg instead.")
+        exe = None
     # Only a transport stream: from a Matroska intermediate mkvmerge reads
     # Opus itself, and the route below would add the audio a second time.
     missing = (_mkvmerge_missing_audio(exe, ts_path)
@@ -2209,10 +2283,11 @@ def _write_mkv_chapters(ts_path, mkv_path, segment_durations, aspect="source",
                                   progress_cb=progress_cb)):
             return True
         logger.warning(
-            "The rebuilt MKV audio won't decode either - this recording "
-            "changes its channel configuration part-way through, which no "
-            "lossless route can put into Matroska. Re-encoding the audio to "
-            "AAC so the file plays."
+            "The rebuilt MKV audio won't decode either - its configuration "
+            "changes part-way through (a broadcast switching channel layout, "
+            "or a join of sound from different encoders), which no lossless "
+            "route can put into Matroska. Re-encoding the audio to AAC so "
+            "the file plays."
         )
         _busy("recode_audio")
         # Rebuild from the .ts rather than re-encoding the .mkv just written:
@@ -2327,9 +2402,15 @@ def _write_mkv_chapters_mkvmerge(ts_path, mkv_path, segment_durations, exe,
                     continue
                 if have_vi_flag:
                     cmd += ["--visual-impaired-flag", "%d:1" % tid]
+                # Nor is audio description a DEFAULT track.  mkvmerge marks
+                # every track from a .ts default (see the subtitles below),
+                # so the AD track claimed to be a sound a player may choose
+                # on its own; most took the first, but nothing said they
+                # must.  (User request, 2026-12-11.)
+                cmd += ["--default-track", "%d:0" % tid]
                 logger.info(
-                    "Marking MKV track %d as visual impaired (broadcast "
-                    "audio description).", tid,
+                    "Marking MKV track %d as visual impaired and not default "
+                    "(broadcast audio description).", tid,
                 )
         # Subtitles must not be a DEFAULT track.  A transport stream carries no
         # default-track information, so mkvmerge marks every track default -
@@ -2853,6 +2934,38 @@ def _ts_audio_config_varies(ts_path, stream=0):
     return False
 
 
+def _tiny_cut_duration_args(ts_path):
+    """ffmpeg options that keep the last frame of a cut of one to a few frames.
+
+    A transport stream carries no packet durations; ffmpeg works them out
+    from the frame rate it measures, and from one to three frames it cannot
+    measure one.  The last frame then had no duration, the MP4's edit list
+    ended where it began, and players showed one frame fewer - an export of
+    a single frame came out with none (2026-12-13, on a real Channel 4 HD
+    recording as well as the test files).  Give any packet without a
+    duration one frame's worth.  Only for such a tiny cut, so every
+    ordinary export is written exactly as before.
+    """
+    if _count_output_frames(ts_path) >= 8:
+        return []
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "v:0",
+             "-show_entries", "stream=r_frame_rate,time_base",
+             "-of", "default=noprint_wrappers=1", "-f", "mpegts", ts_path],
+            capture_output=True, text=True).stdout
+        vals = dict(l.split("=", 1) for l in out.split() if "=" in l)
+        fps = Fraction(vals["r_frame_rate"])
+        tb = Fraction(vals["time_base"])
+        ticks = int(round(1 / (fps * tb)))
+    except Exception:
+        return []
+    if ticks <= 0:
+        return []
+    return ["-bsf:v:0",
+            "setts=pts=PTS:dts=DTS:duration=if(DURATION\\,DURATION\\,%d)" % ticks]
+
+
 def _transcode_to_mp4(
         ts_path, mp4_path, video_codec, interlaced,
         total_seconds=0.0, progress_cb=None,
@@ -3036,6 +3149,7 @@ def _transcode_to_mp4(
     # file's own tags - written here, during the one conversion, because a
     # second remux of a finished .mp4 lost the last Opus frame (see cover).
     cmd += _mp4_detail_args(details)
+    cmd += _tiny_cut_duration_args(ts_path) if copy_video else []
     cmd += [
         "-movflags", "+faststart",
         "-f", "mp4",
@@ -4032,6 +4146,8 @@ _NOTE_REPACKAGED = QT_TRANSLATE_NOOP("ExportNotes", "repackaged audio")
 _NOTE_COVER_LOST = QT_TRANSLATE_NOOP("ExportNotes", "cover picture not carried over")
 _NOTE_SHORTER = QT_TRANSLATE_NOOP("ExportNotes", "output ~%.1fs shorter than the edit")
 _NOTE_LONGER = QT_TRANSLATE_NOOP("ExportNotes", "output ~%.1fs longer than the edit")
+_NOTE_LEAD_IN = QT_TRANSLATE_NOOP(
+    "ExportNotes", "first %.1fs left out - before the recording's first keyframe")
 _NOTE_RECODE_FAILED = QT_TRANSLATE_NOOP(
     "ExportNotes",
     "video could not be re-encoded - the file is in the original codec, "
@@ -5252,6 +5368,8 @@ def _export_ranges(
                 "total_scenes": len(keep_ranges),
             })
 
+        if cut_target.lower().endswith(".ts"):
+            _pad_tiny_ts(cut_target)
         produced = _count_output_frames(cut_target)
         expected = sum(b - a + 1 for a, b in keep_ranges)
 
@@ -6179,15 +6297,50 @@ def _export_ranges(
             errors.append((counted(dropped, *_NOTE_AUDIO_MISSING), full))
             logger.warning(full)
 
-    if abs(drift) > tolerance_seconds:
+    # A recording captured part-way through a GOP opens with frames that
+    # refer to pictures broadcast before the capture began.  Nothing can
+    # decode them, so a scene that keeps them comes out that much short -
+    # 34 frames on a Talking Pictures TV recording, and all the user was
+    # told was "output ~1.4s shorter than the edit - see logs" (2026-12-13).
+    # Count the kept frames shown before the first keyframe and, when they
+    # account for the shortfall, say so in place of the bare figure - even
+    # under the tolerance below, which a short opening scene can vanish
+    # inside entirely (0-20 of the same recording: 21 frames, all lost,
+    # and no note at all).
+    lead_in = _kept_frames_before_first_keyframe(frame_index, keep_ranges)
+    lead_in_seconds = lead_in / fps if fps else 0.0
+    if (lead_in and drift < 0
+            and abs(drift + lead_in_seconds) <= tolerance_seconds
+            and abs(drift) >= lead_in_seconds / 2):
+        logger.info(
+            "Output is %.2fs shorter than the edit: %d frame(s) before the "
+            "recording's first keyframe cannot be decoded.",
+            abs(drift), lead_in)
+        notes.append((
+            NoteText(_NOTE_LEAD_IN, lead_in_seconds),
+            "The recording starts part-way through a group of pictures, so "
+            "its first %d frame%s (%.1fs) come before the first keyframe and "
+            "depend on pictures broadcast before the recording began. No "
+            "player or editor can decode them, so they are not in the output. "
+            "Nothing else is missing: the rest is %.1fs, as the edit asked."
+            % (lead_in, "" if lead_in == 1 else "s", lead_in_seconds,
+               actual_seconds),
+        ))
+    elif abs(drift) > tolerance_seconds:
         direction = "shorter" if drift < 0 else "longer"
+        lead_note = (
+            " %d frame%s (%.1fs) of that come before the recording's first "
+            "keyframe and cannot be decoded by anything."
+            % (lead_in, "" if lead_in == 1 else "s", lead_in_seconds)
+            if lead_in and drift < 0 else "")
         notes.append((
             NoteText(_NOTE_SHORTER if drift < 0 else _NOTE_LONGER, abs(drift)),
             "Output is ~%.1fs %s than the edit asked for (%.1fs against "
-            "%.1fs). A fraction of a second is normal for smart cutting, "
+            "%.1fs).%s A fraction of a second is normal for smart cutting, "
             "where the partial GOPs at the cut points are re-encoded; more "
             "than that is worth checking before deleting the source."
-            % (abs(drift), direction, actual_seconds, expected_seconds),
+            % (abs(drift), direction, actual_seconds, expected_seconds,
+               lead_note),
         ))
 
     if audio_written > 0 and audio_frames == 0:

@@ -120,6 +120,9 @@ DEFAULT_CONFIG = {
         "show_tooltips": True,
         # Right-click "Play across join" in the scene list - off by default.
         "play_across_join": False,
+        # Ask before a scene marked to an edge of the recording replaces
+        # scenes (Mark In paired with the end, Mark Out with the start).
+        "confirm_edge_scene": True,
 
         # The Charms bar: VideoReDo's column of large buttons down the right
         # edge.  Off by default, and when off it takes no space at all.  Ten

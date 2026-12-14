@@ -21,6 +21,8 @@ import logging
 import os
 import tempfile
 
+from utils.numfmt import decimal
+
 log = logging.getLogger("snipwright")
 
 # What the editor names its working copies: "<recording> - QSF.ts", and
@@ -260,12 +262,14 @@ def list_working_copies(folder=None):
     return out
 
 
-def human_size(num):
-    """A size a person can read: '2.4 GB'."""
+def human_size(num, shown=False):
+    """A size a person can read: '2.4 GB'.  `shown` writes the decimal
+    the interface language's way ('2,4 GB' in German); the log keeps '.'."""
     for unit in ("bytes", "KB", "MB", "GB", "TB"):
         if num < 1024 or unit == "TB":
-            return "%.0f %s" % (num, unit) if unit == "bytes" \
-                else "%.1f %s" % (num, unit)
+            if unit == "bytes":
+                return "%.0f %s" % (num, unit)
+            return "%s %s" % (decimal(num, 1) if shown else "%.1f" % num, unit)
         num /= 1024.0
     return "%.1f TB" % num
 

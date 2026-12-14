@@ -23,6 +23,7 @@ import logging
 import av
 
 from utils.field_answers import record_user_answer
+from utils.numfmt import decimal
 
 from PySide6.QtCore import (
     Qt,
@@ -50,6 +51,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import (
     QApplication,
+    QCheckBox,
     QDialog,
     QFileDialog,
     QLabel,
@@ -1620,7 +1622,7 @@ class MainWindow(QMainWindow):
         english = {
             "system": "System", "python": "Python", "pyside6": "PySide6",
             "qt": "Qt", "pyav": "PyAV", "pyav_ffmpeg": "FFmpeg inside PyAV",
-            "numpy": "numpy", "bitstring": "bitstring", "tqdm": "tqdm",
+            "numpy": "numpy",
             "ffmpeg": "FFmpeg program", "mkvmerge": "MKVToolNix",
         }
         shown = dict(english)
@@ -2860,7 +2862,7 @@ class MainWindow(QMainWindow):
                     "This EDL runs %(over)s seconds past the end of the "
                     "video.\n\nIt was probably made from a different "
                     "recording. Apply it anyway?"
-                ) % {"over": f"{overrun:.1f}"},
+                ) % {"over": decimal(overrun, 1)},
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No,
             )
@@ -5826,6 +5828,10 @@ class MainWindow(QMainWindow):
         scene bar, thumbnails and info panel all reflect the new ranges.
         """
         self.selection.clear_pending()
+        # A loaded project or detection result starts, like a newly opened
+        # recording, with the markers on the first and last frames.
+        if self.frames:
+            self.selection.markers_at_edges(len(self.frames) - 1)
         self.scene_list.refresh()
         self.update_timecode()
         self.scene_bar.update()
@@ -6097,6 +6103,14 @@ class MainWindow(QMainWindow):
             # count as something to undo back past.
             self.selection.undo_stack.clear()
             self.selection.redo_stack.clear()
+
+        # VideoReDo opens a recording with In on the first frame and Out on
+        # the last; the first Mark In or Mark Out then moves one of them.
+        # Only when nothing is marked yet, so a project that has already
+        # set its own state is left alone whichever order they arrive in.
+        if (len(self.frames) and self.selection.pending_in is None
+                and self.selection.pending_out is None):
+            self.selection.markers_at_edges(len(self.frames) - 1)
 
         self.index_builder = None
 
@@ -7101,6 +7115,8 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(
                 self.tr("Mark IN and OUT first, then add the scene."), 4000)
             return
+        if not self._confirm_edge_paired_add():
+            return
         if self.selection.commit_range():
             self.scene_list.refresh()
 
@@ -7111,6 +7127,60 @@ class MainWindow(QMainWindow):
             self.draw_thumbnails()
 
             self.info_panel.update_info()
+
+    def _confirm_edge_paired_add(self):
+        """Ask before a scene running to an edge replaces scenes.
+
+        Mark In and Mark Out pair with the far edge of the recording, as in
+        VideoReDo.  Mark In for the next scene, forget Mark Out, press Add,
+        and the scene runs to the END - and in Scene Mode an overlapping Add
+        replaces what it overlaps, so every later scene goes without a word.
+        A user once lost two scenes to a leftover marker; the guard against
+        that is now this question.  Asked only when the far marker came from
+        the pairing AND something would be replaced; "Don't ask again" turns
+        it off, and Settings > General turns it back on.
+        """
+        sel = self.selection
+        settings = self.config.setdefault("settings", {})
+        if not settings.get("confirm_edge_scene", True):
+            return True
+        if not sel.edge_paired():
+            return True
+        n = sel.scenes_overlapped()
+        if n == 0:
+            return True
+        to_end = "out" in sel._edge_paired
+        if sel._edge_paired >= {"in", "out"}:
+            text = self.tr("This scene is the whole recording, because Mark In "
+                           "and Mark Out have not been used yet.")
+        elif to_end:
+            text = self.tr("This scene runs to the end of the recording, "
+                           "because Mark Out has not been used since Mark In.")
+        else:
+            text = self.tr("This scene runs from the start of the recording, "
+                           "because Mark In has not been used since Mark Out.")
+        if n == 1:
+            text += "\n\n" + self.tr("Adding it will replace a scene you have "
+                                     "already marked.")
+        else:
+            text += "\n\n" + self.tr("Adding it will replace %1 scenes you "
+                                     "have already marked.").replace("%1", str(n))
+        box = QMessageBox(self)
+        box.setWindowTitle(self.tr("Add Selection"))
+        box.setIcon(QMessageBox.Question)
+        box.setText(text)
+        add_btn = box.addButton(self.tr("Add Scene"), QMessageBox.AcceptRole)
+        box.addButton(QMessageBox.Cancel)
+        box.setDefaultButton(add_btn)
+        dont_ask = QCheckBox(self.tr("Don't ask again"))
+        box.setCheckBox(dont_ask)
+        box.exec()
+        if box.clickedButton() is not add_btn:
+            return False
+        if dont_ask.isChecked():
+            settings["confirm_edge_scene"] = False
+            save_config(self.config)
+        return True
 
     def _after_selection_change(self):
         """Refresh everything that reflects the cut list."""
@@ -7391,10 +7461,12 @@ class MainWindow(QMainWindow):
 
         # Whether this becomes a new scene or replaces/edits an existing one is
         # decided at commit time by whether the IN..OUT span overlaps an
-        # existing scene (see SelectionManager.commit_range), so we just record
-        # the IN point here.
-        self.selection.set_in(
-            self.current_frame
+        # existing scene (see SelectionManager.commit_range).  Here the IN is
+        # placed, pairing OUT with the end as VideoReDo does.
+        if not self.frames:
+            return
+        self.selection.mark_in(
+            self.current_frame, len(self.frames) - 1
         )
 
         self.update_timecode()
@@ -7412,7 +7484,9 @@ class MainWindow(QMainWindow):
 
     def mark_out(self):
 
-        self.selection.set_out(
+        if not self.frames:
+            return
+        self.selection.mark_out(
             self.current_frame
         )
 

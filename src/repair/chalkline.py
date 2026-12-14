@@ -264,6 +264,26 @@ LOGO_LEVELS = (12.0, 20.0, 28.0, 40.0)
 # recording whose only viable corner sits below this line still uses it.
 LOGO_PERSISTENT_ON = 0.50
 MIN_LEVEL_SUPPORT = 3
+# A bracket only SOME persistence levels agree on must show more than a
+# bare silence at one of its edges to be kept mid-programme (see
+# build_breaks).  Measured on run 82t (2026-12-11, dev/scripts/
+# evidence-census.py): every break in the corpus's final results that
+# fewer than all four levels supported was false - tptv3 1467-1708 (a
+# thin logo over busy old film read absent half the time) and Great!
+# Action 1583-1696 mid-programme, tptv3 0-76 at the start - while all 128
+# real ones had all four.  A bare silence (0.60, no black, no scene
+# change) is common in programme: old film has hundreds.
+PARTIAL_SUPPORT_EVIDENCE = 0.60
+
+# A short break needs more than silences.  Old film is full of bare
+# silences (tptv3: 417 silences against 11 blacks), so a logo that drops
+# out for a minute over a busy scene finds one at each end almost
+# anywhere.  Real breaks whose edges show nothing better than a silence
+# were all 119-290 s long across the last thirty corpus runs; every
+# false break of that kind was 67-82 s (tptv3 665-733 and 2201-2268,
+# tptv-2 1610-1689, Great! Action 1583-1665).  Real short breaks carry a
+# black between adverts.  Mid-programme only (2026-12-13).
+SHORT_WEAK_BREAK = 100.0
 
 # Fewest coincident pixels that can be a logo.  Measured: Sky Mix formed
 # clusters of 18-38 pixels and BBC One, which carries no logo, only 3-6.
@@ -1698,6 +1718,32 @@ def build_breaks(brackets, events, analysis_end, short_ok=(), verbose=False,
             note(lo, hi, support,
                  f"short break with evidence at one edge only "
                  f"(start {sa:.2f}, end {sb:.2f})")
+            continue
+        # Partial agreement plus nothing better than a bare silence at
+        # either end is the shape of a thin logo lost over busy programme,
+        # not of a break - see PARTIAL_SUPPORT_EVIDENCE.  At a recording
+        # edge only the inner end can show anything (the edge itself needs
+        # no evidence), so that end is the one judged: tptv3's 0-76 head
+        # was kept on support 3 with nothing at 76 s.  Every real break at
+        # a recording edge in the last thirty corpus runs had all four
+        # levels (2026-12-13).
+        if at_edge:
+            inner = sb if lo <= 1.0 else sa
+            weak = inner <= PARTIAL_SUPPORT_EVIDENCE + 1e-9
+        else:
+            weak = max(sa, sb) <= PARTIAL_SUPPORT_EVIDENCE + 1e-9
+        if support < len(LOGO_LEVELS) and weak:
+            note(lo, hi, support,
+                 f"only {support} of {len(LOGO_LEVELS)} levels agree and "
+                 f"neither edge shows more than a silence "
+                 f"(start {sa:.2f}, end {sb:.2f})")
+            continue
+        # Short and only silences at its ends: see SHORT_WEAK_BREAK.
+        if (not at_edge and b - a < SHORT_WEAK_BREAK
+                and max(sa, sb) <= PARTIAL_SUPPORT_EVIDENCE + 1e-9):
+            note(lo, hi, support,
+                 f"under {SHORT_WEAK_BREAK:.0f}s with nothing better than a "
+                 f"silence at either end (start {sa:.2f}, end {sb:.2f})")
             continue
         if verbose:
             edge = ""
