@@ -1,3 +1,26 @@
+def is_length_prefixed(packet_data: bytes) -> bool:
+    """
+    True when a packet holds its NAL units each behind a 4-byte length, as
+    .mp4 and .mkv do, rather than behind start codes as a broadcast does.
+
+    The lengths have to add up to the whole packet.  Judging by the first one
+    alone went wrong both ways: an access unit delimiter is only 2 bytes in
+    H.264 and 3 in HEVC, and a first length that small was taken for a start
+    code.  No frame's type could then be read in an .mp4 made from a
+    broadcast, and frames were lost at the cuts (2.20.12).
+    """
+    data_len = len(packet_data)
+    if data_len < 5 or packet_data[:4] == b"\x00\x00\x00\x01":
+        return False
+    i = 0
+    while i + 4 <= data_len:
+        size = int.from_bytes(packet_data[i:i + 4], byteorder="big")
+        if size < 1:
+            return False
+        i += 4 + size
+    return i == data_len
+
+
 def get_h265_nal_unit_type(packet_data: bytes) -> int | None:
     """
     Extract NAL unit type from H.265/HEVC packet data.
@@ -20,11 +43,7 @@ def get_h265_nal_unit_type(packet_data: bytes) -> int | None:
 
     # H.265 in MP4 containers uses length-prefixed NAL units, not Annex B start codes
     # Try MP4/ISOBMFF format first (4-byte length prefix)
-    # Read the first NAL unit length (big-endian 4 bytes)
-    nal_length = int.from_bytes(packet_data[:4], byteorder='big')
-    # Avoid misinterpreting Annex B start codes as MP4 lengths
-    # Annex B start codes are 0x00000001 or 0x000001, which would be lengths 1 or very small
-    if nal_length > 4 and nal_length <= data_len - 4:
+    if is_length_prefixed(packet_data):
         # Found valid length-prefixed NAL units - scan all of them
         nal_types_found = []
         i = 0
@@ -211,11 +230,7 @@ def get_h264_nal_unit_type(packet_data: bytes) -> int | None:
 
     # H.264 in MP4 containers uses length-prefixed NAL units, not Annex B start codes
     # Try MP4/ISOBMFF format first (4-byte length prefix)
-    # Read the first NAL unit length (big-endian 4 bytes)
-    nal_length = int.from_bytes(packet_data[:4], byteorder='big')
-    # Avoid misinterpreting Annex B start codes as MP4 lengths
-    # Annex B start codes are 0x00000001 or 0x000001, which would be lengths 1 or very small
-    if nal_length > 4 and nal_length <= data_len - 4:
+    if is_length_prefixed(packet_data):
         # Found valid length-prefixed NAL units - scan all of them
         nal_types_found = []
         i = 0

@@ -777,6 +777,13 @@ one of the Container choices, which is worth keeping straight. A profile control
 </ul>
 <p align="center" class="figrow"><img class="gimg m800" src="img/profile-editor.png" width="906" height="477" alt="The output profile editor"></p>
 <p align="center" class="cap">Editing an output profile.</p>
+<p>To keep a copy of your profiles, or take them to another computer, use
+<strong>Export&hellip;</strong> and <strong>Import&hellip;</strong> in Manage Profiles. Export
+saves all of your own profiles to one file; the three built-in ones are left out, because
+every copy of Snipwright has them. Import adds the profiles in a file to the list and
+replaces nothing: if a different profile already has the same name, the new one is given a
+number, as in &ldquo;HEVC&nbsp;(2)&rdquo;. A default directory that does not exist on this
+computer is cleared. Press <strong>Save</strong> afterwards to keep what was imported.</p>
 <h3>Cropping</h3>
 <p>Cropping removes letterbox or pillarbox black bars. Because the bars are part of the
 picture, cropping triggers the full re-encode mentioned above, so it is much slower than a
@@ -903,11 +910,17 @@ type your own; <strong>Save&hellip;</strong> stores the current pattern under a 
 joins the list for reuse, and <strong>Delete</strong> removes one of your own saved presets
 (the built-in ones can't be deleted). The TV and film renamers keep their own separate
 preset lists.</p>
+<p>When a renamed file is an .mkv, the TV renamer also sets the title inside it to the new
+name, so a player shows the episode, not just the series name from the broadcast guide. The
+broadcaster's own episode number is taken off the end of the description, because it does not
+always match TMDB's. <strong>Set the title inside .mkv files to the new name</strong> turns this
+off. An .mp4 is left as it is.</p>
 <p align="center" class="figrow"><img class="gimg m762" src="img/tv-renamer.png" width="762" height="594" alt="The TV renamer with the episode picker open"></p>
 <p align="center" class="cap">The TV renamer, with the episode picker open over the recording list.</p>
 <h3>Film renamer</h3>
 <p>The film renamer works the same way for films, matching each recording to a title and
-year from TMDB.</p>
+year from TMDB. It sets the title inside a renamed .mkv in the same way, under the same
+setting.</p>
 
 <h2 id="automation">7. Automation: the watcher and batch manager</h2>
 <h3>The watcher</h3>
@@ -1087,10 +1100,15 @@ also speeds up saves to a network share.</p>
 and the editor cuts that copy rather than the original. The copies go in a folder of their
 own inside it, <code>snipwright-working</code>, so the tidying-up described below never
 touches anything else in the folder you choose. Those copies are whole video files &mdash;
-often several gigabytes &mdash; and they are kept, so you can close Snipwright and come back
-to a recording later without repairing it again. Under
-<strong>Settings &rarr; Maintenance</strong> they are deleted once they reach a set age, a
-week by default.</p>
+often several gigabytes. Under <strong>Settings &rarr; Maintenance</strong>,
+<strong>Working copies</strong> decides what happens to them. By default,
+<strong>Delete after a successful save</strong> removes each one once a save has been made
+from it, in the editor or the Batch Manager, and nothing else needs it; a copy that was never
+saved from is deleted once it reaches a set age, a week by default.
+<strong>Keep for a number of days</strong> keeps every copy until that age, so you can close
+Snipwright and come back to a recording later without repairing it again, and
+<strong>Keep until I delete them</strong> never deletes one. The age is checked at startup
+and every hour while Snipwright is open.</p>
 <div class="note">Choosing a folder of your own is worth doing, because a working copy is
 roughly the size of the recording it came from and several can exist at once. The Joiner
 needs room for about twice the size of the result there &mdash; every scene, and then the
@@ -1105,8 +1123,8 @@ at every reboot, so working copies disappear on their own; Windows never clears 
 folder, so without the age setting they would build up indefinitely. The same page shows how
 much space they are using and offers to open the folder or delete them now.</div>
 <div class="note">A working copy still in use is never deleted &mdash; whether it is open in
-the editor, being written by a background export, or referenced by a job waiting in the batch
-queue. That last one matters: when a recording has been repaired, a queued job points at the
+the editor, being written by a background export, being read while Chalkline learns a logo
+from it, or referenced by a job waiting in the batch queue. That last one matters: when a recording has been repaired, a queued job points at the
 working copy rather than the original, because the cut points belong to the repaired file's
 timeline.</div>
 

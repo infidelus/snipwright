@@ -469,6 +469,22 @@ class RenamerDialog(QDialog):
         )
         layout.addWidget(self.overwrite_check)
 
+        # The recording's guide names the series, not the episode; once the
+        # file is matched the episode is known, so its title can say so.
+        # Remembered between runs; default on.  See utils/mkv_title.py.
+        self.title_check = QCheckBox(
+            self.tr("Set the title inside .mkv files to the new name")
+        )
+        self.title_check.setToolTip(self.tr(
+            "Players show this title instead of the series name from the "
+            "broadcast guide. The broadcaster's own episode number is also "
+            "taken off the end of the description. .mp4 files are left as "
+            "they are."))
+        self.title_check.setChecked(bool(self.config.get("settings", {}).get(
+            "renamer_set_mkv_title", True)))
+        self.title_check.toggled.connect(self._save_title_pref)
+        layout.addWidget(self.title_check)
+
         self.auto_check = QCheckBox(
             self.tr("Auto-match every show in one pass  "
             "(double-click a row to change its show)")
@@ -527,6 +543,14 @@ class RenamerDialog(QDialog):
             save_config(self.config)
         except Exception:
             # Persisting a UI preference should never break the dialog.
+            pass
+
+    def _save_title_pref(self, checked):
+        """Remember the set-the-title choice across runs."""
+        self.config.setdefault("settings", {})["renamer_set_mkv_title"] = bool(checked)
+        try:
+            save_config(self.config)
+        except Exception:
             pass
 
     def _on_auto_toggled(self, checked):
@@ -1431,21 +1455,29 @@ class RenamerDialog(QDialog):
             return
 
         overwrite = self.overwrite_check.isChecked()
+        set_title = self.title_check.isChecked()
         self._move_runner = MatchRunner(
             self, "Renaming files…", self._move_finished, verb="",
             show_count=False,
         )
         self._move_runner.start(
-            lambda cb: self._run_moves(jobs, overwrite, cb)
+            lambda cb: self._run_moves(jobs, overwrite, cb, set_title)
         )
 
-    def _run_moves(self, jobs, overwrite, progress_cb):
+    def _run_moves(self, jobs, overwrite, progress_cb, set_title=False):
         """Background body: move each (row, target) with byte-level progress, so
         a big move (e.g. to a NAS) shows real progress instead of sitting at 0%.
-        No Qt access here - the targets were computed up front."""
+        No Qt access here - the targets were computed up front.
+
+        Then, if asked, each .mkv that was renamed gets the new name as its
+        title.  After the move, so only files that actually took their new
+        name are touched - a skipped one keeps the title it had."""
         self._move_result = move_jobs(
             jobs, overwrite, progress_cb, lambda r: r.orig_name
         )
+        if set_title:
+            from utils.mkv_title import retitle_renamed
+            retitle_renamed(jobs)
 
     def _move_finished(self, error):
         if error:

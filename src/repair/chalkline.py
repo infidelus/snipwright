@@ -103,6 +103,10 @@ import sys
 import tempfile
 import time
 
+# main.py and watcher.py have done this already (utils/blas_threads.py says
+# why).  Here for when this file is run as a script, so that a corpus run
+# measures the same arithmetic as the application.
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
 import numpy as np
 
 # Run as a script - the corpus harness, the command line - src/ is not on
@@ -671,10 +675,12 @@ def _run_ffmpeg_progress(cmd, duration, label, interval=15.0,
     ffmpeg and raises ChalklineCancelled.  Both default to None, which leaves
     the command-line behaviour exactly as it was.
     """
+    # errors="replace": ffmpeg prints the file's title as stored, and one that
+    # is not valid UTF-8 stopped detection with UnicodeDecodeError.
     proc = subprocess.Popen(
         cmd + ["-progress", "pipe:1"],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-        bufsize=1, cwd=cwd)
+        errors="replace", bufsize=1, cwd=cwd)
     start = time.monotonic()
     last = 0.0
     out_time = 0.0
@@ -809,7 +815,7 @@ def main_audio_stream(video):
     exposes for other purposes.  What UK DVB streams do flag is audio
     description specifically, via the visual_impaired/descriptions
     disposition - the same signal Snipwright's own export code
-    (_usable_audio_tracks() in src/export/exporter.py) already relies on
+    (_usable_audio_tracks() in src/export/audio_checks.py) already relies on
     to keep from losing AD tracks on export, reused here for the opposite
     reason: to avoid feeding one into a filter meant to read the main
     soundtrack.

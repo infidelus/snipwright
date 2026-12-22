@@ -68,7 +68,12 @@ logger = logging.getLogger("snipwright")
 #    be restored under its stream numbering; FFmpeg versions can number
 #    streams differently (see 6).  Bumped with every PyAV change, as
 #    CLAUDE.md requires.
-CACHE_VERSION = 7
+#
+# 8: the frame types are read properly from an .mp4 or .mkv holding access
+#    unit delimiters (nal_tools.is_length_prefixed).  An older entry has None
+#    for every one of them, and restoring it loses frames at the cuts as
+#    before - measured: the fix did nothing until the entry was rebuilt.
+CACHE_VERSION = 8
 
 CACHE_DIR = Path.home() / ".config" / "snipwright" / "smartcut-index"
 

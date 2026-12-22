@@ -63,8 +63,17 @@ DEFAULT_CONFIG = {
         # part-way through, short enough that a few gigabytes a session doesn't
         # accumulate forever.  Anything still in use - open in the editor, being
         # exported, or referenced by a queued batch job - is never touched.
-        # 0 disables the sweep entirely.
+        # Leftovers only, with the default Working copies choice below.
         "qsf_temp_max_age_days": 7,
+
+        # What happens to a working copy once it has been used (2.20.15):
+        # "after_save" deletes it as soon as a save has been made from it and
+        # nothing else needs it, "days" keeps every copy until it reaches the
+        # age above, "keep" never deletes one automatically.  Left empty here
+        # on purpose: a setting saved before the choice existed is read by
+        # utils.qsf_temp.cleanup_mode(), which turns an age of 0 (the old
+        # "never") into "keep" and anything else into "after_save".
+        "qsf_cleanup": "",
 
         # How often to ask GitHub whether a newer release exists: "off",
         # "daily", "weekly" or "monthly".  Off by default - nothing contacts

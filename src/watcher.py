@@ -21,6 +21,13 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from utils.nowindow import install as _install_nowindow
 _install_nowindow()
+# A starting folder that has gone makes every mkvmerge run abort - see
+# utils/startdir.py.  Before anything starts a helper.
+from utils.startdir import ensure_reachable as _ensure_start_dir
+_ensure_start_dir()
+# Before anything imports numpy - see utils/blas_threads.py.
+from utils.blas_threads import use_one_thread as _use_one_blas_thread
+_use_one_blas_thread()
 import logging
 
 from PySide6.QtWidgets import QApplication
@@ -52,6 +59,12 @@ def main():
         logging.getLogger("snipwright.watch").info(
             "Starting Snipwright Watcher"
         )
+        from utils.startdir import moved_from as _start_dir_moved
+        if _start_dir_moved:
+            logging.getLogger("snipwright.watch").info(
+                "Started from a folder that can no longer be reached "
+                "(%s: %s); working from %s instead.",
+                _start_dir_moved[0], _start_dir_moved[1], os.getcwd())
         if log_file is not None:
             logging.getLogger("snipwright.watch").info(
                 "Logging to %s", log_file
@@ -77,8 +90,10 @@ def main():
     try:
         from ui.theme import apply_theme, remember_original
         from ui.i18n import install_language
-        from config.loader import ensure_config
-        cfg = ensure_config()
+        from config.loader import migrate_legacy_config, read_config
+        migrate_legacy_config()
+        # Only read: the file is the editor's to write.
+        cfg = read_config()
 
         # The watcher can be the first of the two applications to start, so it
         # may be the one that performs the migration.  It has no window to put

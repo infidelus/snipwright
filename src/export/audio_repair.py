@@ -166,7 +166,7 @@ def source_profile(path, stream_index=0):
              "-select_streams", "a:%d" % stream_index,
              "-show_entries", "stream=codec_name,channels,bit_rate",
              "-of", "default=noprint_wrappers=1", path],
-            capture_output=True, text=True, timeout=30,
+            capture_output=True, text=True, errors="replace", timeout=30,
         ).stdout
     except Exception:
         return None, None
@@ -215,7 +215,7 @@ def _reencode_run(run, target_config, bitrate, sample_rate):
             "-c:a", "aac", "-b:a", f"{max(96000, bitrate)}",
             "-f", "adts", dst,
         ]
-        result = subprocess.run(cmd, capture_output=True, text=True)
+        result = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
         if result.returncode != 0 or not os.path.exists(dst):
             logger.warning("Audio run re-encode failed: %s",
                            (result.stderr or "").strip()[:200])

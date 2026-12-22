@@ -324,6 +324,19 @@ class FilmRenamerDialog(QDialog):
         )
         layout.addWidget(self.overwrite_check)
 
+        # As the TV Renamer: the renamed .mkv takes its new name as its
+        # title.  The same setting serves both, so they cannot disagree.
+        self.title_check = QCheckBox(
+            self.tr("Set the title inside .mkv files to the new name")
+        )
+        self.title_check.setToolTip(self.tr(
+            "Players show this title instead of the name from the broadcast "
+            "guide. .mp4 files are left as they are."))
+        self.title_check.setChecked(bool(self.config.get("settings", {}).get(
+            "renamer_set_mkv_title", True)))
+        self.title_check.toggled.connect(self._save_title_pref)
+        layout.addWidget(self.title_check)
+
         # --- preview table ------------------------------------------------
         hint = QLabel(self.tr("Double-click a row to pick a different film for it."))
         layout.addWidget(hint)
@@ -923,20 +936,33 @@ class FilmRenamerDialog(QDialog):
             return
 
         overwrite = self.overwrite_check.isChecked()
+        set_title = self.title_check.isChecked()
         self._move_runner = MatchRunner(
             self, "Renaming films…", self._move_finished, verb="",
             show_count=False,
         )
         self._move_runner.start(
-            lambda cb: self._run_moves(jobs, overwrite, cb)
+            lambda cb: self._run_moves(jobs, overwrite, cb, set_title)
         )
 
-    def _run_moves(self, jobs, overwrite, progress_cb):
+    def _save_title_pref(self, checked):
+        """Remember the set-the-title choice; shared with the TV Renamer."""
+        self.config.setdefault("settings", {})["renamer_set_mkv_title"] = bool(checked)
+        try:
+            save_config(self.config)
+        except Exception:
+            pass
+
+    def _run_moves(self, jobs, overwrite, progress_cb, set_title=False):
         """Background body: move each (row, target) with byte-level progress so a
-        big move (e.g. to a NAS) shows real progress instead of sitting at 0%."""
+        big move (e.g. to a NAS) shows real progress instead of sitting at 0%.
+        Then, if asked, each renamed .mkv takes its new name as its title."""
         self._move_result = move_jobs(
             jobs, overwrite, progress_cb, lambda r: os.path.basename(r.path)
         )
+        if set_title:
+            from utils.mkv_title import retitle_renamed
+            retitle_renamed(jobs)
 
     def _move_finished(self, error):
         if error:

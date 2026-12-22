@@ -128,7 +128,7 @@ def _source_signature(path):
         data = json.loads(run_quick(
             ["ffprobe", "-v", "error", "-show_entries",
              "stream=codec_type,codec_name,width,height", "-of", "json", path],
-            capture_output=True, text=True).stdout)
+            capture_output=True, text=True, errors="replace").stdout)
     except Exception:
         return (None, 0, 0, None)
 
@@ -165,7 +165,7 @@ def _piece_audio(path):
              "stream=index,codec_name,channels,sample_rate"
              ":stream_tags=language:stream_disposition=visual_impaired",
              "-of", "json", path],
-            capture_output=True, text=True).stdout)
+            capture_output=True, text=True, errors="replace").stdout)
     except Exception:
         return None
     tracks, seen = [], set()
@@ -203,7 +203,7 @@ def _duration(path):
         return float(run_quick(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration",
              "-of", "csv=p=0", path],
-            capture_output=True, text=True).stdout.strip())
+            capture_output=True, text=True, errors="replace").stdout.strip())
     except Exception:
         return 0.0
 
@@ -214,7 +214,7 @@ def _service_tags(path):
         data = json.loads(run_quick(
             ["ffprobe", "-v", "error", "-show_entries", "program_tags",
              "-of", "json", path],
-            capture_output=True, text=True).stdout)
+            capture_output=True, text=True, errors="replace").stdout)
     except Exception:
         return {}
     for prog in data.get("programs", []):
@@ -276,7 +276,7 @@ def _probe_dims_fps(path):
              "-show_entries",
              "stream=width,height,avg_frame_rate,r_frame_rate,"
              "sample_aspect_ratio",
-             "-of", "json", path], capture_output=True, text=True).stdout)
+             "-of", "json", path], capture_output=True, text=True, errors="replace").stdout)
         stream = data.get("streams", [{}])[0]
     except Exception:
         return (0, 0, 0)
@@ -334,7 +334,7 @@ def _source_chapter_starts(path):
         out = subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries",
              "chapter=start_time:format=start_time", "-of", "json", path],
-            capture_output=True, text=True, timeout=60,
+            capture_output=True, text=True, errors="replace", timeout=60,
         ).stdout
         data = json.loads(out or "{}")
     except Exception:
@@ -363,7 +363,7 @@ def _probe_video(path):
         ["ffprobe", "-v", "error", "-select_streams", "v:0",
          "-show_entries", "stream=codec_name,field_order",
          "-of", "default=noprint_wrappers=1:nokey=1", path],
-        capture_output=True, text=True).stdout.split()
+        capture_output=True, text=True, errors="replace").stdout.split()
     codec = out[0] if out else ""
     field_order = out[1] if len(out) > 1 else ""
     interlaced = field_order in ("tt", "bb", "tb", "bt")
@@ -606,7 +606,7 @@ class JoinerRenderWorker(QThread):
                 ["ffprobe", "-v", "error", "-select_streams", "a",
                  "-show_entries", "stream=index", "-of", "csv=p=0",
                  self._out],
-                capture_output=True, text=True, timeout=30,
+                capture_output=True, text=True, errors="replace", timeout=30,
             ).stdout
             # A SET of indexes, not a line count.  ffprobe lists an MPEG-TS
             # stream once per program, so a single-audio recording came back
@@ -924,7 +924,7 @@ class JoinerRenderWorker(QThread):
         for key, value in _common_service(segments).items():
             cmd += ["-metadata", "%s=%s" % (key, value)]
         cmd += [joined]
-        result = subprocess.run(cmd, capture_output=True, text=True)
+        result = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
         if result.returncode != 0 or not os.path.exists(joined):
             tail = "\n".join((result.stderr or "").strip().splitlines()[-6:])
             raise RuntimeError(
@@ -1017,7 +1017,7 @@ class JoinerRenderWorker(QThread):
             if latm:
                 cmd += ["-mpegts_flags", "latm"]
             cmd += [fixed]
-            result = subprocess.run(cmd, capture_output=True, text=True)
+            result = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
             if result.returncode != 0 or not os.path.exists(fixed):
                 tail = "\n".join((result.stderr or "").strip().splitlines()[-4:])
                 raise RuntimeError(
@@ -1275,7 +1275,7 @@ class JoinerRenderWorker(QThread):
                "-copyts", *args,
                "-max_interleave_delta", "60000000",
                "-muxpreload", "0", "-muxdelay", "0", tmp]
-        result = subprocess.run(cmd, capture_output=True, text=True)
+        result = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
         if result.returncode != 0 or not os.path.exists(tmp) \
                 or os.path.getsize(tmp) == 0:
             logger.warning("Joiner: could not restore the audio flags and "
@@ -1501,7 +1501,7 @@ class JoinerRenderWorker(QThread):
             "-c:a", "aac", "-b:a", "192k",
             "-t", "%.3f" % duration, out,
         ]
-        result = subprocess.run(cmd, capture_output=True, text=True)
+        result = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
         if result.returncode != 0 or not os.path.exists(out):
             tail = "\n".join((result.stderr or "").strip().splitlines()[-6:])
             raise RuntimeError("Building the title card failed.\n\n" + tail)

@@ -22,6 +22,7 @@ import subprocess
 from media.pixfmt import for_output as pixfmt_for_output
 
 from utils.proc import run_cancellable, run_quick
+from export.mp4_clock import mp4_clock_args
 from export.sub_flags import subtitle_flags
 
 log = logging.getLogger("snipwright")
@@ -51,7 +52,7 @@ def _probe(path, entries, stream=False):
         "-of", "default=noprint_wrappers=1:nokey=1", path,
     ]
     try:
-        out = run_quick(cmd, capture_output=True, text=True).stdout
+        out = run_quick(cmd, capture_output=True, text=True, errors="replace").stdout
         return [ln.strip() for ln in out.splitlines() if ln.strip()]
     except Exception:
         return []
@@ -125,7 +126,7 @@ def _video_streams(path):
         out = subprocess.run(
             ["ffprobe", "-v", "error", "-select_streams", "v",
              "-show_entries", "stream=index", "-of", "csv=p=0", path],
-            capture_output=True, text=True, timeout=60,
+            capture_output=True, text=True, errors="replace", timeout=60,
         ).stdout
     except Exception:
         return 1
@@ -167,7 +168,7 @@ def _audio_kbps(path):
         "-of", "default=noprint_wrappers=1:nokey=1", path,
     ]
     try:
-        out = run_quick(cmd, capture_output=True, text=True).stdout
+        out = run_quick(cmd, capture_output=True, text=True, errors="replace").stdout
     except Exception:
         return 0
     total = 0
@@ -288,7 +289,7 @@ def detect_crop(path, src_w=0, src_h=0, samples=8):
                "-vf", "cropdetect=24:2:0", "-frames:v", "150",
                "-an", "-sn", "-f", "null", "-"]
         try:
-            err = run_quick(cmd, capture_output=True, text=True).stderr
+            err = run_quick(cmd, capture_output=True, text=True, errors="replace").stderr
         except Exception:
             continue
         last = None
@@ -304,7 +305,7 @@ def detect_crop(path, src_w=0, src_h=0, samples=8):
                "-vf", "cropdetect=24:2:0", "-t", "90",
                "-an", "-sn", "-f", "null", "-"]
         try:
-            err = run_quick(cmd, capture_output=True, text=True).stderr
+            err = run_quick(cmd, capture_output=True, text=True, errors="replace").stderr
             last = None
             for m in _CROP_RE.finditer(err):
                 last = tuple(int(g) for g in m.groups())
@@ -464,6 +465,9 @@ def crop_reencode(in_path, out_path, rect=None, *, cap_kbps, fps, sar=None,
         # H.264: keep interlaced sources interlaced, with the original order.
         cmd += ["-flags", "+ilme+ildct",
                 "-x264-params", "tff=1" if field_order == "tt" else "bff=1"]
+    if out_path.lower().endswith((".mp4", ".m4v", ".mov")):
+        # A newer ffmpeg picks a clock Firefox misreads (export/mp4_clock.py).
+        cmd += mp4_clock_args()
     # Subtitle flags restated, or ffmpeg switches the first of several
     # subtitle tracks on by itself - see export/sub_flags.py.  This is the
     # step that turned on a Blu-ray rip's subtitles in an HEVC re-encode.
@@ -491,7 +495,7 @@ def detect_crop_window(path, at_seconds=0.0, src_w=0, src_h=0, frames=120):
            "-vf", "cropdetect=24:2:0", "-frames:v", str(frames),
            "-an", "-sn", "-f", "null", "-"]
     try:
-        err = run_quick(cmd, capture_output=True, text=True).stderr
+        err = run_quick(cmd, capture_output=True, text=True, errors="replace").stderr
     except Exception:
         return (0, 0, 0, 0)
     last = None

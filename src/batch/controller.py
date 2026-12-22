@@ -463,6 +463,39 @@ class BatchController(QObject):
                 sources.add(norm_path(embedded))
         return sources
 
+    @staticmethod
+    def job_files(job):
+        """The files a job cuts, as its project records them: one recording,
+        or every scene's recording for a queued join (whose recorded "source"
+        is only a name, see queued_name_path()).  Empty if unreadable."""
+        from project.formats import is_queued_join, read_source_filename
+
+        if not job.vprj_path:
+            return []
+        try:
+            if is_queued_join(job.vprj_path):
+                from project.joiner import JoinerEntry, read_queued
+                entries, _target = read_queued(job.vprj_path)
+                return [e.source for e in entries
+                        if e.kind != JoinerEntry.KIND_TITLE and e.source]
+            embedded = read_source_filename(job.vprj_path)
+        except Exception:
+            return []
+        return [embedded] if embedded else []
+
+    def pending_sources(self):
+        """Files a job still needs, normalised: every job that has not
+        finished (DONE jobs never run again), and every export running in
+        the background.  What a working-copy clean-up must leave alone -
+        unlike queued_sources(), which also counts finished jobs because it
+        answers "is this recording already in the queue?"."""
+        out = set(self.external_sources())
+        for job in self.jobs:
+            if job.status == DONE:
+                continue
+            out.update(norm_path(p) for p in self.job_files(job))
+        return out
+
     def jobs_for_source(self, source_path):
         """How many queued jobs already cut this recording.
 

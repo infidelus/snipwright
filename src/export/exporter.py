@@ -54,17 +54,92 @@ from smartcut.smart_cut import (
     make_cut_segments,
     make_adjusted_segment_times,
 )
+from smartcut.aspect_stamp import AspectStamp
 from smartcut.media_container import MediaContainer
 from smartcut.misc_data import (
     AudioExportInfo,
     AudioExportSettings,
 )
+# Some of these are not used here but are imported from here elsewhere
+# (ExportCancelled, _audio_frame_count, _audio_track_info, the subtitle
+# names and notes, and the dev tests' audio repair and .ts finishing
+# functions).
+from export.frame_check import lost_frames
+from export.audio_checks import (
+    _audio_census_ok,
+    _audio_codecs,
+    _audio_frame_count,
+    _audio_stream_decodes,
+    _dominant_audio_profile,
+    _ffmpeg_audio_meta_args,
+    _has_audio,
+    _source_audio_meta,
+    _usable_audio_tracks,
+)
+from export.audio_rebuild import (
+    _NOTE_AUDIO_PATCHED,
+    _audio_codec_names,
+    _audio_needs_rebuild,
+    _audio_stream_indexes,
+    _audio_track_info,
+    _audio_track_starts,
+    _graft_one_track_audio,
+    _graft_source_audio,
+    _rebuild_audio_from_source,
+    _reencode_cut_audio_to_aac,
+    _relax_ts_audio_via_mkvmerge,
+    _repair_audio_configs,
+    _source_start_seconds,
+    _ts_audio_config_varies,
+    _verify_audio_sync,
+)
+from export.chapters import (
+    _jump_between,
+    _marks_in_output,
+    _write_ffmetadata_chapters,
+    _write_mkv_chapters,
+)
+from export.mkvmerge import (
+    _have_mkvmerge,
+    _mkvmerge_exe,
+    _mkvpropedit_exe,
+    MKVMERGE_PROBE,
+)
+from export.mp4_clock import mp4_clock_args
+from export.running import (
+    _Cancelled,
+    _container_seconds,
+    _is_matroska,
+    _run_cancellable,
+    _safe_remove,
+    DEEP_PROBE,
+    ExportCancelled,
+    ExportError,
+)
 from export.sub_flags import subtitle_flags
+from export.subtitles import (
+    _NOTE_SUBS_LOST,
+    _NOTE_SUBS_UNCOPYABLE,
+    _SUBTITLE_NAMES,
+    _TELETEXT_SUBTITLE_TYPES,
+    _TEXT_SUBTITLE_CODECS,
+    _carry_text_subtitles,
+    _note_mkv_teletext,
+    _subtitle_codecs,
+    _video_start_seconds,
+    describe_subtitle_tracks,
+    probe_subtitle_tracks,
+    TS_SUBTITLE_CODECS,
+)
 from export.text_subs import CARRIED_CODECS as _CARRIED_TEXT_SUBS
-
-
-class ExportError(Exception):
-    pass
+from export.ts_finish import (
+    _drop_empty_audio,
+    _finalise_ts_audio_meta,
+    _pad_tiny_ts,
+    _TS_MIN_PACKETS,
+    _TS_NULL_PACKET,
+    _unwritable_audio_streams,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -131,7 +206,7 @@ def _log_source_details(source_path):
                 "-show_streams", "-show_format", "-of", "json",
                 source_path,
             ],
-            capture_output=True, text=True,
+            capture_output=True, text=True, errors="replace",
         ).stdout
         data = json.loads(raw)
     except Exception:
@@ -239,7 +314,7 @@ def _output_duration_seconds(path):
              "-show_entries",
              "stream=codec_type,start_time,duration:stream_tags=DURATION",
              "-show_entries", "format=start_time", "-of", "json", path],
-            capture_output=True, text=True).stdout
+            capture_output=True, text=True, errors="replace").stdout
         info = json.loads(out)
         origin = float(info.get("format", {}).get("start_time") or 0.0)
         ends = []
@@ -265,7 +340,7 @@ def _output_duration_seconds(path):
                 "-of", "default=noprint_wrappers=1:nokey=1",
                 path,
             ],
-            capture_output=True, text=True,
+            capture_output=True, text=True, errors="replace",
         ).stdout.strip()
         return float(out)
     except Exception:
@@ -291,11 +366,6 @@ def _source_clock_jumps(source):
     except Exception:
         logger.debug("Clock-jump scan failed; assuming none", exc_info=True)
         return []
-
-
-def _jump_between(clock_jumps, t0, t1):
-    """Total clock jump, in seconds, lying strictly between t0 and t1."""
-    return sum(amount for split, amount in clock_jumps if t0 < split < t1)
 
 
 def ranges_to_segments(source, keep_ranges, frame_index=None):
@@ -338,162 +408,6 @@ def ranges_to_segments(source, keep_ranges, frame_index=None):
          frame_to_time(source, to_native(b), True))
         for a, b in keep_ranges
     ]
-
-
-def _audio_stream_decodes(source_path, stream_index, max_seconds=20):
-    """True if an audio stream yields at least one decoded frame.
-
-    Used only when the container gives no channel count or sample rate,
-    which happens on some broadcast audio-description tracks.  Blank
-    parameters mean they could not be determined, not that the stream is
-    empty - so ask the decoder, which is the only thing that settles it.
-
-    `stream_index` is PyAV's index, the same numbering the cutter uses - see
-    _usable_audio_tracks() for why that matters.  Reads a bounded window
-    from the start of the stream rather than the whole file: a track that
-    carries anything at all produces frames straight away, and a recording
-    can be several gigabytes.  A stream that genuinely holds nothing yields
-    nothing here and is correctly dropped.
-    """
-    import av
-    from smartcut.open_options import SOURCE_OPEN_OPTIONS
-    try:
-        with av.open(source_path, options=SOURCE_OPEN_OPTIONS) as container:
-            stream = container.streams[stream_index]
-            first = None
-            for packet in container.demux(stream):
-                if packet.pts is not None:
-                    t = float(packet.pts * stream.time_base)
-                    first = t if first is None else first
-                    if t - first > max_seconds:
-                        break
-                try:
-                    for frame in packet.decode():
-                        if frame.samples > 0:
-                            return True
-                except av.error.FFmpegError:
-                    continue          # one bad packet does not settle it
-    except Exception:
-        # Never let this decide against a track: if the check itself cannot be
-        # run, keeping the audio is the safe answer.
-        return True
-    return False
-
-
-def _usable_audio_tracks(source_path, n_audio):
-    """Return a list of audio-track indices that are actually usable.
-
-    Some broadcast recordings carry a malformed secondary audio track (e.g. a
-    visual-impaired "descriptions" track) reporting 0 channels / no sample
-    rate.  Passing such a track through corrupts the whole export - smartcut
-    can silently drop the video while struggling with it.  So each audio
-    stream is checked, and one with no channel count or sample rate is kept
-    only if it actually decodes.
-
-    **Read with PyAV - the library the cutter uses - and nothing else.**
-    This was an ffprobe call with a deep probe (-analyzeduration 30M
-    -probesize 60M), and a deep probe can NUMBER the streams differently from
-    a normal one and can leave a stream out altogether.  A BBC Three HD
-    recording (2026-10-04) has its main audio at stream 1 and a receiver-mix
-    audio-description track at stream 3 - "0 channels (visual impaired)
-    (descriptions) (dependent)" - as PyAV and a normal ffprobe both see it;
-    the deep probe listed ONE audio stream, called it 2 (the video's number
-    elsewhere), and the AD track not at all.  So the track was never even
-    considered, its decode check never ran, and the export dropped it -
-    after 2.3.16 and 2.3.17 had both fixed AD tracks lost a different way.
-    The decode check had the same flaw: a stream number from the deep probe,
-    used in a normal one.  Judging the tracks with the cutter's own reader
-    makes the tracks judged the tracks cut, in the same order and numbering.
-
-    Always keeps at least track 0 (so we never end up with no audio at all,
-    even if probing is inconclusive).
-    """
-    import av
-    from smartcut.open_options import SOURCE_OPEN_OPTIONS
-    try:
-        # Opened EXACTLY as the cutter opens it (smartcut/open_options.py), so
-        # the verdicts are about the streams it will cut, numbered as it
-        # numbers them, with the parameters it will see.
-        with av.open(source_path, options=SOURCE_OPEN_OPTIONS) as container:
-            streams = [
-                (s.index,
-                 int(getattr(s.codec_context, "channels", 0) or 0),
-                 int(s.codec_context.sample_rate or 0),
-                 s.codec_context.name or "?",
-                 s.metadata.get("language", "") or "",
-                 bool(s.disposition & (av.stream.Disposition.visual_impaired
-                                       | av.stream.Disposition.descriptions)))
-                for s in container.streams.audio
-            ]
-
-        usable = []
-        for audio_idx, (sidx, channels, rate, codec, language, described) \
-                in enumerate(streams):
-            label = []
-            if language:
-                label.append(language)
-            if described:
-                label.append("audio description")
-            logger.info(
-                "Audio track %d (source stream %s%s): codec=%s, channels=%d, "
-                "sample_rate=%d",
-                audio_idx, sidx,
-                (", " + ", ".join(label)) if label else "",
-                codec, channels, rate,
-            )
-            if channels > 0 and rate > 0:
-                usable.append(audio_idx)
-            elif _audio_stream_decodes(source_path, sidx):
-                # The container said nothing, but the stream decodes, so it
-                # carries audio and must be kept.
-                #
-                # A zero here means "the parameters could not be worked
-                # out", which is not the same as "there is no sound" - and
-                # treating the two as equivalent silently threw away real
-                # audio-description tracks (2.3.16).  Deeper probing was
-                # tried first and is not enough: a BBC One recording with a
-                # genuine AD track still read as "mp3, 0 channels, 0 Hz" with
-                # a 100 MB probe, while decoding its very first packets
-                # returned mono 1152-sample frames without difficulty.
-                #
-                # UK broadcast AD is often a receiver-mix track, carrying only
-                # the narration with silence between descriptions.  Sampling
-                # such a track at a few points will find silence nearly every
-                # time, so neither a probe nor a spot check can be trusted to
-                # declare it empty - whether it decodes at all is the honest
-                # question.
-                logger.info(
-                    "Audio track %d (source stream %s%s) has no parameters in "
-                    "the container header, but decodes - keeping it.",
-                    audio_idx, sidx,
-                    (", " + ", ".join(label)) if label else "",
-                )
-                usable.append(audio_idx)
-            else:
-                logger.warning(
-                    "Audio track %d (source stream %s%s) carries no audio in "
-                    "this recording and will be dropped.",
-                    audio_idx, sidx,
-                    (", " + ", ".join(label)) if label else "",
-                )
-        if len(streams) != n_audio:
-            # The cutter counted differently: keep everything rather than
-            # guess which of its tracks these verdicts belong to.
-            logger.warning(
-                "Audio probe found %d audio track(s) where the cutter has "
-                "%d; keeping all of them.", len(streams), n_audio)
-            return list(range(n_audio))
-
-    except Exception:
-        # If probing fails entirely, fall back to "all tracks".
-        logger.exception("Audio probe failed; keeping all %d track(s)", n_audio)
-        return list(range(n_audio))
-
-    if not usable:
-        # Probing found nothing usable - keep track 0 as a last resort.
-        return [0] if n_audio > 0 else []
-
-    return usable
 
 
 def _empty_audio_tracks(source_path):
@@ -622,7 +536,7 @@ def _probe_output_extra(path):
                 "-of", "default=noprint_wrappers=1:nokey=1",
                 path,
             ],
-            capture_output=True, text=True,
+            capture_output=True, text=True, errors="replace",
         ).stdout
         for line in out.splitlines():
             if line.strip().isdigit():
@@ -641,7 +555,7 @@ def _probe_output_extra(path):
                 "-of", "default=noprint_wrappers=1:nokey=1",
                 path,
             ],
-            capture_output=True, text=True,
+            capture_output=True, text=True, errors="replace",
         ).stdout.strip()
         if out.isdigit():
             video_bitrate = int(out)
@@ -649,34 +563,6 @@ def _probe_output_extra(path):
         pass
 
     return audio_frames, video_bitrate
-
-
-# Stuffing packet: PID 0x1FFF, which every demuxer discards unread.
-_TS_NULL_PACKET = bytes([0x47, 0x1F, 0xFF, 0x10]) + b"\xff" * 184
-_TS_MIN_PACKETS = 100
-
-
-def _pad_tiny_ts(path):
-    """Pad a very small .ts with stuffing packets so tools recognise it.
-
-    A cut of a frame or two of a flat or still picture can be under 2 KB -
-    nine transport packets.  That is too few for the format to be told
-    apart: ffprobe guessed "mpeg" and found no video, so a good export was
-    refused as "no readable video", and mkvmerge and ffmpeg refused it as
-    an unknown file when converting to .mkv or .mp4 (2026-12-13, found
-    with a two-frame cut of a synthetic test file; a frame of real
-    broadcast HD is tens of kilobytes and never this small).  Null packets
-    carry nothing and every player and tool skips them; 100 packets
-    (18.8 KB) is comfortably past what mkvmerge needs (it took 49).
-    """
-    try:
-        size = os.path.getsize(path)
-    except OSError:
-        return
-    if size == 0 or size % 188 or size >= _TS_MIN_PACKETS * 188:
-        return
-    with open(path, "ab") as f:
-        f.write(_TS_NULL_PACKET * (_TS_MIN_PACKETS - size // 188))
 
 
 def _kept_frames_before_first_keyframe(frame_index, keep_ranges):
@@ -722,7 +608,7 @@ def _count_output_frames(path):
             "-of", "default=noprint_wrappers=1:nokey=1",
             path,
         ]
-        out = subprocess.run(cmd, capture_output=True, text=True).stdout.strip()
+        out = subprocess.run(cmd, capture_output=True, text=True, errors="replace").stdout.strip()
         for line in out.splitlines():
             line = line.strip()
             if line.isdigit():
@@ -783,176 +669,6 @@ class _Cancel:
     @property
     def cancelled(self):
         return bool(self._is_cancelled())
-
-
-class _Cancelled(Exception):
-    """Raised when the user aborts an export, so the run unwinds promptly and
-    the caller can clean up partial files instead of finishing the job."""
-
-
-# Callers outside this module need to tell an abort apart from a failure - the
-# batch runner logged a cancelled job as a crash, complete with traceback,
-# because all it could catch was Exception.  Same class, public name.
-ExportCancelled = _Cancelled
-
-
-def _run_cancellable(cmd, cancel_cb=None):
-    """Run a subprocess like ``subprocess.run(..., capture_output=True)`` but
-    abortable: while it runs we poll ``cancel_cb`` a few times a second, and if
-    it turns true we kill the process and raise ``_Cancelled``.  stderr is
-    captured via a temp file so a chatty ffmpeg can't dead-lock on a full pipe.
-    With no ``cancel_cb`` it's a plain blocking run."""
-    if cancel_cb is None:
-        return subprocess.run(cmd, capture_output=True, text=True)
-    import tempfile
-    with tempfile.TemporaryFile(mode="w+") as errf:
-        proc = subprocess.Popen(
-            cmd, stdout=subprocess.DEVNULL, stderr=errf, text=True
-        )
-        while proc.poll() is None:
-            if cancel_cb():
-                proc.kill()
-                proc.wait()
-                raise _Cancelled()
-            time.sleep(0.15)
-        errf.seek(0)
-        err = errf.read()
-    return subprocess.CompletedProcess(cmd, proc.returncode, "", err)
-
-
-def _target_sar(aspect, width, height):
-    """Sample (pixel) aspect ratio that yields display aspect ``aspect`` at the
-    given coded ``width`` x ``height``, reduced to lowest terms.
-
-    For a target display ratio of n:d, the pixel ratio is SAR = (n*H)/(d*W) -
-    e.g. PAL 720x576 wants 16:15 for 4:3 and 64:45 for 16:9.  Returns
-    ``(num, den)`` or ``None`` when the aspect isn't one we stamp or the
-    dimensions are unknown.
-    """
-    dar = {"4:3": (4, 3), "16:9": (16, 9)}.get(aspect)
-    if not dar or not width or not height:
-        return None
-    sar = Fraction(dar[0] * height, dar[1] * width)
-    return sar.numerator, sar.denominator
-
-
-def _probe_video_stream(path):
-    """``(codec_name, width, height)`` of the first video stream, or
-    ``(None, 0, 0)`` if it can't be read."""
-    try:
-        out = run_quick(
-            ["ffprobe", "-v", "error", "-select_streams", "v:0",
-             "-show_entries", "stream=codec_name,width,height",
-             "-of", "default=noprint_wrappers=1", path],
-            capture_output=True, text=True,
-        ).stdout
-        codec, w, h = None, 0, 0
-        for line in out.splitlines():
-            line = line.strip()
-            if line.startswith("codec_name="):
-                codec = (line.split("=", 1)[1] or "") or None
-            elif line.startswith("width="):
-                w = int(line.split("=", 1)[1] or 0)
-            elif line.startswith("height="):
-                h = int(line.split("=", 1)[1] or 0)
-        return codec, w, h
-    except Exception:
-        return None, 0, 0
-
-
-def _aspect_correct_source(source_path, aspect, cancel_cb=None, work_dir=None):
-    """Stamp a display aspect (4:3 / 16:9) onto a COPY of the source, for
-    .ts/.mp4 output, returning the path to that temporary corrected source (or
-    None to leave the source untouched).
-
-    Why the source and not the finished cut: smartcut's output carries many SPS
-    - one at every copy/re-encode seam - and the H.264 bitstream filter can't
-    reassemble that, so stamping the cut truncates the file at the first seam.
-    The source has a single, consistent SPS, so the filter handles it cleanly;
-    the cut then inherits the corrected aspect on both its copied and its
-    re-encoded frames.  (.mkv doesn't come through here at all - it sets the
-    aspect on the container at mux time.)
-
-      * H.264 / HEVC: a sample (pixel) aspect ratio in the SPS/VUI, chosen so
-        width*SAR : height gives the wanted display ratio (h264_metadata /
-        hevc_metadata sample_aspect_ratio);
-      * MPEG-2: the display ratio in the sequence header (mpeg2_metadata
-        display_aspect_ratio).
-
-    The coded pixels are untouched.  Returns None - leaving the source as-is and
-    skipping the override - for "source", an unsupported codec, an ffmpeg
-    failure, or (critically) if the rewrite dropped frames, so a fragile stream
-    can never yield a short/truncated export.
-    """
-    if aspect in (None, "", "source"):
-        return None
-
-    codec, width, height = _probe_video_stream(source_path)
-    codec = (codec or "").lower()
-
-    if codec in ("h264", "hevc"):
-        sar = _target_sar(aspect, width, height)
-        if sar is None:
-            return None
-        bsf = "%s_metadata=sample_aspect_ratio=%d/%d" % (codec, sar[0], sar[1])
-    elif codec in ("mpeg2video", "mpeg2"):
-        dar = {"4:3": "4/3", "16:9": "16/9"}.get(aspect)
-        if dar is None:
-            return None
-        bsf = "mpeg2_metadata=display_aspect_ratio=%s" % dar
-    else:
-        logger.info(
-            "Display-aspect override skipped: codec %r isn't one we can stamp "
-            "losslessly.", codec,
-        )
-        return None
-
-    before = _count_output_frames(source_path)
-    # Beside the recording, or in the save's own working folder when the
-    # Working folder is in use: it is a copy of the WHOLE recording.
-    tmp = source_path + ".aspect-src.ts"
-    if work_dir:
-        tmp = os.path.join(work_dir,
-                           os.path.basename(source_path) + ".aspect-src.ts")
-    cmd = [
-        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-        "-i", source_path, "-map", "0", "-c", "copy",
-        "-bsf:v", bsf,
-        # Keep the stream zero-based, as Quick Stream Fix and the cut stages do.
-        "-muxpreload", "0", "-muxdelay", "0",
-        "-f", "mpegts", tmp,
-    ]
-    logger.info("Stamping %s display aspect onto the source via %s.", aspect, bsf)
-    proc = _run_cancellable(cmd, cancel_cb=cancel_cb)
-    if (proc.returncode != 0 or not os.path.exists(tmp)
-            or os.path.getsize(tmp) == 0):
-        logger.warning(
-            "Source aspect rewrite failed (ffmpeg rc=%s); exporting at the "
-            "source aspect.\n%s", proc.returncode,
-            (proc.stderr or "").strip()[:500],
-        )
-        _safe_remove(tmp)
-        return None
-
-    after = _count_output_frames(tmp)
-    if before and after and after < before - 1:
-        # The bitstream filter dropped frames - never proceed, or the cut would
-        # come out short.  Leave the source untouched and skip the override.
-        logger.warning(
-            "Source aspect rewrite dropped frames (%s -> %s); exporting at the "
-            "source aspect instead of risking a short file.", before, after,
-        )
-        _safe_remove(tmp)
-        return None
-    return tmp
-
-
-def _safe_remove(path):
-    try:
-        if path and os.path.exists(path):
-            os.remove(path)
-    except OSError:
-        pass
 
 
 def _build_seg_info(source, segments, keep_ranges, fps):
@@ -1090,7 +806,7 @@ def _call_smartcut(*args, **kwargs):
     return result
 
 
-def _video_settings(source_interlaced):
+def _video_settings(source_interlaced, aspect_stamp=None):
     """smartcut settings for a normal lossless cut.
 
     Mode and quality are smartcut's defaults; source_interlaced tells the
@@ -1102,12 +818,13 @@ def _video_settings(source_interlaced):
     from smartcut.video_cutter import VideoSettings
     from smartcut.media_utils import VideoExportMode, VideoExportQuality
     return VideoSettings(VideoExportMode.SMARTCUT, VideoExportQuality.NORMAL,
-                         source_interlaced=source_interlaced)
+                         source_interlaced=source_interlaced,
+                         aspect_stamp=aspect_stamp)
 
 
 def _run_smartcut(source_path, out_path, segments, n_audio, keep_ranges, fps,
                   progress_cb=None, cancel_cb=None, source_interlaced=None,
-                  media_container=None, drop_reason=None):
+                  media_container=None, drop_reason=None, aspect_stamp=None):
     """Export, passing through only usable audio tracks.
 
     Broken secondary tracks (0 channels / no sample rate) are detected and
@@ -1151,7 +868,8 @@ def _run_smartcut(source_path, out_path, segments, n_audio, keep_ranges, fps,
     try:
         err = _call_smartcut(mc, segments, out_path,
                         audio_export_info=audio_info, log_level="warning",
-                        video_settings=_video_settings(source_interlaced),
+                        video_settings=_video_settings(source_interlaced,
+                                                       aspect_stamp),
                         progress=prog, cancel_object=cancel)
         if err is None:
             # smart_cut deletes its output and returns quietly when stopped,
@@ -1228,7 +946,8 @@ def _run_smartcut(source_path, out_path, segments, n_audio, keep_ranges, fps,
 
     err = _call_smartcut(mc, segments, out_path,
                     audio_export_info=audio_info, log_level="warning",
-                    video_settings=_video_settings(source_interlaced),
+                    video_settings=_video_settings(source_interlaced,
+                                                       aspect_stamp),
                     progress=prog, cancel_object=cancel)
     if err is not None:
         raise ExportError(f"Export failed: {err}")
@@ -1247,19 +966,6 @@ def _run_smartcut(source_path, out_path, segments, n_audio, keep_ranges, fps,
     return 1
 
 
-# Broadcast audio description tracks are sparse - they carry nothing during
-# continuity, advert breaks or silent passages.  A cut that starts in one of
-# those gaps has no AD packet for the first several seconds, and a default
-# probe gives up before reaching one: the track then reads as "0 channels,
-# 0 Hz" and any mux that maps it fails with "sample rate not set".
-#
-# _usable_audio_tracks already probes the SOURCE deeply for exactly this
-# reason (a Film4 mono AD track).  The commands that read the CUT never got
-# the same treatment, which is why a scene starting a second before an advert
-# break could fail the whole export.  The window is wider here than for the
-# source because a cut can begin anywhere in a programme.
-DEEP_PROBE = ["-analyzeduration", "120M", "-probesize", "200M"]
-
 # For any ffmpeg step that RE-ENCODES audio: follow the timestamps and fill a
 # gap with silence, rather than butt the next samples up against the last.
 # An encoder works sample after sample, so a sparse track - UK broadcast
@@ -1268,56 +974,11 @@ DEEP_PROBE = ["-analyzeduration", "120M", "-probesize", "200M"]
 # 249 s MP4 (2026-10-04).  A continuous track has no gaps, so nothing changes.
 FILL_AUDIO_GAPS = ["-af", "aresample=async=1"]
 
-# mkvmerge has the same blind spot with its own limit: by default it probes
-# 0.3% of a file to find tracks, so a sparse audio description track whose
-# first packet is half a minute in simply is not seen, and the .mkv comes out
-# missing an audio track with no warning from either tool.
-MKVMERGE_PROBE = ["--probe-range-percentage", "100"]
 
 # Surgical per-run audio repair.  Substitutes payloads while preserving every
 # timestamp; see export/audio_substitute.py and the call site in
 # export_ranges().
 AUDIO_REPAIR_ENABLED = True
-
-
-def _mkvmerge_exe():
-    """Resolve the mkvmerge executable.
-
-    Prefer the path the user set in Settings; if that's blank or missing, fall
-    back to whatever is found on PATH.  Returns None if neither is available, in
-    which case the MKV export uses the ffmpeg fallback.
-    """
-    try:
-        from config.loader import ensure_config
-        configured = (
-            ensure_config().get("paths", {}).get("mkvmerge_binary", "") or ""
-        ).strip()
-    except Exception:
-        configured = ""
-    if configured:
-        if os.path.isfile(configured) and os.access(configured, os.X_OK):
-            return configured
-        logger.warning(
-            "Configured mkvmerge path '%s' is missing or not executable; "
-            "falling back to PATH.", configured,
-        )
-    return shutil.which("mkvmerge")
-
-
-def _have_mkvmerge():
-    """True if an mkvmerge executable is available (configured or on PATH)."""
-    return _mkvmerge_exe() is not None
-
-
-def _mkvpropedit_exe():
-    """mkvpropedit, from beside the mkvmerge in use or else on PATH."""
-    exe = _mkvmerge_exe()
-    if exe:
-        name = "mkvpropedit" + (".exe" if exe.lower().endswith(".exe") else "")
-        beside = os.path.join(os.path.dirname(exe), name)
-        if os.path.isfile(beside):
-            return beside
-    return shutil.which("mkvpropedit")
 
 
 # Cover pictures, by codec: the MIME type Matroska files them under and the
@@ -1347,7 +1008,7 @@ def _cover_pictures(path):
              "stream=index,codec_name:stream_disposition=attached_pic"
              ":stream_tags=filename",
              "-of", "json", path],
-            capture_output=True, text=True, timeout=60,
+            capture_output=True, text=True, errors="replace", timeout=60,
         ).stdout
         streams = json.loads(raw or "{}").get("streams", [])
     except Exception:
@@ -1430,6 +1091,8 @@ def _write_mkv_details(mkv_path, details, cancel_cb=None):
 
     The segment title is what players show; the description goes in a
     global DESCRIPTION tag, Matroska's own name for it.  Nothing is remuxed.
+    The title is NOT repeated as a global TITLE tag: players read both, and
+    mpv showed "The Dukes of Hazzard / The Dukes of Hazzard" (2026-12-16).
     Returns None on success, or why not, in English for the log.
     """
     exe = _mkvpropedit_exe()
@@ -1445,11 +1108,9 @@ def _write_mkv_details(mkv_path, details, cancel_cb=None):
                 f.write(
                     '<?xml version="1.0" encoding="UTF-8"?>\n<Tags><Tag>'
                     "<Targets><TargetTypeValue>50</TargetTypeValue></Targets>"
-                    "<Simple><Name>TITLE</Name><String>%s</String></Simple>"
                     "<Simple><Name>DESCRIPTION</Name><String>%s</String>"
                     "</Simple></Tag></Tags>\n"
-                    % (escape(details["title"]),
-                       escape(details["description"])))
+                    % escape(details["description"]))
             args += ["--tags", "global:" + tags]
         proc = _run_cancellable(args, cancel_cb=cancel_cb)
         # mkvpropedit exits 1 for warnings, with the change made.
@@ -1553,1387 +1214,6 @@ def _carry_cover_picture(source_path, out_path, out_kind, cancel_cb=None):
     return None
 
 
-
-def _aspect_dar(aspect):
-    """The display ratio string mkvmerge/ffmpeg want for an aspect override, or
-    None for 'source'/unknown."""
-    return {"4:3": "4/3", "16:9": "16/9"}.get(aspect)
-
-
-# Broadcast audio dispositions worth mirroring onto the output.  Kept small and
-# explicit: these are the flags a UK broadcast actually sets that a player uses
-# to label or choose a track.  "visual_impaired" (audio description) is the one
-# users notice; the others are carried through for faithfulness.
-_AUDIO_DISPOSITIONS = ("visual_impaired", "descriptions", "hearing_impaired",
-                       "comment", "dub", "original")
-
-
-def _source_audio_meta(path, sources=None):
-    """Per audio track (in stream order): the language and dispositions the
-    source carries, so the export can reproduce them faithfully.
-
-    Broadcast .ts flags audio description with an MPEG-TS descriptor that
-    ffmpeg surfaces as the visual_impaired/descriptions dispositions; players
-    label the track "visual impaired [eng]" from it.  The lossless cut and the
-    audio graft both drop these, and none of the output containers translate
-    the descriptor across on their own - so the mux step reads them from the
-    original recording here and re-states them (see _apply_audio_meta_args).
-
-    Returns a list of dicts: {"language": str, "dispositions": set[str]}.
-    Deliberately does NOT invent track names: mirroring the source means a
-    track the broadcaster left unnamed stays unnamed, and players fall back to
-    language + disposition for their label, exactly as they do on the source.
-    """
-    entries = ",".join(_AUDIO_DISPOSITIONS)
-    tracks = []
-    try:
-        out = run_quick(
-            ["ffprobe", "-v", "error", "-select_streams", "a",
-             "-show_entries",
-             "stream=index:stream_tags=language:stream_disposition=" + entries,
-             "-of", "json", path],
-            capture_output=True, text=True,
-        ).stdout
-        seen = set()
-        for s in json.loads(out).get("streams", []):
-            idx = s.get("index")
-            if idx in seen:      # .ts lists streams once per program
-                continue
-            seen.add(idx)
-            disp = s.get("disposition", {}) or {}
-            tracks.append({
-                "language": (s.get("tags", {}) or {}).get("language", ""),
-                "dispositions": {name for name in _AUDIO_DISPOSITIONS
-                                 if disp.get(name)},
-            })
-    except Exception:
-        logger.exception("Source audio metadata probe failed")
-    if sources is not None:
-        # The output's tracks in order, as positions among the SOURCE's audio
-        # tracks.  Matching by position alone put a flag on the wrong track
-        # whenever one ahead of it had been left out - an empty or
-        # unwritable track, or the retry with the main audio only - and
-        # could mark the main audio as audio description (code scan,
-        # 2026-11-13).
-        blank = {"language": "", "dispositions": set()}
-        tracks = [tracks[i] if 0 <= i < len(tracks) else blank
-                  for i in sources]
-    return tracks
-
-
-def _ffmpeg_audio_meta_args(ad_source, skip=(), sources=None):
-    """ffmpeg args that reproduce the source's per-track audio language and
-    dispositions on the output (for the .ts re-interleave, the ffmpeg MKV
-    fallback and the MP4 transcode).
-
-    Faithful to the source and nothing more: it sets each track's dispositions
-    to exactly the source's set (so nothing spurious is invented and no name is
-    added), and restores the language where the intermediate lost it.  Players
-    then label an audio-description track from its visual_impaired flag just as
-    they do on the original, which keeps the *other* tracks showing their
-    language rather than a bare index.
-    """
-    args = []
-    # `skip` lists source tracks that are not in the output.  Metadata is
-    # applied by output position, so those have to be left out and the
-    # remaining ones renumbered - otherwise every flag lands on the wrong track.
-    out_pos = 0
-    for i, info in enumerate(_source_audio_meta(ad_source or "",
-                                                  sources=sources)):
-        if i in skip:
-            continue
-        # ffmpeg joins multiple disposition flags with "+"; an empty set is
-        # cleared with "0" so nothing the muxer added by default lingers.
-        disp = "+".join(sorted(info["dispositions"])) if info["dispositions"] \
-            else "0"
-        args += ["-disposition:a:%d" % out_pos, disp]
-        if info["language"]:
-            args += ["-metadata:s:a:%d" % out_pos,
-                     "language=%s" % info["language"]]
-        out_pos += 1
-    return args
-
-
-def _mkvmerge_video_track_id(exe, ts_path):
-    """The first video track's id as mkvmerge sees it (needed to target
-    --aspect-ratio).  Falls back to 0 - the usual id for a single-video .ts -
-    on any failure."""
-    try:
-        out = run_quick(
-            [exe, *MKVMERGE_PROBE, "-J", ts_path], capture_output=True, text=True,
-        ).stdout
-        data = json.loads(out)
-        for t in data.get("tracks", []):
-            if t.get("type") == "video":
-                return t.get("id", 0)
-    except Exception:
-        pass
-    return 0
-
-
-# Audio mkvmerge cannot read from an MPEG-TS - it identifies the .ts
-# without the track and leaves it out of the .mkv without an error.  Opus
-# (YouTube's audio) is the one met so far (2026-10-17).  Named rather than
-# found by comparing track counts: mkvmerge also under-reports broadcast
-# audio-description tracks whose header has not been parsed yet (most of
-# the corpus's raw recordings), and those it does carry through a cut.
-MKVMERGE_TS_UNREADABLE = ("opus",)
-
-
-def _mkvmerge_sees_video(exe, ts_path):
-    """False only when mkvmerge reads the cut and finds no video track in it.
-
-    Any failure to ask counts as True, so a probe that cannot run never
-    changes which tool builds the .mkv.
-    """
-    try:
-        out = run_quick(
-            [exe, *MKVMERGE_PROBE, "-J", ts_path], capture_output=True, text=True,
-        ).stdout
-        tracks = json.loads(out).get("tracks", [])
-    except Exception:
-        return True
-    return any(t.get("type") == "video" for t in tracks)
-
-
-def _mkvmerge_missing_audio(exe, ts_path):
-    """Codec names of the cut's audio tracks mkvmerge would not read."""
-    try:
-        out = subprocess.run(
-            ["ffprobe", "-v", "error", "-select_streams", "a",
-             "-show_entries", "stream=codec_name", "-of", "csv=p=0", ts_path],
-            capture_output=True, text=True, timeout=60).stdout
-    except Exception:
-        return []
-    probed = [l.strip().lower() for l in out.splitlines() if l.strip()]
-    return sorted({p for p in probed if p in MKVMERGE_TS_UNREADABLE})
-
-
-def _is_matroska(path):
-    """True for a Matroska file, judged by its name as the cut writes it."""
-    return str(path).lower().endswith((".mkv", ".mka", ".mks", ".webm"))
-
-
-def _mkvmerge_subtitle_track_ids(exe, path):
-    """Every subtitle track's id as mkvmerge sees it, or [] on any failure."""
-    try:
-        data = json.loads(run_quick(
-            [exe, *MKVMERGE_PROBE, "-J", path], capture_output=True, text=True,
-        ).stdout)
-        return [t.get("id") for t in data.get("tracks", [])
-                if t.get("type") == "subtitles" and t.get("id") is not None]
-    except Exception:
-        return []
-
-
-def _relax_ts_audio_via_mkvmerge(ts_path, exe, cancel_cb=None):
-    """Repackage a .ts whose copied audio players can't read - losslessly, and
-    without disturbing the video.
-
-    smartcut's straight copy of some broadcast LATM (notably 6-channel) yields a
-    .ts whose audio ffmpeg and media players can't see at all, even though the
-    bytes are valid (mkvmerge reads them fine).  So we let mkvmerge rewrite that
-    LATM as native AAC into a temporary .mkv, then ffmpeg muxes a new .ts that
-    keeps the ORIGINAL video stream untouched (a straight TS-to-TS copy - the
-    video never goes through Matroska, which would upset the field-coded frame
-    timing and make playback stutter) and takes the now-readable audio from the
-    .mkv.  Nothing is decoded or re-encoded, so the audio samples stay
-    bit-identical, the video frames and their timing are exactly as smartcut
-    wrote them, and A/V sync is preserved.
-
-    Replaces ts_path in place on success.  Returns True if it worked.
-    """
-    tmp_mkv = ts_path + ".relax.mkv"
-    tmp_ts = ts_path + ".relax.ts"
-    try:
-        r1 = _run_cancellable([exe, *MKVMERGE_PROBE, "-o", tmp_mkv, ts_path],
-                              cancel_cb=cancel_cb)
-        if r1.returncode >= 2 or not os.path.exists(tmp_mkv):
-            logger.warning(
-                "mkvmerge could not repackage the .ts audio: %s",
-                (r1.stderr or r1.stdout or "").strip(),
-            )
-            return False
-        # Original video (and any subtitles) from the .ts, readable audio from
-        # the .mkv.  The original unreadable audio is simply not mapped.
-        r2 = _run_cancellable(
-            ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-             "-i", ts_path, "-i", tmp_mkv,
-             "-map", "0:v", "-map", "1:a", "-map", "0:s?",
-             "-c", "copy", "-f", "mpegts", tmp_ts],
-            cancel_cb=cancel_cb,
-        )
-        if r2.returncode != 0 or not os.path.exists(tmp_ts):
-            logger.warning(
-                "ffmpeg could not graft the repackaged audio onto the .ts: %s",
-                (r2.stderr or "").strip(),
-            )
-            return False
-        os.replace(tmp_ts, ts_path)
-        return True
-    finally:
-        for p in (tmp_mkv, tmp_ts):
-            try:
-                if os.path.exists(p):
-                    os.remove(p)
-            except OSError:
-                pass
-
-
-def _audio_decode_errors(path, cancel_cb=None, progress_cb=None,
-                         span=(0.0, 1.0), phase="verify"):
-    """How many decoder complaints the audio produces, across the WHOLE file.
-
-    Returns None if the check itself could not be run, which callers treat as
-    "no evidence of a problem" rather than as a failure.
-
-    This used to sample six thirty-second windows rather than decode the lot,
-    on the stated grounds that a full decode "costs minutes".  Measured, it
-    does not: ten minutes of 5.1 AAC decodes in 1.2 seconds, so a
-    three-hour recording costs about twenty - against roughly half a second
-    for the windows.  Twenty seconds on an export that already takes minutes
-    is worth paying, because sampling cannot do the job being asked of it.
-    The fault this check exists to catch is scattered frames - 83 of 415,696
-    on the recording that prompted it, sitting at scene starts - and six
-    windows covering three minutes of three hours will nearly always miss
-    them.  A check that can pass a bad file is worse than the seconds it saves.
-
-    Progress is read from ffmpeg's own -progress output, so the bar moves
-    through the decode rather than stepping once per window.
-
-    All audio tracks are decoded, in one pass.  Checking only the first left
-    audio description tracks unverified, which is backwards: they are sparse
-    by design and so the likeliest to be damaged without anyone noticing.
-    """
-    total_seconds = _container_seconds(path) or 0.0
-    low, high = span
-
-    def report(fraction):
-        if progress_cb is None:
-            return
-        fraction = min(1.0, max(0.0, fraction))
-        progress_cb({
-            "percent": max(1, min(99,
-                                  int(round((low + fraction * (high - low))
-                                            * 100)))),
-            "phase": phase,
-            "scene": 1,
-            "total_scenes": 1,
-        })
-
-    report(0.0)
-
-    # EVERY audio track, not just the first.  ffmpeg decodes them in one pass,
-    # so the second track is nearly free - and an audio description track,
-    # silent for long stretches by design, is the one most likely to fail
-    # quietly.  It is never track 0.
-    cmd = [
-        "ffmpeg", "-hide_banner", "-v", "error",
-        "-i", path, "-map", "0:a?",
-        "-progress", "pipe:1", "-f", "null", "-",
-    ]
-    try:
-        proc, err_file = popen_progress(cmd)
-    except Exception:
-        return None
-
-    try:
-        for line in proc.stdout:
-            if cancel_cb is not None and cancel_cb():
-                proc.kill()
-                proc.wait()
-                raise _Cancelled()
-            line = line.strip()
-            if line.startswith("out_time_ms=") and total_seconds:
-                try:
-                    secs = int(line.split("=", 1)[1]) / 1_000_000.0
-                    report(secs / total_seconds)
-                except (ValueError, ZeroDivisionError):
-                    pass
-    finally:
-        proc.wait()
-
-    err = read_stderr(err_file) or ""
-    report(1.0)
-    return sum(
-        1 for line in err.splitlines()
-        if "not allocated" in line
-        or "Invalid data found" in line
-        or "Error submitting packet" in line
-    )
-
-
-def _audio_census_ok(candidate, reference, cancel_cb=None,
-                     require_tracks=False):
-    """True if the finished file holds the audio the cut it came from held.
-
-    A decode check answers "does what is there play?".  It cannot answer "is
-    it all there?", because a track missing most of its frames decodes
-    perfectly - which is how a two-and-a-half-hour film once shipped with 126
-    audio frames in it and passed verification.
-
-    Compares EVERY track, not just the first.  An audio description track is
-    silent for long stretches by its nature, so it is the one most likely to
-    lose its content quietly, and it is never track 0.
-
-    The tolerance is deliberately loose.  A repackage is not obliged to
-    preserve the packet count exactly - a muxer may legitimately drop a
-    damaged frame or two - and this is a floor against a track that is
-    essentially empty, not an assertion that nothing changed.
-    """
-    reference_counts = _audio_frame_counts(reference)
-    candidate_counts = _audio_frame_counts(candidate)
-    # `require_tracks`: every track with audio in it must still be there.
-    # For the .mkv, built from a .ts that already holds exactly the tracks
-    # wanted, a missing track is a fault, not a choice.  mkvmerge does not
-    # read Opus from MPEG-TS at all and leaves it out without an error, so a
-    # YouTube download's only audio track vanished from the .mkv and this
-    # check passed it - with no audio tracks left there was "nothing to
-    # compare" (2026-10-17).
-    if require_tracks:
-        wanted = len([n for n in (reference_counts or []) if n > 0])
-        have = len([n for n in (candidate_counts or []) if n > 0])
-        if have < wanted:
-            logger.warning(
-                "Audio census: %d audio track(s) in the finished file against "
-                "%d in the cut it was built from - a track was left out.",
-                have, wanted)
-            return False
-    if not reference_counts or not candidate_counts:
-        return True               # nothing to compare; not evidence of a fault
-
-    pairs = list(zip(candidate_counts, reference_counts))
-
-    if len(candidate_counts) != len(reference_counts):
-        # An export may legitimately leave a track out - MP4 drops audio that
-        # carries nothing in the kept scenes, because an empty track stalls
-        # the encode.  Dropping the empty ones from the reference usually
-        # lines the two lists back up.
-        trimmed = [c for c in reference_counts if c > 0]
-        if len(trimmed) == len(candidate_counts):
-            pairs = list(zip(candidate_counts, trimmed))
-        else:
-            # Still not matched, so which track is which is guesswork.  Check
-            # the largest on each side - that is the programme audio, which is
-            # always present - and say plainly that the rest went unchecked.
-            logger.info(
-                "Audio census: %d track(s) out against %d in, which cannot be "
-                "matched up; checking the main track only.",
-                len(candidate_counts), len(reference_counts),
-            )
-            pairs = [(max(candidate_counts), max(reference_counts))]
-
-    for position, (got, expected) in enumerate(pairs):
-        if expected and got < expected * 0.9:
-            logger.error(
-                "Audio track %d holds %s frame(s) where the cut has %s - the "
-                "track is essentially empty, so the file is not being "
-                "accepted.", position, got, expected,
-            )
-            return False
-
-    logger.debug("Audio census: %s frame(s) out, %s in.",
-                 candidate_counts, reference_counts)
-    return True
-
-
-def _mkv_audio_ok(mkv_path, cancel_cb=None, reference_path=None,
-                  progress_cb=None):
-    """True if the repackage into .mkv did not damage the audio.
-
-    mkvmerge repackages broadcast LATM-muxed AAC into Matroska's native A_AAC
-    using a single fixed codec configuration.  When the channel configuration
-    the output declares does not match the frames, the decoder rejects every
-    such frame ("channel element ... is not allocated / Invalid data found")
-    and the .mkv is silent even though mkvmerge reported success.
-
-    The question is whether the REPACKAGE broke the audio, not whether the
-    audio is flawless - and those are different questions on a broadcast
-    recording.  A recording with a little digital breakup carries a handful of
-    frames no decoder can read: 53 of 500,483 on the Channel 4 file this was
-    written against.  Failing on any complaint at all meant two damaged
-    frames, present in the source and in every intermediate, condemned a
-    perfectly good repackage - so the export rebuilt with ffmpeg, saw the same
-    two frames, and re-encoded the whole track.  An hour of work and a real
-    loss of quality, to fix nothing.
-
-    So compare against the intermediate the .mkv was built from.  No more
-    errors than the source already had means the repackage introduced none,
-    whatever the absolute count.  Without a reference, only a clean decode
-    counts - the old behaviour.
-    """
-    # The check gets the WHOLE bar, and the reference pass - when it runs -
-    # starts a fresh one under its own phase.
-    #
-    # It used to be half the bar each, reserving the top half for a reference
-    # pass that only runs when the first pass finds complaints, which is the
-    # minority of exports. On the common clean file the bar therefore filled
-    # to 50%, `done()` jumped it to 99, and the user saw it leap from half to
-    # full with nothing in between - reported as "gets to 50% and then jumps
-    # straight to 100%". The check really had finished at 50%; the bar was
-    # simply describing work that was not going to happen.
-    #
-    # Reserving space for the rare branch made the common case wrong. Better
-    # to let the common case run edge to edge and treat the rare second pass
-    # as what it is - a second pass, with its own label and its own bar.
-    # `verify_reference` is a distinct phase precisely so a consumer can tell
-    # them apart and restart rather than clamp; consumers that weight phases
-    # fall back to a default for names they do not know.
-    def done():
-        if progress_cb is not None:
-            progress_cb({"percent": 99, "phase": "verify",
-                         "scene": 1, "total_scenes": 1})
-
-    got = _audio_decode_errors(mkv_path, cancel_cb=cancel_cb,
-                               progress_cb=progress_cb, span=(0.0, 1.0))
-    if got is None:
-        done()
-        return True            # never block an export on a verification hiccup
-    if got == 0:
-        done()
-        return True
-    if reference_path is None or not os.path.exists(reference_path):
-        done()
-        return False
-    baseline = _audio_decode_errors(reference_path, cancel_cb=cancel_cb,
-                                    progress_cb=progress_cb, span=(0.0, 1.0),
-                                    phase="verify_reference")
-    if baseline is None:
-        done()
-        return False
-    if got <= baseline:
-        logger.info(
-            "MKV audio shows %d decoder complaint(s), the same as the cut it "
-            "was built from - these are damaged frames in the recording, not "
-            "the repackage. Keeping the lossless audio.",
-            got,
-        )
-        return True
-    return False
-
-
-def _chapter_marks(segment_durations, extra_marks=None):
-    """Chapter start times for the output, in seconds, plus its total length.
-
-    A chapter starts at every scene join, as it always has.  `extra_marks` are
-    the user's own chapter marks (the A key), already converted to output time
-    by `_marks_in_output`.  Both end up in one sorted list.
-
-    Marks that coincide with a scene join are dropped rather than written
-    twice: a mark placed on a cut point is the same chapter either way, and
-    two chapters a millisecond apart is a mess to navigate.
-    """
-    starts = []
-    cursor = 0.0
-
-    for dur in segment_durations:
-        starts.append(cursor)
-        cursor += float(dur)
-
-    total = cursor
-
-    for mark in (extra_marks or []):
-        mark = float(mark)
-        if 0.0 <= mark < total:
-            starts.append(mark)
-
-    starts.sort()
-
-    # About one frame's worth: closer together than this and they are the
-    # same point as far as anyone navigating the file is concerned.
-    tolerance = 0.05
-
-    merged = []
-    for start in starts:
-        if merged and start - merged[-1] < tolerance:
-            continue
-        merged.append(start)
-
-    return merged, total
-
-
-def _write_ffmetadata_chapters(meta_path, segment_durations, extra_marks=None):
-    """Write the output's chapters as an ffmpeg metadata file; returns its path.
-
-    The same list mkvmerge is given - a chapter at every scene join plus the
-    user's own marks - for the ffmpeg-written .mkv and for an .mp4.
-    """
-    chapters = [";FFMETADATA1"]
-    starts, total = _chapter_marks(segment_durations, extra_marks)
-
-    for i, start in enumerate(starts, start=1):
-        start_ms = int(round(start * 1000))
-
-        # Each chapter runs to the next one, the last to the end of the file.
-        next_start = starts[i] if i < len(starts) else total
-        end_ms = int(round(next_start * 1000))
-
-        # Human-readable timecode of the chapter start (HH:MM:SS).
-        total_s = start_ms // 1000
-        h, rem = divmod(total_s, 3600)
-        m, s = divmod(rem, 60)
-        tc = f"{h:02d}:{m:02d}:{s:02d}"
-
-        chapters += [
-            "[CHAPTER]",
-            "TIMEBASE=1/1000",
-            f"START={start_ms}",
-            f"END={end_ms}",
-            f"title=Chapter {i:02d} ({tc})",
-        ]
-
-    with open(meta_path, "w") as f:
-        f.write("\n".join(chapters) + "\n")
-    return meta_path
-
-
-def _marks_in_output(markers, keep_ranges, frame_index, segment_durations,
-                     clock_jumps=()):
-    """Convert source-frame chapter marks into output times, in seconds.
-
-    A mark only survives if it falls inside a kept range - one sitting in cut
-    material has nowhere to go.  Its position is measured from the start of
-    the range it lands in, then offset by the scenes already written, so it
-    stays on the same picture it was placed on.
-
-    Times come from the frame index rather than frame arithmetic, for the same
-    reason the scene joins do: on field-coded HD the per-frame spacing is not
-    a uniform 1/fps, so counting frames drifts.  Any leap in the source clock
-    between the range start and the mark (see _source_clock_jumps) is taken
-    out, as the cut itself takes it out.
-    """
-    if not markers:
-        return []
-
-    out = []
-
-    for mark in sorted(markers):
-
-        offset = 0.0
-
-        for (start, end), duration in zip(keep_ranges, segment_durations):
-
-            if start <= mark <= end:
-                try:
-                    mark_s = frame_index.seconds_of(mark)
-                    start_s = frame_index.seconds_of(start)
-                    into = (
-                        mark_s - start_s
-                        - _jump_between(clock_jumps, start_s, mark_s)
-                    )
-                except Exception:
-                    break
-
-                out.append(offset + max(0.0, into))
-                break
-
-            offset += float(duration)
-
-    return out
-
-
-def _write_mkv_chapters(ts_path, mkv_path, segment_durations, aspect="source",
-                        cancel_cb=None, progress_cb=None, ad_source=None,
-                        extra_marks=None, problems=None, audio_sources=None):
-    """Build the final .mkv from the cut .ts, one chapter per scene.
-
-    mkvmerge (mkvtoolnix) is preferred: it repackages the broadcast LATM-muxed
-    AAC into Matroska's native A_AAC, which is the most portable result.  But it
-    does so with a single fixed configuration, and Channel 4 HD's in-band,
-    varying channel config can't be captured that way - the repackaged audio
-    then won't decode (a silent .mkv).  So we verify the muxed audio and, if it
-    doesn't decode, rebuild with ffmpeg, which stream-copies the LATM frames
-    untouched (generic A_MS/ACM wrapper) - less "native", but it actually plays
-    in Plex/Jellyfin and other ffmpeg-based players.  The video is copied
-    untouched either way.  If mkvmerge isn't installed we use ffmpeg directly.
-
-    A 4:3/16:9 `aspect` override is written as the container's display
-    dimensions (mkvmerge --aspect-ratio, ffmpeg -aspect) rather than into the
-    H.264 bitstream, so field-coded HD keeps the seek points smartcut produced.
-
-    The mux and the audio verify/rebuild have no measurable progress but can take
-    20-30s, so we flag each stage to `progress_cb` with a negative percent - a
-    cue for the UI to show a busy/pulsing bar instead of a frozen one.
-
-    `problems`, a list, receives a (headline, explanation) pair for each fault
-    the finished file still has.  Two used to go only to the log, so the
-    summary showed nothing worse than its "repackaged audio" footnote over an
-    .mkv whose audio was missing or would not play (code scan, 2026-11-13).
-    """
-    def _problem(label, full):
-        logger.error(full)
-        if problems is not None:
-            problems.append((NoteText(label), full))
-
-    def _busy(phase):
-        if progress_cb is not None:
-            progress_cb({"phase": phase, "percent": -1})
-
-    if cancel_cb is not None and cancel_cb():
-        raise _Cancelled()
-    exe = _mkvmerge_exe()
-    if exe and not _is_matroska(ts_path) and not _mkvmerge_sees_video(exe, ts_path):
-        # A cut of a single HEVC frame: mkvmerge finds no video track in it
-        # at all - it seems to need the start of a second picture to know
-        # the first has ended - and wrote an .mkv with no tracks, which
-        # nothing could open (2026-12-13).  ffmpeg reads it; let it build
-        # the file, as it does when mkvmerge is not installed.
-        logger.info("mkvmerge finds no video in the cut; building the .mkv "
-                    "with ffmpeg instead.")
-        exe = None
-    # Only a transport stream: from a Matroska intermediate mkvmerge reads
-    # Opus itself, and the route below would add the audio a second time.
-    missing = (_mkvmerge_missing_audio(exe, ts_path)
-               if exe and not _is_matroska(ts_path) else [])
-    if missing:
-        # mkvmerge cannot read every audio track from the cut - Opus, from a
-        # YouTube download, it does not take from MPEG-TS at all - and would
-        # leave those out without an error.  ffmpeg copies them unchanged.
-        #
-        # So ffmpeg lifts the audio out of the .ts into a Matroska audio
-        # file, unchanged, and mkvmerge takes the video from the .ts as
-        # usual and the audio from that.  Not ffmpeg for the whole .mkv:
-        # the cut of a YouTube MP4 carries video packets with no timestamp
-        # at all, which mkvmerge copes with and ffmpeg's Matroska muxer
-        # refuses ("Can't write packet with unknown timestamp") - the first
-        # version of this fix failed exactly so on the real file.
-        logger.info(
-            "mkvmerge cannot read %s audio from the cut's .ts; taking the "
-            "audio across with ffmpeg, unchanged.", ", ".join(missing))
-        _busy("finalise_mkv")
-        audio_mka = mkv_path + ".audio.mka"
-        try:
-            r = subprocess.run(
-                ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-                 *DEEP_PROBE, "-i", ts_path, "-map", "0:a", "-c", "copy",
-                 audio_mka], capture_output=True, text=True)
-            if r.returncode != 0 or not os.path.exists(audio_mka):
-                raise ExportError("Taking the audio out of the cut failed:\n"
-                                  + (r.stderr or "").strip())
-            _write_mkv_chapters_mkvmerge(ts_path, mkv_path, segment_durations,
-                                         exe, aspect=aspect,
-                                         cancel_cb=cancel_cb,
-                                         ad_source=ad_source,
-                                         extra_marks=extra_marks,
-                                         extra_inputs=[audio_mka],
-                                         audio_sources=audio_sources)
-        finally:
-            if os.path.exists(audio_mka):
-                os.remove(audio_mka)
-        if not _audio_census_ok(mkv_path, ts_path, cancel_cb=cancel_cb,
-                                require_tracks=True):
-            _problem(_NOTE_MKV_NO_AUDIO,
-                     "The .mkv is missing audio that the cut it was built "
-                     "from has - see the audio census in the log. The .ts "
-                     "output from the same cut keeps it.")
-        return False
-    if exe:
-        _busy("finalise_mkv")
-        _write_mkv_chapters_mkvmerge(ts_path, mkv_path, segment_durations, exe,
-                                     aspect=aspect, cancel_cb=cancel_cb,
-                                     ad_source=ad_source,
-                                     extra_marks=extra_marks,
-                                     audio_sources=audio_sources)
-        # The verify used to run under the mux's busy indicator, so the
-        # decode looked like the mux still going.  It reports its own phase
-        # now.  The census runs first: it is far cheaper than the decode, and
-        # a file that has lost most of its frames need not be decoded to be
-        # rejected.
-        if (_audio_census_ok(mkv_path, ts_path, cancel_cb=cancel_cb,
-                             require_tracks=True)
-                and _mkv_audio_ok(mkv_path, cancel_cb=cancel_cb,
-                                  reference_path=ts_path,
-                                  progress_cb=progress_cb)):
-            # Don't name a codec here.  This used to say "repackaged to native
-            # AAC", which is right for the broadcast LATM case this path was
-            # written for but wrong for anything else - a Dolby Digital Plus
-            # source logged as having been turned into AAC when both the input
-            # and the output were E-AC-3 and nothing had been converted at all.
-            logger.info(
-                "MKV audio repackaged into its native Matroska form by "
-                "mkvmerge (verified decodable)."
-            )
-            return False
-        logger.warning(
-            "mkvmerge's MKV audio won't decode; rebuilding with ffmpeg to keep "
-            "the broadcast audio intact (see the export summary for why)."
-        )
-        _busy("rebuild_audio")
-        _write_mkv_chapters_ffmpeg(ts_path, mkv_path, segment_durations,
-                                   aspect=aspect, cancel_cb=cancel_cb,
-                                   ad_source=ad_source,
-                                   extra_marks=extra_marks,
-                                   audio_sources=audio_sources)
-
-        # Verify the rebuild too.  When a broadcast changes its channel
-        # configuration part-way through - Channel 4 HD films do - no lossless
-        # route can work: Matroska stores one configuration for the track, so
-        # whichever is written, the frames using the other one fail to decode
-        # ("channel element 1.0 is not allocated").  Both mkvmerge and ffmpeg
-        # hit the same wall, and shipping the result means an export that took
-        # an hour produces a file that will not play.
-        #
-        # So re-encode the audio, which normalises the stream to one
-        # configuration.  It is a real loss of quality, and it is still far
-        # better than a file nobody can watch.
-        if (_audio_census_ok(mkv_path, ts_path, cancel_cb=cancel_cb,
-                             require_tracks=True)
-                and _mkv_audio_ok(mkv_path, cancel_cb=cancel_cb,
-                                  reference_path=ts_path,
-                                  progress_cb=progress_cb)):
-            return True
-        logger.warning(
-            "The rebuilt MKV audio won't decode either - its configuration "
-            "changes part-way through (a broadcast switching channel layout, "
-            "or a join of sound from different encoders), which no lossless "
-            "route can put into Matroska. Re-encoding the audio to AAC so "
-            "the file plays."
-        )
-        _busy("recode_audio")
-        # Rebuild from the .ts rather than re-encoding the .mkv just written:
-        # that .mkv's audio header is the thing that is wrong, so decoding it
-        # yields almost no samples and the "re-encoded" track comes out
-        # seconds long.
-        if _reencode_mkv_audio_from_ts(
-                ts_path, mkv_path, segment_durations, aspect=aspect,
-                cancel_cb=cancel_cb, ad_source=ad_source,
-                extra_marks=extra_marks, progress_cb=progress_cb,
-                total_seconds=sum(segment_durations or []),
-                audio_sources=audio_sources):
-            logger.info("MKV audio re-encoded to AAC (verified decodable).")
-        else:
-            _problem(_NOTE_MKV_AUDIO_UNPLAYABLE,
-                     "Couldn't re-encode the MKV audio; the file's audio may "
-                     "not play. Export it again with Audio set to AAC in the "
-                     "profile, or save it as .ts.")
-        return True
-    else:
-        logger.warning(
-            "mkvmerge (mkvtoolnix) not found; using ffmpeg for the MKV.  The "
-            "audio is kept as broadcast LATM in the generic A_MS/ACM wrapper - "
-            "it plays in Plex/Jellyfin and other ffmpeg-based players.  Install "
-            "mkvtoolnix (or set its path in Settings) for native AAC where the "
-            "broadcast allows it."
-        )
-        _busy("rebuild_audio")
-        _write_mkv_chapters_ffmpeg(ts_path, mkv_path, segment_durations,
-                                   aspect=aspect, cancel_cb=cancel_cb,
-                                   ad_source=ad_source,
-                                   extra_marks=extra_marks,
-                                   audio_sources=audio_sources)
-        return True
-
-
-def _write_mkv_chapters_mkvmerge(ts_path, mkv_path, segment_durations, exe,
-                                 aspect="source", cancel_cb=None, ad_source=None,
-                                 extra_marks=None, extra_inputs=(),
-                                 audio_sources=None):
-    """Mux the cut .ts into .mkv with mkvmerge (native AAC, lossless)."""
-    # mkvmerge's simple/OGM chapter format: absolute HH:MM:SS.mmm timestamps.
-    lines = []
-    starts, _total = _chapter_marks(segment_durations, extra_marks)
-
-    for i, start in enumerate(starts, start=1):
-        start_ms = int(round(start * 1000))
-        total_s = start_ms // 1000
-        h, rem = divmod(total_s, 3600)
-        m, s = divmod(rem, 60)
-        ms = start_ms % 1000
-        lines.append("CHAPTER%02d=%02d:%02d:%02d.%03d" % (i, h, m, s, ms))
-        lines.append(
-            "CHAPTER%02dNAME=Chapter %02d (%02d:%02d:%02d)" % (i, i, h, m, s)
-        )
-
-    chapter_path = mkv_path + ".chapters.txt"
-    with open(chapter_path, "w") as f:
-        f.write("\n".join(lines) + "\n")
-
-    try:
-        cmd = [
-            exe,
-            *MKVMERGE_PROBE,
-            "-o", mkv_path,
-            "--chapters", chapter_path,
-        ]
-        dar = _aspect_dar(aspect)
-        if dar:
-            # Set the display aspect on the container (no bitstream rewrite).
-            vid = _mkvmerge_video_track_id(exe, ts_path)
-            cmd += ["--aspect-ratio", "%d:%s" % (vid, dar)]
-            logger.info("Setting %s display aspect on the MKV (track %d).",
-                        aspect, vid)
-        # Re-state broadcast audio-description marking.  The .ts carries it as
-        # an MPEG-TS descriptor which mkvmerge doesn't translate, so the MKV
-        # would show a bare "[eng]" where the .ts shows "visual impaired
-        # [eng]".  Read it from the original recording (ad_source) rather than
-        # the cut intermediate: smartcut's remux and the lossless audio graft
-        # both drop the descriptor, so the intermediate no longer carries it.
-        # Matroska's own equivalent is the visual-impaired track flag plus a
-        # track name; map the source audio order onto mkvmerge's track ids and
-        # set both on any flagged track.
-        # Re-state the source's audio-description marking on the MKV.  The .ts
-        # carries it as an MPEG-TS descriptor that mkvmerge doesn't translate,
-        # and the cut/graft dropped it from the intermediate, so read it from
-        # the original recording (ad_source).  We set only Matroska's
-        # visual-impaired FLAG - not a track name - so players label the track
-        # from the flag exactly as they do on the source, and the other tracks
-        # keep showing their language rather than a bare index.
-        meta = _source_audio_meta(ad_source or ts_path, sources=audio_sources)
-        if any("visual_impaired" in t["dispositions"] for t in meta):
-            try:
-                ident = json.loads(run_quick(
-                    [exe, *MKVMERGE_PROBE, "-J", ts_path], capture_output=True, text=True,
-                ).stdout)
-                audio_tids = [t.get("id") for t in ident.get("tracks", [])
-                              if t.get("type") == "audio"]
-            except Exception:
-                logger.exception("mkvmerge identify failed; AD flag not set")
-                audio_tids = []
-            # --visual-impaired-flag needs MKVToolNix 52+ (2021); older ones
-            # reject unknown options outright, so probe before using it.
-            try:
-                have_vi_flag = "--visual-impaired-flag" in run_quick(
-                    [exe, "--help"], capture_output=True, text=True,
-                ).stdout
-            except Exception:
-                have_vi_flag = False
-            for info, tid in zip(meta, audio_tids):
-                if "visual_impaired" not in info["dispositions"] or tid is None:
-                    continue
-                if have_vi_flag:
-                    cmd += ["--visual-impaired-flag", "%d:1" % tid]
-                # Nor is audio description a DEFAULT track.  mkvmerge marks
-                # every track from a .ts default (see the subtitles below),
-                # so the AD track claimed to be a sound a player may choose
-                # on its own; most took the first, but nothing said they
-                # must.  (User request, 2026-12-11.)
-                cmd += ["--default-track", "%d:0" % tid]
-                logger.info(
-                    "Marking MKV track %d as visual impaired and not default "
-                    "(broadcast audio description).", tid,
-                )
-        # Subtitles must not be a DEFAULT track.  A transport stream carries no
-        # default-track information, so mkvmerge marks every track default -
-        # subtitles included - and in Matroska that tells a player to show
-        # them.  Every broadcast recording exported to .mkv opened with its
-        # subtitles on, and the user had to switch them off each time.  This
-        # went unnoticed while subtitles were being dropped altogether (fixed
-        # in 2.7.25 and 2.7.28).  `--default-track` is the older spelling of
-        # `--default-track-flag`, accepted by every MKVToolNix version.
-        #
-        # Only for a transport-stream input, though.  A Blu-ray or DVD rip is
-        # cut to a MATROSKA intermediate, which carries the disc's own flags -
-        # and mkvmerge keeps those by itself - so clearing them would switch
-        # off a track the rip deliberately marks default (2026-10-14).
-        if not _is_matroska(ts_path):
-            for tid in _mkvmerge_subtitle_track_ids(exe, ts_path):
-                cmd += ["--default-track", "%d:0" % tid]
-        cmd.append(ts_path)
-        cmd += list(extra_inputs)
-        result = _run_cancellable(cmd, cancel_cb=cancel_cb)
-        # mkvmerge: 0 = OK, 1 = OK with warnings, 2 = error.
-        if result.returncode >= 2 or not os.path.exists(mkv_path):
-            raise ExportError(
-                "mkvmerge failed:\n%s"
-                % ((result.stderr or result.stdout or "").strip())
-            )
-        if result.returncode == 1:
-            logger.info(
-                "mkvmerge completed with warnings:\n%s",
-                (result.stdout or "").strip(),
-            )
-    finally:
-        if os.path.exists(chapter_path):
-            os.remove(chapter_path)
-
-
-def _dominant_audio_profile(ts_path, stream=0):
-    """(channels, bitrate) to re-encode a varying audio track to.
-
-    The fallbacks that collapse a track to one configuration used to be
-    hardcoded to `-ac 2`, on the reasoning that stereo is what every player
-    handles.  That is true and beside the point: a Channel 4 HD film is 5.1
-    for its whole length apart from the continuity announcements at the advert
-    breaks - 124 frames of 415,696 on the recording this was measured against -
-    and stereo threw the surround mix away for the sake of a few seconds of
-    bumper.  The majority configuration is what the programme actually is, so
-    that is what the fallback should keep.
-
-    The bitrate is measured from the dominant frames for the same reason:
-    192 kbps is a reasonable stereo figure and a poor 5.1 one.
-
-    Falls back to stereo only when nothing can be read at all, because guessing
-    a channel count we have not measured is how a stereo source would end up
-    upmixed to a silent 5.1.  A bitrate of None means "say nothing to the
-    encoder": forcing a figure nobody measured is the fault this replaces, not
-    a safe default.
-    """
-    from export import audio_repair
-
-    channels, measured = audio_repair.source_profile(ts_path, stream)
-
-    if not channels:
-        logger.info(
-            "Couldn't measure the audio's channel configuration; "
-            "re-encoding to stereo."
-        )
-        return 2, None
-
-    # Only reject a measurement that cannot be right.  A figure outside this
-    # range means the sample it was taken from was too small to divide by, not
-    # that the broadcaster sent something unusual.
-    bitrate = measured if measured and 32000 <= measured <= 1024000 else None
-
-    logger.info(
-        "Audio re-encode target: %dch at %s.",
-        channels,
-        "%d kbps" % (bitrate // 1000) if bitrate
-        else "the encoder's own rate - no source bitrate could be read",
-    )
-    return channels, bitrate
-
-
-def _audio_frame_counts(path):
-    """Packets in EVERY audio track, in order.  [] if they can't be counted.
-
-    Used to catch a "successful" mux or re-encode that produced almost
-    nothing: a two-second track decodes without a single complaint, so a
-    decode check alone calls it verified.
-
-    Every track, not just the first.  An audio description track is silent for
-    long stretches by its nature, which makes it exactly the sort that can
-    lose its content without anyone noticing, and it is never track 0.
-    """
-    cmd = [
-        "ffprobe", "-v", "error", "-select_streams", "a",
-        "-count_packets", "-show_entries", "stream=index,nb_read_packets",
-        "-of", "csv=p=0", path,
-    ]
-    try:
-        result = _run_cancellable(cmd)
-    except _Cancelled:
-        raise
-    except Exception:
-        return []
-
-    # Keyed by stream index and de-duplicated: ffprobe lists an MPEG-TS stream
-    # once per program, so a two-track recording comes back as four rows.
-    seen = {}
-    for line in (result.stdout or "").splitlines():
-        parts = line.strip().split(",")
-        if len(parts) < 2:
-            continue
-        try:
-            seen.setdefault(int(parts[0]), int(parts[1]))
-        except ValueError:
-            continue
-    return [seen[k] for k in sorted(seen)]
-
-
-def _audio_frame_count(path, stream=0):
-    """Packets in one audio track, or None if it can't be counted."""
-    counts = _audio_frame_counts(path)
-    try:
-        return counts[stream]
-    except IndexError:
-        return None
-
-
-def _reencode_mkv_audio_from_ts(ts_path, mkv_path, segment_durations,
-                                aspect="source", cancel_cb=None,
-                                ad_source=None, extra_marks=None,
-                                progress_cb=None, total_seconds=0.0,
-                                audio_sources=None):
-    """Rebuild the .mkv from the cut .ts with the audio re-encoded to AAC.
-
-    The last resort for a recording whose channel configuration varies within
-    the kept ranges.  Matroska stores one configuration per track, so no
-    lossless route exists; a decode-and-re-encode collapses the stream to one.
-
-    The source is the .ts, not the .mkv that was just written, because that
-    .mkv's audio header is exactly what is wrong.  Returns True if the result
-    both decodes and actually contains audio.
-    """
-    expected = _audio_frame_count(ts_path)
-    try:
-        _write_mkv_chapters_ffmpeg(
-            ts_path, mkv_path, segment_durations, aspect=aspect,
-            cancel_cb=cancel_cb, ad_source=ad_source,
-            extra_marks=extra_marks, audio_reencode=True,
-            progress_cb=progress_cb, total_seconds=total_seconds,
-            audio_sources=audio_sources)
-    except _Cancelled:
-        raise
-    except Exception as exc:
-        logger.warning("Audio re-encode couldn't run: %s", exc)
-        return False
-
-    got = _audio_frame_count(mkv_path)
-    if expected and got is not None and got < expected * 0.9:
-        # A near-empty track decodes perfectly, so the decode check cannot
-        # catch this on its own.  This is what shipped a 2.5-hour film with
-        # 126 audio frames in it and called the result verified.
-        logger.error(
-            "The re-encoded MKV audio holds %s frame(s) where the cut has "
-            "%s - the track is essentially empty, so it is not being "
-            "accepted.", got, expected,
-        )
-        return False
-    if not _mkv_audio_ok(mkv_path, cancel_cb=cancel_cb):
-        logger.warning("The re-encoded audio still won't decode.")
-        return False
-    return True
-
-
-def _write_mkv_chapters_ffmpeg(ts_path, mkv_path, segment_durations,
-                               aspect="source", cancel_cb=None, ad_source=None,
-                               extra_marks=None, audio_reencode=False,
-                               progress_cb=None, phase="recode_audio",
-                               total_seconds=0.0, audio_sources=None):
-    """Fallback MKV mux via ffmpeg (lossless, but audio stays LATM-in-ACM).
-
-    audio_reencode collapses the audio to plain stereo AAC instead of copying
-    it.  That is the last resort for a recording whose channel configuration
-    varies within the cut, and it must be done HERE, from the .ts, because the
-    .ts holds correct per-frame headers.  Re-encoding the finished .mkv
-    instead means decoding a track whose header is already wrong: nearly every
-    frame is rejected, the encoder receives almost nothing, and the result is
-    a technically-valid audio track a couple of seconds long.
-    """
-    meta_path = _write_ffmetadata_chapters(
-        mkv_path + ".chapters.txt", segment_durations, extra_marks)
-
-    try:
-        cmd = [
-            "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-            *DEEP_PROBE,
-            "-i", ts_path,
-            "-i", meta_path,
-            "-map", "0:v",
-            "-map", "0:a?",
-            "-map", "0:s?",
-            "-map_metadata", "1",
-        ]
-        if audio_reencode:
-            # The MAJORITY configuration, not stereo.  Collapsing to one
-            # configuration is the point; collapsing to two channels was an
-            # extra loss nobody asked for - see _dominant_audio_profile.
-            channels, bitrate = _dominant_audio_profile(ts_path)
-            cmd += [
-                "-c:v", "copy", "-c:s", "copy",
-                "-c:a", "aac", "-ac", str(channels),
-            ]
-            if bitrate:
-                cmd += ["-b:a", "%dk" % (bitrate // 1000)]
-        else:
-            cmd += ["-c", "copy"]
-        # Re-state the source's audio dispositions and language (visual-
-        # impaired flag included).  ffmpeg carries the flag through by itself
-        # when the intermediate still has it, but the cut/graft can drop it -
-        # so we mirror it from the original recording.  No track name is set:
-        # the flag alone is what players label from, matching the source.
-        cmd += _ffmpeg_audio_meta_args(ad_source or ts_path,
-                                       sources=audio_sources)
-        dar = _aspect_dar(aspect)
-        if dar:
-            # Container display aspect, set without re-encoding the video.
-            cmd += ["-aspect", dar]
-            logger.info("Setting %s display aspect on the MKV (ffmpeg).", aspect)
-        # Subtitles are not a default track - see the same step in
-        # _write_mkv_chapters_mkvmerge.  ffmpeg marks the first stream of each
-        # kind default unless told otherwise.
-        # As in the mkvmerge step, a Matroska intermediate already carries
-        # the source's own flags, which are restated instead.
-        if _is_matroska(ts_path):
-            cmd += subtitle_flags(ts_path)
-        else:
-            cmd += ["-disposition:s", "0"]
-        cmd.append(mkv_path)
-        if audio_reencode and progress_cb is not None and total_seconds > 0:
-            # A whole-film audio re-encode takes minutes.  Report real
-            # progress rather than a pulsing bar that says nothing: this is
-            # the same -progress plumbing the MP4 path already uses, and the
-            # absence of it here is why an MKV re-encode looked indefinitely
-            # hung.
-            result = _run_ffmpeg_with_progress(
-                cmd + ["-progress", "pipe:1"], total_seconds, progress_cb,
-                phase, cancel_cb=cancel_cb,
-            )
-        else:
-            result = _run_cancellable(cmd, cancel_cb=cancel_cb)
-        if result.returncode != 0:
-            raise ExportError(
-                f"Adding MKV chapters failed:\n{result.stderr.strip()}"
-            )
-    finally:
-        if os.path.exists(meta_path):
-            os.remove(meta_path)
-
-
-def _audio_codec_names(path):
-    """[(stream index, codec name)] for the audio streams in `path`."""
-    out = []
-    try:
-        text = run_quick(
-            ["ffprobe", "-v", "error", "-select_streams", "a",
-             "-show_entries", "stream=index,codec_name",
-             "-of", "csv=p=0", path],
-            capture_output=True, text=True,
-        ).stdout
-    except OSError:
-        return out
-    seen = set()
-    for line in text.splitlines():
-        parts = [x for x in line.split(",") if x]
-        if len(parts) >= 2 and parts[0] not in seen:
-            seen.add(parts[0])
-            out.append((parts[0], parts[1].strip()))
-    return out
-
-
-class _ProcResult:
-    """Just enough of subprocess.CompletedProcess for the callers here."""
-
-    def __init__(self, returncode, stdout="", stderr=""):
-        self.returncode = returncode
-        self.stdout = stdout
-        self.stderr = stderr
-
-
-def _run_ffmpeg_with_progress(cmd, total_seconds, progress_cb, phase,
-                              cancel_cb=None):
-    """Run ffmpeg, turning its -progress output into percentages."""
-    proc, err_file = popen_progress(cmd)
-    try:
-        for line in proc.stdout:
-            if cancel_cb is not None and cancel_cb():
-                proc.kill()
-                proc.wait()
-                raise _Cancelled()
-            line = line.strip()
-            if not line.startswith("out_time="):
-                continue
-            stamp = line.split("=", 1)[1].strip()
-            try:
-                h, m, sec = stamp.split(":")
-                done = int(h) * 3600 + int(m) * 60 + float(sec)
-            except ValueError:
-                continue
-            progress_cb({
-                "percent": max(1, min(99, int(done / total_seconds * 100))),
-                "phase": phase,
-                "scene": 1,
-                "total_scenes": 1,
-            })
-        err = read_stderr(err_file)
-    finally:
-        proc.wait()
-    return _ProcResult(proc.returncode, "", err or "")
-
-
-def _audio_stream_indexes(path):
-    """The container's audio stream indexes, in order."""
-    try:
-        result = _run_cancellable([
-            "ffprobe", "-v", "error", *DEEP_PROBE,
-            "-select_streams", "a",
-            "-show_entries", "stream=index", "-of", "csv=p=0", path,
-        ])
-    except Exception:
-        return []
-    # MPEG-TS carries a stream in more than one program, and ffprobe lists it
-    # once per program - so this comes back with every index repeated.  Left
-    # as-is that inflates the track count and the caller maps streams which do
-    # not exist.  Deduplicate, keeping the order.
-    out = []
-    for line in (result.stdout or "").splitlines():
-        line = line.strip().rstrip(",")
-        if line.isdigit() and int(line) not in out:
-            out.append(int(line))
-    return out
-
-
-def _repair_audio_configs(ts_path, cancel_cb=None, progress_cb=None):
-    """Make every audio track in the cut a single channel configuration.
-
-    Broadcast AAC changes configuration at advert breaks, and a scene boundary
-    a fraction of a second the wrong side of one leaves a handful of frames in
-    the other configuration.  MP4 and Matroska hold one configuration per
-    track, so those few frames make the whole track unplayable in either.
-
-    Re-encoding the track to fix them costs ten minutes on a feature film and
-    throws away the 5.1 mix.  This re-encodes only the offending runs and
-    passes every other frame through byte for byte - on the recording this was
-    written against, 83 frames out of 415,649.
-
-    Returns a (label, detail) note for the export summary, or None if nothing
-    needed doing.
-    """
-    from export import audio_repair, audio_substitute
-
-    tracks = _audio_stream_indexes(ts_path)
-
-    # Survey every track first, so the number of passes is known before the
-    # bar starts moving.  survey() walks the file itself and there is nothing
-    # to count during it, so it reports busy.
-    if progress_cb is not None:
-        progress_cb({"phase": "repair_audio", "percent": -1})
-
-    work = []
-    for position, _ in enumerate(tracks):
-        info = audio_repair.survey(ts_path, position)
-        if not info or info["minority"] == 0:
-            continue
-        share = info["minority"] / max(1, info["total"])
-        if share > audio_repair.MAX_REPAIR_SHARE:
-            logger.info(
-                "Audio track %d changes configuration across %.1f%% of the "
-                "cut (%s); that is too much to patch, so it will be "
-                "re-encoded in full.", position, share * 100, info["census"],
-            )
-            continue
-        work.append((position, info))
-
-    # Each track that needs work is walked twice - once to plan the
-    # replacements, once to write them - so the bar is divided into that many
-    # equal spans.  Both walks read the file end to end, which is why equal
-    # spans are honest rather than a guess.
-    passes = 2 * len(work)
-    step = 0
-
-    def span():
-        return (step / passes, (step + 1) / passes)
-
-    repaired_tracks, details = 0, []
-    for position, info in work:
-        logger.info(
-            "Audio track %d: %s. Re-encoding the %d frame(s) that differ to "
-            "%dch at %d kbps and copying the other %d untouched.",
-            position, info["census"], info["minority"], info["dominant"],
-            info["bitrate"] // 1000, info["total"] - info["minority"],
-        )
-        # Payload substitution with every timestamp preserved.  The earlier
-        # route rebuilt the track as an elementary stream and remuxed it,
-        # which regenerated the timestamps on a uniform grid and erased the
-        # gaps a broadcast recording legitimately contains - 2,624 ms of them
-        # on the recording this was written against, which is what made the
-        # audio drift progressively out of sync.  Nothing here writes a
-        # timestamp.
-        plan = audio_substitute.plan_repairs(
-            ts_path, position, info, cancel_cb=cancel_cb,
-            progress_cb=progress_cb, span=span())
-        step += 1
-        if not plan:
-            step += 1                 # its apply pass will not happen
-            logger.warning(
-                "Audio track %d could not be patched; leaving it as it was.",
-                position,
-            )
-            continue
-        tmp = ts_path + ".sub.ts"
-        applied = audio_substitute.apply_repairs(
-            ts_path, tmp, position, plan, cancel_cb=cancel_cb,
-            progress_cb=progress_cb, span=span())
-        step += 1
-        if applied:
-            try:
-                os.replace(tmp, ts_path)
-            except OSError as exc:
-                logger.warning("Couldn't put the repaired audio back: %s", exc)
-                _safe_remove(tmp)
-                continue
-            repaired_tracks += 1
-            details.append(
-                f"track {position}: {len(plan)} frame(s) re-encoded to "
-                f"{info['dominant']}ch"
-            )
-        else:
-            _safe_remove(tmp)
-
-    if not repaired_tracks:
-        return None
-    logger.info("Audio configuration repaired: %s.", "; ".join(details))
-    return (
-        NoteText(_NOTE_AUDIO_PATCHED),
-        "This recording changes its audio channel configuration part-way "
-        "through, which .mp4 and .mkv cannot store. Rather than re-encode "
-        "the whole track, only the frames that differed were re-encoded and "
-        "upmixed (" + "; ".join(details) + "); everything else was copied "
-        "exactly as broadcast."
-    )
-
-
-def _ts_audio_config_varies(ts_path, stream=0):
-    """True if the cut's audio changes channel configuration part-way through.
-
-    MPEG-TS carries the configuration in every ADTS frame, so a .ts holding a
-    mixed stereo/5.1 broadcast is perfectly valid and plays.  MP4 and Matroska
-    both store ONE configuration for the track, so copying such audio into
-    either produces a track whose header contradicts most of its frames - the
-    file looks right, reports the correct packet count, and is silent.
-
-    Reads ADTS headers only, and stops at the first change, so on a recording
-    that does vary this costs almost nothing.  A file that genuinely does not
-    vary is read through, which is the case where the answer has to be certain.
-    """
-    try:
-        import av
-        container = av.open(ts_path)
-    except Exception:
-        return False                  # no evidence; leave the decision alone
-    # A census, not a first-difference test.  Stopping at the first frame that
-    # disagrees means one anomalous frame in a recording that never actually
-    # changes condemns the whole export to a ten-minute re-encode - and a
-    # broadcast with a little digital breakup has such frames by the dozen.
-    # A real configuration change lasts as long as the material it belongs to:
-    # the shortest thing worth switching for is a one-second bumper, about 47
-    # frames at 1024 samples per frame.  So a configuration has to hold a
-    # sustained population before it counts.
-    MIN_FRAMES = 25
-    try:
-        streams = [s for s in container.streams if s.type == "audio"]
-        if stream >= len(streams):
-            return False
-        counts = {}
-        for packet in container.demux(streams[stream]):
-            if packet.size < 4:
-                continue
-            head = bytes(memoryview(packet)[:4])
-            if head[0] != 0xFF or (head[1] & 0xF0) != 0xF0:
-                continue              # not ADTS framing
-            config = ((head[2] & 0x01) << 2) | ((head[3] & 0xC0) >> 6)
-            counts[config] = counts.get(config, 0) + 1
-    except Exception:
-        return False
-    finally:
-        try:
-            container.close()
-        except Exception:
-            pass
-
-    if not counts:
-        return False
-    census = ", ".join(f"{cfg}ch x{n}" for cfg, n in sorted(counts.items()))
-    sustained = sorted(c for c, n in counts.items() if n >= MIN_FRAMES)
-    isolated = sum(n for c, n in counts.items() if n < MIN_FRAMES)
-    if len(sustained) > 1:
-        logger.info(
-            "Cut audio changes channel configuration (%s); it cannot be "
-            "copied into a single-configuration container.", census,
-        )
-        return True
-    if isolated:
-        logger.info(
-            "Cut audio channel configuration is constant (%s); ignoring %d "
-            "isolated frame(s), which are damage in the recording rather "
-            "than a configuration change.", census, isolated,
-        )
-    else:
-        logger.debug("Cut audio channel configuration is constant (%s).",
-                     census)
-    return False
-
-
 def _tiny_cut_duration_args(ts_path):
     """ffmpeg options that keep the last frame of a cut of one to a few frames.
 
@@ -2953,7 +1233,7 @@ def _tiny_cut_duration_args(ts_path):
             ["ffprobe", "-v", "error", "-select_streams", "v:0",
              "-show_entries", "stream=r_frame_rate,time_base",
              "-of", "default=noprint_wrappers=1", "-f", "mpegts", ts_path],
-            capture_output=True, text=True).stdout
+            capture_output=True, text=True, errors="replace").stdout
         vals = dict(l.split("=", 1) for l in out.split() if "=" in l)
         fps = Fraction(vals["r_frame_rate"])
         tb = Fraction(vals["time_base"])
@@ -3150,6 +1430,9 @@ def _transcode_to_mp4(
     # second remux of a finished .mp4 lost the last Opus frame (see cover).
     cmd += _mp4_detail_args(details)
     cmd += _tiny_cut_duration_args(ts_path) if copy_video else []
+    # Stated, or a newer ffmpeg picks a clock that leaves the file silent in
+    # Firefox - see export/mp4_clock.py.
+    cmd += mp4_clock_args()
     cmd += [
         "-movflags", "+faststart",
         "-f", "mp4",
@@ -3243,83 +1526,13 @@ def _run_mp4_conversion(cmd, part_path, mp4_path, total_seconds,
     os.replace(part_path, mp4_path)
 
 
-def _audio_codecs(path):
-    """``codec_name`` for each audio stream, in order, de-duplicated by index
-    (an MPEG-TS file can list a stream once per program)."""
-    try:
-        out = run_quick(
-            ["ffprobe", "-v", "error", "-select_streams", "a",
-             "-show_entries", "stream=index,codec_name",
-             "-of", "default=noprint_wrappers=1", path],
-            capture_output=True, text=True,
-        ).stdout
-    except Exception:
-        return []
-    records = []
-    cur = None
-    for line in out.splitlines():
-        if "=" not in line:
-            continue
-        key, val = line.split("=", 1)
-        key, val = key.strip(), val.strip()
-        if key == "index":
-            cur = {"index": val}
-            records.append(cur)
-        elif cur is not None:
-            cur[key] = val
-    seen = set()
-    codecs = []
-    for rec in records:
-        idx = rec.get("index")
-        if idx in seen:
-            continue
-        seen.add(idx)
-        codecs.append(rec.get("codec_name", ""))
-    return codecs
-
-
-def _audio_needs_rebuild(source_path):
-    """True if the source audio has to be decoded and re-encoded rather than
-    stream-copied from a mid-stream cut.
-
-    aac_latm (LATM/LOAS AAC, used by UK DVB H.264 broadcasts) carries its
-    decoder config inline, so a copy that begins partway through is undecodable
-    and won't mux into MKV/MP4; it must be rebuilt, as VideoReDo does.  The
-    decision is taken from the *intact* source rather than from the cut output,
-    because a broken LATM cut is unreliable to probe - ffprobe can even mislabel
-    it as mp3 - whereas the source codec is always reported correctly."""
-    for codec in _audio_codecs(source_path):
-        if (codec or "").lower() == "aac_latm":
-            return True
-    return False
-
-
-def _has_audio(path):
-    """True if the file has at least one audio stream (used to confirm a rebuild
-    actually produced audio)."""
-    return len(_audio_codecs(path)) > 0
-
-
-def _container_seconds(path):
-    """Container duration in seconds (0.0 if it can't be read)."""
-    try:
-        out = run_quick(
-            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-             "-of", "csv=p=0", path],
-            capture_output=True, text=True,
-        ).stdout.strip()
-        return float(out)
-    except Exception:
-        return 0.0
-
-
 def _audio_stream_seconds(path, track):
     """Length in seconds of audio track `track` alone, or 0.0 if not given."""
     try:
         out = run_quick(
             ["ffprobe", "-v", "error", "-select_streams", "a:%d" % track,
              "-show_entries", "stream=duration", "-of", "csv=p=0", path],
-            capture_output=True, text=True,
+            capture_output=True, text=True, errors="replace",
         ).stdout.split()
         return float(out[0]) if out else 0.0
     except (ValueError, IndexError, OSError):
@@ -3367,7 +1580,7 @@ def _one_audio_track_decodes(path, track=0):
             ["ffmpeg", "-hide_banner", "-loglevel", "error",
              "-progress", prog, "-i", path,
              "-map", "0:a:%d" % track, "-vn", "-f", "null", "-"],
-            capture_output=True, text=True,
+            capture_output=True, text=True, errors="replace",
         )
         decoded = _progress_seconds(prog)
     except Exception:
@@ -3433,670 +1646,6 @@ def _cut_audio_intact(path):
     return (codecs[0] or "").lower() in ("aac", "aac_latm")
 
 
-def _source_start_seconds(source_path):
-    """The source container's start time, in seconds.
-
-    Reported in the rebuild log as a diagnostic - it is the origin smartcut
-    measures its segment times from (the earliest stream start; on these
-    broadcast .ts recordings the audio is muxed a little ahead of the video).
-    It is no longer added to the atrim/-ss selection: ffmpeg already rebases
-    each input to a zero-based timeline, so the container-relative segment times
-    line up on their own.  An earlier version added this value back, which
-    pulled the rebuilt sound ahead of the picture by the whole origin on
-    captures whose first PTS was not zero (the "out of sync until Quick Stream
-    Fixed" bug)."""
-    try:
-        import av
-        with av.open(source_path) as container:
-            if container.start_time is not None:
-                return container.start_time / 1_000_000.0
-            starts = [
-                float(s.start_time) * float(s.time_base or 0)
-                for s in container.streams
-                if s.start_time is not None and s.time_base
-            ]
-            if starts:
-                return min(starts)
-    except Exception:
-        logger.exception("Could not read source start time")
-    return 0.0
-
-
-def _audio_track_info(source_path):
-    """``(channels, profile)`` for each audio stream in the source, in order.
-
-    De-duplicated by stream index, because an MPEG-TS file can list the same
-    stream once per program.  ``profile`` lets the rebuild tell an HE-AAC
-    (SBR/PS) track - which has to be seeked rather than decoded from the start -
-    from an ordinary LC track; ``channels`` picks a sensible per-track bitrate."""
-    try:
-        out = run_quick(
-            ["ffprobe", "-v", "error", "-select_streams", "a",
-             "-show_entries", "stream=index,channels,profile",
-             "-of", "default=noprint_wrappers=1", source_path],
-            capture_output=True, text=True,
-        ).stdout
-    except Exception:
-        return []
-    # ffprobe prints the fields in its own order, so parse key=value rather
-    # than relying on column positions.  A new "index=" starts a new stream.
-    records = []
-    cur = None
-    for line in out.splitlines():
-        if "=" not in line:
-            continue
-        key, val = line.split("=", 1)
-        key, val = key.strip(), val.strip()
-        if key == "index":
-            cur = {"index": val}
-            records.append(cur)
-        elif cur is not None:
-            cur[key] = val
-    seen = set()
-    info = []
-    for rec in records:
-        idx = rec.get("index")
-        if idx in seen:
-            continue
-        seen.add(idx)
-        try:
-            ch = int(rec.get("channels", "0"))
-        except ValueError:
-            ch = 0
-        info.append((ch, rec.get("profile", "")))
-    return info
-
-
-def _audio_track_starts(source_path):
-    """Per-track audio stream start PTS in seconds (``None`` where unknown).
-
-    A sibling of ``_audio_track_info`` used only for the rebuild's sync
-    diagnostics: the audio rebuild anchors every track on the container origin,
-    so logging each track's own start PTS makes a track whose start differs
-    from that origin - the one case the container-relative anchor wouldn't suit
-    - visible in the log.  De-duplicated by stream index like the sibling, as a
-    .ts file can list the same stream once per program.
-    """
-    try:
-        out = run_quick(
-            ["ffprobe", "-v", "error", "-select_streams", "a",
-             "-show_entries", "stream=index,start_time",
-             "-of", "default=noprint_wrappers=1", source_path],
-            capture_output=True, text=True,
-        ).stdout
-    except Exception:
-        return []
-    records = []
-    cur = None
-    for line in out.splitlines():
-        if "=" not in line:
-            continue
-        key, val = line.split("=", 1)
-        key, val = key.strip(), val.strip()
-        if key == "index":
-            cur = {"index": val}
-            records.append(cur)
-        elif cur is not None:
-            cur[key] = val
-    starts = []
-    seen = set()
-    for rec in records:
-        idx = rec.get("index")
-        if idx in seen:
-            continue
-        seen.add(idx)
-        try:
-            starts.append(float(rec["start_time"]))
-        except (KeyError, ValueError):
-            starts.append(None)
-    return starts
-
-
-def _verify_audio_sync(out_path, source_path, scene_start_rel):
-    """Post-export sanity check: confirm the rebuilt audio lines up with the
-    source at the first cut, and log the measured offset.
-
-    Run only when the ``verify_audio_sync`` setting is on - it decodes two short
-    audio windows and cross-correlates them, so it adds a couple of seconds and
-    is off by default.  ``scene_start_rel`` is the first kept scene's start in
-    the source's container-relative (zero-based) seconds - the same timeline
-    ffmpeg's ``-ss`` seeks on - so the exported audio's start should line up
-    with the source there.  A small residual (under ~60 ms) is expected because
-    the rebuild re-encodes to AAC, whose priming delay shifts the start by up to
-    a frame; anything larger means the picture and sound have parted company.
-    """
-    try:
-        import numpy as np
-        sr = 8000
-
-        def decode(path, ss, dur):
-            cmd = ["ffmpeg", "-v", "error"]
-            if ss is not None:
-                cmd += ["-ss", f"{ss:.3f}"]
-            cmd += ["-i", path, "-map", "0:a:0", "-t", f"{dur:.3f}",
-                    "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"]
-            raw = subprocess.run(cmd, capture_output=True).stdout
-            return np.frombuffer(raw, dtype=np.float32)
-
-        scene_start_rel = max(0.0, float(scene_start_rel))
-        out_a = decode(out_path, None, 6.0)            # exported audio, from its start
-        src_ss = max(0.0, scene_start_rel - 3.0)       # source window around the cut
-        src_a = decode(source_path, src_ss, 12.0)
-        if out_a.size < sr or src_a.size < sr:
-            logger.info("Audio sync check: too little audio to measure; skipped.")
-            return
-
-        probe = out_a[:sr * 4]
-        probe = probe - probe.mean()
-        window = src_a - src_a.mean()
-        if probe.size > window.size:
-            probe = probe[:window.size]
-        corr = np.correlate(window, probe, mode="valid")
-        if corr.size == 0:
-            logger.info("Audio sync check: correlation window empty; skipped.")
-            return
-        measured_lag = int(np.argmax(corr)) / sr
-        expected_lag = scene_start_rel - src_ss        # where the start should land
-        offset = measured_lag - expected_lag
-
-        if abs(offset) <= 0.060:
-            logger.info(
-                "Audio sync check: first cut in sync (measured offset %+.3fs, "
-                "within AAC re-encode tolerance).", offset,
-            )
-        else:
-            logger.warning(
-                "Audio sync check: first cut OFF by %+.3fs - the rebuilt audio "
-                "does not line up with the source at the cut.", offset,
-            )
-    except Exception:
-        logger.exception("Audio sync check could not be run")
-
-
-def _graft_one_track_audio(source_path, track_idx, scene_times, offsets,
-                           out_path, origin_seconds):
-    """Build a single grafted audio track: copy the source's own audio packets
-    for the kept scene ranges and re-stamp them onto a continuous, zero-based
-    output timeline anchored to the video offsets.  No decode, no re-encode -
-    the broadcast AAC-LATM frames are passed through byte-for-byte.
-
-    ``origin_seconds`` is the *shared* container origin all tracks are measured
-    against (the same zero-point scene_times use).  It must NOT be each track's
-    own start time: the audio streams in a .ts can begin ~0.1s apart, so anchor
-    a secondary track to its own start and it lands offset from the picture.
-    Anchoring every track to one common origin keeps them locked together and to
-    the video.
-
-    Returns the number of packets written (0 means nothing matched).
-    """
-    import av  # PyAV - already a smartcut dependency
-
-    from smartcut.open_options import warm_audio_parameters
-
-    written = 0
-    with av.open(source_path) as inp:
-        if track_idx >= len(inp.streams.audio):
-            return 0
-        astream = inp.streams.audio[track_idx]
-        # A late-starting AD track reads 0 Hz / 0 channels until FFmpeg has
-        # seen a couple of its packets, and add_stream_from_template below is
-        # refused for it - which failed the whole graft and re-encoded every
-        # track instead.
-        warm_audio_parameters(inp, [astream])
-        tb = astream.time_base
-
-        with av.open(out_path, "w", format="mpegts") as out:
-            ostream = out.add_stream_from_template(astream)
-            out_tb = ostream.time_base
-
-            for pkt in inp.demux(astream):
-                if pkt.pts is None:
-                    continue
-                t = float(pkt.pts * tb) - origin_seconds
-                # Which kept scene does this packet's timestamp fall in?
-                for (a, b), off in zip(scene_times, offsets):
-                    a = float(a)
-                    b = float(b)
-                    if a <= t < b:
-                        new_t = (t - a) + off
-                        new_pts = int(round(new_t / float(out_tb)))
-                        pkt.stream = ostream
-                        pkt.pts = new_pts
-                        pkt.dts = new_pts
-                        out.mux(pkt)
-                        written += 1
-                        break
-    return written
-
-
-def _graft_source_audio(video_path, source_path, scene_times, n_audio,
-                        progress_cb=None, cancel_cb=None):
-    """Replace ``video_path``'s audio with a LOSSLESS copy of the source audio
-    for the kept scene ranges - the broadcast AAC-LATM frames copied straight
-    through (never decoded or re-encoded) and muxed onto the untouched video,
-    matching VideoReDo's lossless audio cutting.
-
-    Where :func:`_rebuild_audio_from_source` decodes and re-encodes the audio
-    (sample-accurate but lossy, and adding the AAC encoder's ~one-frame priming
-    delay), this copies the source's *own* audio packets.  Each kept range's
-    packets are selected by their timestamp and re-stamped onto a continuous,
-    zero-based output timeline anchored to the cumulative *video* duration of the
-    preceding scenes, so the sound tracks the picture with no cumulative drift
-    across the cuts.  The audio cut lands within one AAC frame (~21ms) of the
-    video cut, which is exactly what a lossless cut must do - you cannot trim
-    mid-frame without re-encoding - and is how VideoReDo behaves.
-
-    Every usable audio track is grafted (each gets its own output stream copied
-    from the source's parameters); a malformed secondary track (e.g. a 0-channel
-    descriptions track) is skipped, as for the straight passthrough.  Returns
-    the number of tracks grafted (0 on failure).  The caller verifies the result
-    (for more than one track, that every track decodes) and falls back to the
-    re-encode rebuild if it does not, so a stream this cannot graft cleanly is
-    never shipped.
-    """
-    if not scene_times:
-        return 0
-
-    # Per-scene cumulative video offset: scene i's audio starts where the video
-    # of all the earlier scenes ends, so the two stay locked together.
-    durs = [float(b) - float(a) for a, b in scene_times]
-    offsets = [sum(durs[:i]) for i in range(len(scene_times))]
-
-    usable = _usable_audio_tracks(source_path, n_audio)
-    if not usable:
-        logger.warning("Audio graft: no usable audio tracks found.")
-        return 0
-
-    # Every usable track is grafted against one shared container origin (below),
-    # which keeps them locked to each other and to the video - so a secondary
-    # track (typically audio description on Channel 4 HD) stays in sync.  A
-    # packet copy lands each track's audio within one AAC frame (~21ms) of the
-    # video cut, exactly as a lossless cut must.  The caller verifies the result
-    # (for more than one track, that *every* track decodes) and falls back to
-    # the re-encode rebuild if anything is off, so a stream this cannot graft
-    # cleanly is never shipped.
-
-    # One shared origin for every track, taken from the primary (first usable)
-    # track, so all tracks stay locked to each other and to the scene_times
-    # timeline.  On these broadcast .ts the audio defines the container origin,
-    # which is why the primary track's start is the right zero-point; using each
-    # track's own start would shift any secondary track out of sync.
-    origin_seconds = 0.0
-    try:
-        import av
-        with av.open(source_path) as _probe:
-            a0 = _probe.streams.audio[usable[0]]
-            if a0.start_time is not None:
-                origin_seconds = float(a0.start_time * a0.time_base)
-    except Exception:
-        origin_seconds = _source_start_seconds(source_path)
-
-    if progress_cb is not None:
-        progress_cb({"percent": -1, "phase": "graft_audio"})
-
-    logger.info(
-        "Grafting broadcast audio losslessly for %d track(s) %s across %d "
-        "scene(s) (copy - no re-encode, origin %.3fs).",
-        len(usable), ", ".join(str(t) for t in usable), len(scene_times),
-        origin_seconds,
-    )
-
-    tmp_tracks = []
-    try:
-        for t in usable:
-            if cancel_cb is not None and cancel_cb():
-                return 0
-            tmp = video_path + (".graft_a%d.ts" % t)
-            try:
-                n = _graft_one_track_audio(
-                    source_path, t, scene_times, offsets, tmp,
-                    origin_seconds,
-                )
-            except Exception:
-                logger.exception("Audio graft failed on track %d", t)
-                _safe_remove(tmp)
-                return 0
-            if n <= 0:
-                logger.warning(
-                    "Audio graft: track %d produced no packets.", t
-                )
-                _safe_remove(tmp)
-                return 0
-            tmp_tracks.append(tmp)
-            logger.info("  track %d: grafted %d audio packets.", t, n)
-
-        # Mux every grafted track onto the untouched cut video in one copy pass,
-        # trimmed to the video's own length so no stray audio frame hangs past
-        # the picture.
-        vdur = _container_seconds(video_path)
-        out_tmp = video_path + ".grafted.ts"
-        cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-               "-i", video_path]
-        for tmp in tmp_tracks:
-            cmd += ["-i", tmp]
-        cmd += ["-map", "0:v"]
-        for i in range(len(tmp_tracks)):
-            cmd += ["-map", "%d:a" % (i + 1)]
-        # The cut's subtitles come from the video input, and are dropped if
-        # nothing names them.
-        cmd += ["-map", "0:s?", "-c", "copy"]
-        if vdur > 0:
-            cmd += ["-t", "%.3f" % vdur]
-        cmd += ["-muxpreload", "0", "-muxdelay", "0", out_tmp]
-
-        res = subprocess.run(cmd, capture_output=True, text=True)
-        if res.returncode != 0 or not os.path.exists(out_tmp):
-            tail = (res.stderr or "").strip().splitlines()
-            logger.warning(
-                "Audio graft mux failed (rc=%s): %s",
-                res.returncode, tail[-1] if tail else "(no error output)",
-            )
-            _safe_remove(out_tmp)
-            return 0
-
-        os.replace(out_tmp, video_path)
-        logger.info(
-            "Audio graft complete (lossless broadcast audio kept, %d track%s).",
-            len(tmp_tracks), "" if len(tmp_tracks) == 1 else "s",
-        )
-        return len(tmp_tracks)
-    finally:
-        for tmp in tmp_tracks:
-            _safe_remove(tmp)
-
-
-def _rebuild_audio_from_source(video_path, source_path, scene_times,
-                               n_audio, progress_cb=None, cancel_cb=None,
-                               report=None):
-    """Replace ``video_path``'s audio by re-encoding the source audio for the
-    kept scene time-ranges and muxing it onto the (untouched) video.
-
-    Needed for audio that can't be stream-copied from a mid-stream start - most
-    notably aac_latm (LATM/LOAS AAC), whose decoder config is carried inline, so
-    a copy that begins after a config frame is undecodable.  Decoding and
-    re-encoding (as VideoReDo does) gives every output a valid header.
-
-    ``scene_times`` are (start, end) seconds as smartcut reports them, measured
-    from the source container start.  They are used to drive ``atrim`` (and the
-    ``-ss`` seek) directly, with *no* origin added back: ffmpeg shifts every
-    input down to a zero-based timeline (it subtracts the container start before
-    the filtergraph and before an input ``-ss``), so a container-relative time
-    is exactly what those selectors expect.  Adding the container start back
-    double-counted it, pulling the rebuilt sound ahead of the picture by the
-    whole origin (e.g. 1.4s) on captures whose first PTS was not zero - the
-    classic "in sync once Quick Stream Fixed, out of sync raw" symptom, since a
-    QSF rebases the origin to zero and so happened to add nothing.  Ordinary
-    tracks are all rebuilt, so a multi-track file (e.g. a 5.1 track plus a
-    stereo track) keeps them, each re-encoded at a bitrate matched to its
-    channels; HE-AAC (SBR/PS) tracks are skipped, as they cannot be re-encoded
-    in sync.
-
-    Two ffmpeg quirks shape how each track is read:
-
-    * An HE-AAC (SBR/PS) track decoded continuously from the file start goes
-      silent after the first few minutes, so those tracks are read from a
-      per-scene ``-ss`` seek instead.
-    * An aac_latm track carries its channel layout inline, which a seek would
-      skip past (a 5.1 track would collapse to stereo), so ordinary tracks are
-      decoded from the start and trimmed with ``atrim`` - which is also frame
-      accurate, keeping them perfectly in sync.
-
-    ``progress_cb``, if given, receives the usual phase dicts so the UI can show
-    this (potentially slow) decode pass moving rather than a frozen "Verifying
-    output".  Returns True on success.
-    """
-    info = _audio_track_info(source_path)
-    n_tracks = n_audio if n_audio and n_audio > 0 else max(1, len(info))
-    n_scenes = len(scene_times)
-
-    def is_sbr(t):
-        prof = info[t][1] if t < len(info) else ""
-        return bool(prof) and "HE" in prof.upper()
-
-    def chans(t):
-        ch = info[t][0] if t < len(info) else 0
-        return ch if ch > 0 else 2
-
-    # An HE-AAC (SBR/PS) track cannot be re-encoded in sync: decoded from the
-    # start it falls silent after a few minutes, and decoded from a seek its
-    # SBR framing drifts by seconds.  Rather than ship a drifting or silent
-    # track we leave those out (a Quick Stream Fix drops them too).  If *every*
-    # track is SBR we still rebuild them all, so the video keeps some audio.
-    build_tracks = [t for t in range(n_tracks) if not is_sbr(t)]
-    if not build_tracks:
-        build_tracks = list(range(n_tracks))
-    skipped = [t for t in range(n_tracks) if t not in build_tracks]
-    if skipped:
-        logger.warning(
-            "Skipping audio track(s) %s during rebuild: HE-AAC (SBR) audio "
-            "cannot be re-encoded in sync from a mid-stream cut.",
-            ", ".join(str(t) for t in skipped),
-        )
-
-    need_seek = any(is_sbr(t) for t in build_tracks)
-    if report is not None:
-        report["tracks"] = list(build_tracks)    # source positions, in order
-
-    # Sync diagnostics (a few lines, not per-frame): record how each rebuilt
-    # track is anchored, so should the picture and sound ever part company the
-    # log alone shows what was selected.  ffmpeg's atrim/-ss work on the
-    # container-rebased (zero-based) timeline, so each scene's container-relative
-    # start *is* the selector; the absolute source video PTS it maps to is
-    # (start + container origin).  A track whose own start PTS differs from that
-    # origin is flagged, as the shared container-relative anchor assumes they
-    # match (they do on these broadcast .ts captures, where audio defines the
-    # origin).
-    if scene_times:
-        container_origin = _source_start_seconds(source_path)
-        track_starts = _audio_track_starts(source_path)
-        s0 = float(scene_times[0][0])
-        e0 = float(scene_times[0][1])
-        logger.info(
-            "Audio rebuild sync: container origin %.3fs; first kept scene "
-            "%.3f-%.3fs -> source video PTS %.3f-%.3fs; rebuilding track(s) %s.",
-            container_origin, s0, e0,
-            s0 + container_origin, e0 + container_origin,
-            ", ".join(str(t) for t in build_tracks) or "none",
-        )
-        for t in build_tracks:
-            ts = track_starts[t] if t < len(track_starts) else None
-            if ts is None:
-                logger.info(
-                    "  track %d: atrim anchor %.3fs (stream start unknown).",
-                    t, s0,
-                )
-                continue
-            drift = ts - container_origin
-            if abs(drift) < 0.005:
-                logger.info(
-                    "  track %d: atrim anchor %.3fs, stream start %.3fs "
-                    "(aligned with origin).", t, s0, ts,
-                )
-            else:
-                logger.warning(
-                    "  track %d: stream start %.3fs differs from container "
-                    "origin %.3fs by %+.3fs - watch this track for drift.",
-                    t, ts, container_origin, drift,
-                )
-
-    # input 0 is the video; input 1 is the source decoded from the start (used
-    # to atrim ordinary tracks accurately).  When an SBR track is present we add
-    # one extra seeked source input per scene, used only by those tracks.
-    tmp = video_path + ".audiofix.ts"
-    cmd = [
-        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-        "-i", video_path,
-        "-i", source_path,
-    ]
-    seek_base = 2
-    total_seconds = 0.0
-    for (s, e) in scene_times:
-        total_seconds += max(0.0, float(e) - float(s))
-    if need_seek:
-        for (s, e) in scene_times:
-            # ffmpeg's input -ss is itself zero-based (it seeks relative to the
-            # container start), so the container-relative scene time is used as
-            # is - adding the origin back would seek too far in by that amount.
-            a = max(0.0, float(s))
-            dur = max(0.0, float(e) - float(s))
-            cmd += ["-ss", f"{a:.6f}", "-t", f"{dur:.6f}", "-i", source_path]
-
-    # Build, per kept track, a concatenation of its scenes.
-    parts = []
-    out_labels = []
-    for t in build_tracks:
-        seg_labels = []
-        for si, (s, e) in enumerate(scene_times):
-            lbl = f"a{t}_{si}"
-            if is_sbr(t):
-                # Seeked input already bounds the scene; just zero its PTS.
-                parts.append(f"[{seek_base + si}:a:{t}]asetpts=PTS-STARTPTS[{lbl}]")
-            else:
-                # atrim works on the same zero-based timeline ffmpeg rebases
-                # the input to, so the container-relative scene times are the
-                # correct selectors; no origin is added back.
-                a = max(0.0, float(s))
-                b = max(0.0, float(e))
-                parts.append(
-                    f"[1:a:{t}]atrim={a:.6f}:{b:.6f},asetpts=PTS-STARTPTS[{lbl}]"
-                )
-            seg_labels.append(f"[{lbl}]")
-        parts.append(
-            "".join(seg_labels)
-            + f"concat=n={n_scenes}:v=0:a=1[aout{t}]"
-        )
-        out_labels.append(f"[aout{t}]")
-
-    filt = ";".join(parts)
-
-    # Tell the UI we've moved on to the audio rebuild straight away, so the
-    # phase label changes the moment the (slow) decode begins.
-    if progress_cb is not None:
-        progress_cb({
-            "percent": 1,
-            "phase": "rebuild_audio",
-            "scene": 1,
-            "total_scenes": 1,
-        })
-
-    cmd += ["-filter_complex", filt, "-map", "0:v", "-map", "0:s?"]
-    for t in build_tracks:
-        cmd += ["-map", f"[aout{t}]"]
-    cmd += ["-c:v", "copy", "-c:a", "aac", "-c:s", "copy"]
-    for out_idx, t in enumerate(build_tracks):
-        # ~64 kbps per channel (so stereo ~128k, 5.1 ~384k), floored at 128k.
-        cmd += [f"-b:a:{out_idx}", f"{max(128, chans(t) * 64)}k"]
-    # Without this the MPEG-TS muxer's interleave buffer silently corrupts the
-    # second AAC track (it ends up reporting 0 channels); -max_interleave_delta 0
-    # keeps every track intact when there is more than one.
-    cmd += ["-max_interleave_delta", "0"]
-    cmd += ["-progress", "pipe:1", tmp]
-
-    try:
-        # stderr to a temp file, never a pipe - see utils/proc.py.
-        proc, err_file = popen_progress(cmd)
-        try:
-            for line in proc.stdout:
-                if cancel_cb is not None and cancel_cb():
-                    proc.kill()
-                    proc.wait()
-                    if os.path.exists(tmp):
-                        try:
-                            os.remove(tmp)
-                        except OSError:
-                            pass
-                    raise _Cancelled()
-                line = line.strip()
-                if (
-                    line.startswith("out_time=")
-                    and total_seconds > 0
-                    and progress_cb is not None
-                ):
-                    stamp = line.split("=", 1)[1].strip()
-                    try:
-                        h, m, s = stamp.split(":")
-                        done = int(h) * 3600 + int(m) * 60 + float(s)
-                    except ValueError:
-                        continue
-                    pct = max(1, min(99, int(done / total_seconds * 100)))
-                    progress_cb({
-                        "percent": pct,
-                        "phase": "rebuild_audio",
-                        "scene": 1,
-                        "total_scenes": 1,
-                    })
-            err = read_stderr(err_file)
-        finally:
-            proc.wait()
-
-        if proc.returncode != 0:
-            raise ExportError((err or "").strip() or "ffmpeg failed")
-
-        os.replace(tmp, video_path)
-        return True
-    except _Cancelled:
-        if os.path.exists(tmp):
-            try:
-                os.remove(tmp)
-            except OSError:
-                pass
-        raise
-    except Exception:
-        logger.exception("Audio rebuild failed")
-        if os.path.exists(tmp):
-            try:
-                os.remove(tmp)
-            except OSError:
-                pass
-        return False
-
-
-def _reencode_cut_audio_to_aac(cut_path, bitrate, cancel_cb=None):
-    """Re-encode the cut's audio to AAC in place, video and subtitles copied.
-
-    Used when a profile asks for re-encoded audio rather than the lossless
-    broadcast copy.  ``bitrate`` of 0 means automatic (the encoder's own
-    default).  The result is plain ADTS AAC, which mkvmerge stores as native
-    A_AAC and which every player reads - the universally-compatible option for
-    streams (like Channel 4 HD) whose LATM copy some hardware players reject.
-
-    Returns True on success; on failure the original cut is left untouched so
-    the caller can fall back to rebuilding the audio from source.
-    """
-    # The cut's own container, not always a .ts: since item 1q a cut bound
-    # for .mkv can be Matroska, and writing this pass out as a transport
-    # stream would drop the very subtitles that intermediate exists to keep.
-    tmp = cut_path + ".aac" + (os.path.splitext(cut_path)[1] or ".ts")
-    cmd = [
-        "ffmpeg", "-y", "-i", cut_path,
-        # Subtitles too.  Every one of these rebuild passes names the
-        # streams it wants, and a stream nobody names is dropped: this one
-        # silently threw away a recording's DVB subtitles, and the user only
-        # found out by watching the export.  "?" so a recording without them
-        # still works.
-        "-map", "0:v?", "-map", "0:a", "-map", "0:s?",
-        "-c:v", "copy", "-c:a", "aac", "-c:s", "copy",
-    ]
-    if bitrate:
-        cmd += ["-b:a", "%dk" % bitrate]
-    cmd += [*subtitle_flags(cut_path, tmp), tmp]     # see export/sub_flags.py
-    try:
-        result = _run_cancellable(cmd, cancel_cb=cancel_cb)
-    except _Cancelled:
-        if os.path.exists(tmp):
-            os.remove(tmp)
-        raise
-    if result.returncode == 0 and os.path.exists(tmp) and _has_audio(tmp):
-        os.replace(tmp, cut_path)
-        return True
-    if os.path.exists(tmp):
-        os.remove(tmp)
-    return False
-
-
-# Subtitle codecs a transport stream can carry.  Everything else - a rip's
-# PGS, SubRip or ASS - has nowhere to live in a .ts.
-TS_SUBTITLE_CODECS = ("dvb_subtitle", "dvb_teletext")
 # Video a transport stream carries - see the intermediate choice in
 # _export_ranges().
 TS_VIDEO_CODECS = ("h264", "hevc", "mpeg2video", "mpeg1video")
@@ -4108,14 +1657,6 @@ _SEE_LOGS = QT_TRANSLATE_NOOP("ExportNotes", "%s - see logs")
 # Headlines for the summary's notes and errors, marked here for translation
 # (see utils/note_text.py).  The log keeps the English; the dialog shows them
 # in the user's language.  Counted ones come as (one, many) pairs.
-_NOTE_SUBS_LOST = (
-    QT_TRANSLATE_NOOP("ExportNotes", "%d subtitle track not carried over"),
-    QT_TRANSLATE_NOOP("ExportNotes", "%d subtitle tracks not carried over"),
-)
-_NOTE_SUBS_UNCOPYABLE = (
-    QT_TRANSLATE_NOOP("ExportNotes", "%d subtitle track could not be copied"),
-    QT_TRANSLATE_NOOP("ExportNotes", "%d subtitle tracks could not be copied"),
-)
 _NOTE_AUDIO_UNWRITTEN = (
     QT_TRANSLATE_NOOP("ExportNotes", "%d audio track could not be written"),
     QT_TRANSLATE_NOOP("ExportNotes", "%d audio tracks could not be written"),
@@ -4136,10 +1677,7 @@ _NOTE_AUDIO_MISSING = (
     QT_TRANSLATE_NOOP("ExportNotes", "%d audio track missing"),
     QT_TRANSLATE_NOOP("ExportNotes", "%d audio tracks missing"),
 )
-_NOTE_AUDIO_PATCHED = QT_TRANSLATE_NOOP("ExportNotes", "a few audio frames were re-encoded")
 _NOTE_MP4_NO_AUDIO = QT_TRANSLATE_NOOP("ExportNotes", "audio missing from the MP4")
-_NOTE_MKV_NO_AUDIO = QT_TRANSLATE_NOOP("ExportNotes", "audio missing from the MKV")
-_NOTE_MKV_AUDIO_UNPLAYABLE = QT_TRANSLATE_NOOP("ExportNotes", "the MKV's audio may not play")
 _NOTE_ADJUST_FAILED = QT_TRANSLATE_NOOP("ExportNotes", "audio adjustment not applied")
 _NOTE_NO_AUDIO = QT_TRANSLATE_NOOP("ExportNotes", "output has no audio")
 _NOTE_REPACKAGED = QT_TRANSLATE_NOOP("ExportNotes", "repackaged audio")
@@ -4148,303 +1686,16 @@ _NOTE_SHORTER = QT_TRANSLATE_NOOP("ExportNotes", "output ~%.1fs shorter than the
 _NOTE_LONGER = QT_TRANSLATE_NOOP("ExportNotes", "output ~%.1fs longer than the edit")
 _NOTE_LEAD_IN = QT_TRANSLATE_NOOP(
     "ExportNotes", "first %.1fs left out - before the recording's first keyframe")
+_NOTE_FRAMES_LOST = (
+    QT_TRANSLATE_NOOP("ExportNotes", "%d frame is missing near a cut"),
+    QT_TRANSLATE_NOOP("ExportNotes", "%d frames are missing near the cuts"),
+)
+_NOTE_ASPECT_FAILED = QT_TRANSLATE_NOOP(
+    "ExportNotes", "the display aspect could not be set")
 _NOTE_RECODE_FAILED = QT_TRANSLATE_NOOP(
     "ExportNotes",
     "video could not be re-encoded - the file is in the original codec, "
     "not the one the profile asked for")
-
-# Names a user knows, for the summary's notes; ffprobe's codec name otherwise.
-_SUBTITLE_NAMES = {
-    # ffprobe's codec names, then PyAV's decoder names for the same things
-    # (dvb_subtitles.subtitle_kinds() reports those).
-    "dvb_subtitle": "DVB",
-    "dvb_teletext": "teletext",
-    "hdmv_pgs_subtitle": "PGS",
-    "dvbsub": "DVB",
-    "pgssub": "PGS",
-    "dvdsub": "DVD",
-    "libzvbi_teletextdec": "teletext",
-    "dvd_subtitle": "DVD",
-    "subrip": "SubRip",
-    "ass": "ASS",
-    "mov_text": "MP4 text",
-}
-
-
-# Teletext subtitle page types (EN 300 468, teletext_descriptor): 2 is
-# "teletext subtitle page", 5 the same for the hard of hearing.  Type 1 -
-# the initial page, page 100 - is the information service.
-_TELETEXT_SUBTITLE_TYPES = (2, 5)
-_TEXT_SUBTITLE_CODECS = ("subrip", "ass", "ssa", "text", "webvtt", "mov_text")
-
-
-def _note_mkv_teletext(source_path, source_subs, out_path, notes):
-    """Say so when a recording's teletext did not make it into an .mkv.
-
-    Matroska cannot hold teletext itself; mkvmerge turns its subtitle pages
-    into text subtitles, and that is all an .mkv can keep of it.  Teletext
-    carrying only the information pages - page 100 and the like, as two
-    German recordings from a Panasonic Blu-ray recorder do (issue #12,
-    2026-11-15) - has nothing to turn into subtitles, so it was left out
-    with no word in the summary.  "Keep every stream unless there is a real
-    reason, and then SAY so."
-    """
-    teletext_count = sum(1 for c in source_subs if c in ("dvb_teletext",
-                                                          "libzvbi_teletextdec"))
-    if not teletext_count:
-        return
-    try:
-        out_text = sum(1 for c in _subtitle_codecs(out_path)
-                       if c in _TEXT_SUBTITLE_CODECS)
-    except Exception:
-        return
-    if out_text:
-        # mkvmerge made subtitles from it; nothing was lost that an .mkv
-        # could have held.
-        return
-    has_subtitle_pages = None
-    try:
-        from smartcut.ts_teletext import teletext_streams
-        descriptors = teletext_streams(source_path)
-        if descriptors:
-            has_subtitle_pages = any(
-                (desc[2 + i + 3] >> 3) in _TELETEXT_SUBTITLE_TYPES
-                for desc in descriptors.values()
-                for i in range(0, len(desc) - 2, 5)
-                if 2 + i + 3 < len(desc))
-    except Exception:
-        has_subtitle_pages = None
-    if has_subtitle_pages is False:
-        why = ("This recording's teletext has only information pages and "
-               "no subtitle pages, so there was nothing to keep.")
-    else:
-        why = "No subtitles could be taken from this recording's teletext."
-    notes.append((
-        counted(teletext_count, *_NOTE_SUBS_LOST),
-        "An .mkv cannot hold teletext itself, only subtitles taken from its "
-        "subtitle pages. %s A .ts save keeps the teletext as it is." % why,
-    ))
-    logger.info("MKV output: the recording's teletext is not in it. %s", why)
-
-
-def _carry_text_subtitles(source_path, out_path, out_kind, keep_ranges,
-                          frame_index, fps, segment_durations,
-                          cancel_cb=None):
-    """Add the source's MP4 text subtitles to the finished file.
-
-    See export/text_subs.py for why they are carried outside the cut.  Each
-    kept scene is placed on the source's own clock from the frame index, as
-    the chapter marks are, and starts in the output where the scenes before
-    it end.  Returns None when they were kept (or there were none), and
-    otherwise the reason, in English.
-    """
-    from export import text_subs
-    tracks = text_subs.text_tracks(source_path)
-    if not tracks:
-        return None
-
-    def run(cmd):
-        return _run_cancellable(cmd, cancel_cb=cancel_cb)
-
-    try:
-        num, den = frame_index.time_base
-        base = frame_index.start_pts * num / den
-        spans = []
-        offset = 0.0
-        for (a, b), duration in zip(keep_ranges, segment_durations):
-            start = base + frame_index.seconds_of(a)
-            if b + 1 < frame_index.frame_count:
-                end = base + frame_index.seconds_of(b + 1)
-            else:
-                end = base + frame_index.seconds_of(b) + 1.0 / fps
-            spans.append((start, end, offset))
-            offset += float(duration)
-    except Exception as exc:
-        return "the kept scenes could not be timed (%s)" % exc
-    # Where the picture starts in the finished file.  A cut written through
-    # a transport stream starts its first picture a frame or two in (B-frame
-    # delay - 0.08s on a typical H.264 .mp4), and the captions must start
-    # from the same point to stay on their pictures.  An .mkv starts at 0.
-    out_start = _video_start_seconds(out_path)
-    spans = [(a, b, o + out_start) for a, b, o in spans]
-
-    kept_tracks, srt_paths = [], []
-    try:
-        for n, track in enumerate(tracks):
-            try:
-                cues = text_subs.read_cues(
-                    source_path, track["index"],
-                    out_path + ".subs%d.src.tmp.srt" % n, run=run)
-            except _Cancelled:
-                raise
-            except Exception as exc:
-                return str(exc)
-            placed = text_subs.map_cues(cues, spans)
-            # Counted by caption, not by piece: one spanning a cut is placed
-            # twice but is still one caption.
-            kept = sum(1 for cue in cues if text_subs.map_cues([cue], spans))
-            logger.info(
-                "MP4 text subtitle track %d (%s): %d of %d caption(s) fall "
-                "in the kept scenes.", n + 1, track["language"] or "no "
-                "language", kept, len(cues))
-            if not placed:
-                # Nothing of it is left to show; an empty track would only
-                # be a track that never says anything.
-                continue
-            srt = out_path + ".subs%d.tmp.srt" % n
-            text_subs.write_srt(placed, srt)
-            kept_tracks.append(track)
-            srt_paths.append(srt)
-        if not kept_tracks:
-            logger.info("No MP4 text subtitles fall in the kept scenes; "
-                        "none added.")
-            return None
-        why = text_subs.add_to_output(
-            out_path, out_kind, kept_tracks, srt_paths,
-            mkvmerge=_mkvmerge_exe() if out_kind == "mkv" else None,
-            run=run)
-        if why is None:
-            logger.info("MP4 text subtitles kept: %d track(s)%s.",
-                        len(kept_tracks),
-                        ", as SubRip" if out_kind == "mkv" else "")
-        elif cancel_cb is not None and cancel_cb():
-            raise _Cancelled()
-        return why
-    finally:
-        for srt in srt_paths:
-            _safe_remove(srt)
-
-
-def _video_start_seconds(path):
-    """The first picture's time in `path`, in seconds; 0 if unknown."""
-    try:
-        out = subprocess.run(
-            ["ffprobe", "-v", "error", "-select_streams", "V:0",
-             "-show_entries", "stream=start_time", "-of", "json", path],
-            capture_output=True, text=True, timeout=60,
-        ).stdout
-        streams = json.loads(out or "{}").get("streams", [])
-        return max(0.0, float(streams[0].get("start_time") or 0.0))
-    except (OSError, ValueError, IndexError, TypeError,
-            subprocess.SubprocessError):
-        return 0.0
-
-
-def _subtitle_codecs(path):
-    """Every subtitle codec in `path`, in stream order, once per stream.
-
-    A transport stream lists each stream twice in ffprobe's output - under
-    its programme and again on its own - so this keys on the stream index.
-    Reading the lines as they came counted every broadcast subtitle track
-    twice, and a summary note said "2 subtitle tracks" for a recording with
-    one.
-    """
-    try:
-        out = run_quick(
-            ["ffprobe", "-v", "error", "-select_streams", "s",
-             "-show_entries", "stream=index,codec_name", "-of", "csv=p=0",
-             path],
-            capture_output=True, text=True).stdout
-    except Exception:
-        logger.debug("Could not read %s's subtitle streams", path,
-                     exc_info=True)
-        return []
-    codecs = {}
-    for line in out.splitlines():
-        index, _, codec = line.strip().partition(",")
-        if index.isdigit() and codec:
-            codecs.setdefault(int(index), codec)
-    return [codecs[i] for i in sorted(codecs)]
-
-
-def _drop_empty_audio(ts_path, cancel_cb=None):
-    """Remove from `ts_path` any audio track _unwritable_audio_streams()
-    finds empty, copying everything else exactly.  Returns the positions
-    (a:0, a:1 ...) of the tracks that went; on any failure the file is left
-    as it was and nothing is returned."""
-    dead = _unwritable_audio_streams(ts_path)
-    if not dead:
-        return []
-    tmp = ts_path + ".live.ts"
-    cmd = [
-        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-        *DEEP_PROBE, "-i", ts_path,
-        "-map", "0", "-map", "-0:d", "-ignore_unknown",
-    ]
-    for a in dead:
-        cmd += ["-map", "-0:a:%d" % a]
-    # The same copy as the .ts finishing step uses - see
-    # _finalise_ts_audio_meta() for why -copyts and the interleave window.
-    cmd += ["-c", "copy", "-copyts",
-            "-max_interleave_delta", "60000000",
-            "-muxpreload", "0", "-muxdelay", "0", "-f", "mpegts", tmp]
-    res = _run_cancellable(cmd, cancel_cb=cancel_cb)
-    if res.returncode != 0 or not os.path.exists(tmp) or \
-            os.path.getsize(tmp) == 0:
-        _safe_remove(tmp)
-        logger.warning("Could not leave out %d empty audio track(s) (ffmpeg "
-                       "rc=%s): %s", len(dead), res.returncode,
-                       (res.stderr or "").strip()[-300:])
-        return []
-    os.replace(tmp, ts_path)
-    logger.info(
-        "Dropping %d empty audio track(s) before building the .mkv: the "
-        "broadcaster registered them but transmitted nothing in the kept "
-        "section.", len(dead))
-    return dead
-
-
-def _unwritable_audio_streams(path):
-    """Audio streams in `path` that ffmpeg cannot write out.
-
-    A broadcast .ts often carries an audio-description PID that is only
-    transmitted during some programmes.  Cut a section where it carries nothing
-    and the track survives into the output as a stream with no sample rate and
-    no channel count - ffmpeg cannot even identify the codec reliably.  Asked
-    to remux such a file it refuses outright with "Error opening output files:
-    Invalid argument", which fails the whole step for the sake of a track
-    holding nothing.
-
-    The probe has to be deep, though, and was not.  An audio description track
-    is SPARSE, not absent: it falls silent during continuity and advert breaks
-    and starts again with the programme.  A cut beginning in one of those gaps
-    has its first AD packet half a minute in, and a default probe gives up
-    long before reaching it - so a track full of audio reads as 0 Hz, 0
-    channels and was dropped here as empty.  That silently cost the export a
-    real audio description track, which is the opposite of what this function
-    is for.  With DEEP_PROBE the genuinely empty tracks still report nothing
-    and are still excluded.
-
-    Quick Stream Fix has always excluded these on the way in; this is the same
-    test applied on the way out.  Returns audio-relative indices (a:0, a:1 …),
-    which is what ffmpeg's -map negation wants.
-    """
-    dead = []
-    try:
-        out = run_quick(
-            ["ffprobe", "-v", "error", *DEEP_PROBE, "-select_streams", "a",
-             "-show_entries", "stream=index,sample_rate,channels",
-             "-of", "csv=p=0", path],
-            capture_output=True, text=True,
-        ).stdout
-    except OSError:
-        return dead
-
-    seen = set()
-    pos = 0
-    for line in out.splitlines():
-        parts = line.split(",")
-        if len(parts) < 3:
-            continue
-        idx = parts[0]
-        if idx in seen:          # .ts lists streams once per program
-            continue
-        seen.add(idx)
-        rate, chans = parts[1].strip(), parts[2].strip()
-        if rate in ("", "0", "N/A") or chans in ("", "0", "N/A"):
-            dead.append(pos)
-        pos += 1
-    return dead
 
 
 def _level_filter(mode, value, sample_rate=0):
@@ -4490,7 +1741,7 @@ def _container_for(path):
         fmt = run_quick(
             ["ffprobe", "-v", "error", "-show_entries", "format=format_name",
              "-of", "default=nw=1:nk=1", path],
-            capture_output=True, text=True,
+            capture_output=True, text=True, errors="replace",
         ).stdout.strip()
     except OSError:
         pass
@@ -4528,7 +1779,7 @@ def _measure_loudness(path, stream_index, target):
         "-f", "null", "-",
     ]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+        proc = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=900)
     except (OSError, subprocess.TimeoutExpired) as exc:
         logger.debug("Loudness measurement failed: %s", exc)
         return None
@@ -4610,7 +1861,7 @@ def _apply_audio_adjustments(path, sync_ms=0, downmix="keep",
                 ["ffprobe", "-v", "error", "-select_streams", "a:0",
                  "-show_entries", "stream=sample_rate",
                  "-of", "default=nw=1:nk=1", path],
-                capture_output=True, text=True,
+                capture_output=True, text=True, errors="replace",
             ).stdout.strip().splitlines()[0])
         except (ValueError, IndexError, OSError):
             rate = 0
@@ -4704,164 +1955,6 @@ def _apply_audio_adjustments(path, sync_ms=0, downmix="keep",
         logger.warning("Couldn't put the adjusted audio in place (%s).", exc)
         _safe_remove(tmp)
         return False
-    return True
-
-
-def _finalise_ts_audio_meta(path, ad_source=None, progress_cb=None,
-                            audio_sources=None):
-    """Restore the source's audio dispositions/language on a finished .ts.
-
-    The lossless cut and the audio graft drop the MPEG-TS descriptor that
-    flags an audio-description track (and can drop the language on grafted
-    tracks), so if the original recording carried any audio dispositions we
-    re-state them here with a quick stream-copy remux, mirroring the source
-    faithfully - no track names invented (see _ffmpeg_audio_meta_args).
-
-    It also restores the broadcaster's SERVICE NAME.  ffmpeg's MPEG-TS muxer
-    writes its own SDT when it is not told otherwise, so every exported .ts
-    claimed to be "Service01" from provider "FFmpeg" - it no longer said which
-    channel it came from, and said it was the same channel as every other
-    export.  Chalkline keys learned logos on that name, so correcting a
-    detection on an exported .ts taught the store under "Service01" and would
-    then look that mask up for a recording off any other channel.  Exactly the
-    fault fixed in the Quick Stream Fix repair, in a second place.
-
-    Interleaving is now handled inside smartcut as it muxes, so this is no
-    longer needed to fix packet ordering; the remux keeps a generous
-    interleave window anyway as cheap insurance for the graft path (which muxes
-    audio separately).
-    Returns True if the file was rewritten, False if it was left untouched.
-    """
-    meta = (_source_audio_meta(ad_source, sources=audio_sources)
-            if ad_source else [])
-    service_name, service_provider, service_id = (
-        _source_service(ad_source) if ad_source else ("", "", None))
-
-    # "Service01" is not a channel name, it is ffmpeg's placeholder for the
-    # absence of one - the very thing being fixed here.  A source that carries
-    # it has nothing to restore, and copying it forward would remux every such
-    # export for no gain.  Same test Chalkline uses to decide a name is not
-    # worth learning against.
-    if service_name and _GENERIC_SERVICE.match(service_name):
-        service_name, service_provider = "", ""
-
-    # The SERVICE ID matters on its own, and is kept even when there is no
-    # name.  The two PVRs lose opposite halves of the picture, and Chalkline's
-    # channel_key() is built around that: Tvheadend renumbers the program to 1
-    # but writes an SDT, so the NAME survives; Jellyfin writes no SDT but
-    # passes the original PAT through, so the SERVICE ID survives as the
-    # program number.  Either one is a usable key.
-    #
-    # ffmpeg's muxer defaults the service id to 1 when it is not told
-    # otherwise, so remuxing a Jellyfin recording renumbered 17603 to 1 and
-    # threw its only identifier away - the export could no longer be keyed to
-    # a channel at all.  Measured on a synthetic file: source "sid:17603",
-    # export None.
-    #
-    # 0 and 1 are what a remuxer writes when it has nothing real to say, so
-    # they identify nothing and are not worth carrying - the same test
-    # channel_key() applies.
-    if service_id in (None, 0, 1):
-        service_id = None
-
-    if service_name:
-        logger.debug("Source channel: %r (provider %r, service id %s).",
-                     service_name, service_provider, service_id)
-    elif service_id:
-        logger.debug("Source names no channel; keeping its service id %s.",
-                     service_id)
-    elif ad_source:
-        logger.info(
-            "The source identifies no channel - neither a service name nor a "
-            "service id - so the export cannot carry one."
-        )
-
-    # The service name counts as something to restore, and on its own.  This
-    # guard used to ask only about audio dispositions and languages, so a
-    # recording with a single unnamed audio track never reached the remux at
-    # all - which would have fixed the two-track Channel 4 files and silently
-    # missed every single-track SD one.
-    have_audio_meta = any(t["dispositions"] or t["language"] for t in meta)
-    if not have_audio_meta and not service_name and not service_id:
-        return False        # nothing to restore - leave the file as smartcut wrote it
-
-    tmp = path + ".meta.ts"
-    # An audio track the broadcaster registered but did not transmit during
-    # this section has no parameters, and ffmpeg will not open an output
-    # containing it.  Drop those before they fail the remux; they hold nothing.
-    dead = _unwritable_audio_streams(path)
-    if dead:
-        logger.info(
-            "Dropping %d empty audio track(s) from the .ts: the broadcaster "
-            "registered them but transmitted nothing in the kept section.",
-            len(dead),
-        )
-    # Read deep, as _unwritable_audio_streams() just did.  Opened with the
-    # default probe, a receiver-mix AD track that the deep probe reads as
-    # 48 kHz stereo has no sample rate, and ffmpeg refuses to write it:
-    # "Error opening output files: Invalid argument", rc=234 - the failure
-    # item 1k had been watching for, reproduced on a BBC Three HD recording's
-    # opening minutes (2026-10-04).  The two checks disagreed, so the track
-    # was neither dropped as empty nor written.
-    cmd = [
-        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-        *DEEP_PROBE, "-i", path,
-        "-map", "0", "-map", "-0:d", "-ignore_unknown",
-    ]
-    for a in dead:
-        cmd += ["-map", "-0:a:%d" % a]
-    # -copyts: keep every timestamp exactly as the cut wrote it.  Without it,
-    # ffmpeg normalises timestamps, and a SPARSE audio-description track -
-    # sent only while the narrator speaks, with gaps of a minute and more -
-    # whose format it cannot identify had its packets laid end to end: a
-    # 5USA recording's narration ran 647 s early by the end of a 15-minute
-    # scene and then fell silent (2026-10-04).  The other streams are
-    # untouched by it: exports with continuous audio came out identical,
-    # timestamps included.
-    cmd += ["-c", "copy", "-copyts"]
-    cmd += _ffmpeg_audio_meta_args(ad_source, skip=dead, sources=audio_sources)
-    if service_name:
-        cmd += ["-metadata", "service_name=%s" % service_name]
-    if service_provider:
-        cmd += ["-metadata", "service_provider=%s" % service_provider]
-    if service_id:
-        cmd += ["-mpegts_service_id", str(service_id)]
-    cmd += [
-        "-max_interleave_delta", "60000000",   # 60s window (microseconds)
-        "-muxpreload", "0", "-muxdelay", "0",
-        tmp,
-    ]
-    if progress_cb is not None:
-        progress_cb({"percent": -1, "phase": "finalise"})
-    res = subprocess.run(cmd, capture_output=True, text=True)
-    if res.returncode != 0 or not os.path.exists(tmp) or \
-            os.path.getsize(tmp) == 0:
-        # Log SEVERAL lines of ffmpeg's output, not just the last one.
-        #
-        # ffmpeg's final line is usually the generic summary - "Error opening
-        # output files: Invalid argument" - while the line that says WHICH
-        # argument sits above it.  Logging only the last one produced exactly
-        # that: a real failure on one scene of a three-scene join, rc=234,
-        # and nothing to act on.  Five lines is enough for the cause and
-        # short enough not to bury the log.
-        tail = [ln for ln in (res.stderr or "").strip().splitlines() if ln.strip()]
-        logger.warning(
-            "Audio-metadata finalise failed (rc=%s); keeping the file as cut.",
-            res.returncode,
-        )
-        for ln in (tail[-5:] if tail else ["(no output from ffmpeg)"]):
-            logger.warning("  ffmpeg: %s", ln)
-        _safe_remove(tmp)
-        return False
-    os.replace(tmp, path)
-    restored = []
-    if have_audio_meta:
-        restored.append("audio dispositions/language")
-    if service_name:
-        restored.append("service name %r" % service_name)
-    if service_id:
-        restored.append("service id %s" % service_id)
-    logger.info("Restored source %s on the .ts.", " and ".join(restored))
     return True
 
 
@@ -5075,9 +2168,8 @@ def _export_ranges(
     reject (e.g. Channel 4 HD in .mkv).
 
     aspect: a profile may override the display aspect ratio ("4:3" / "16:9";
-    "source" leaves it untouched).  Applied losslessly to the cut's video
-    bitstream before any mux - the pixels are never re-encoded, only the aspect
-    signalling changes - so a 16:9-flagged 4:3 recording can be set right.
+    "source" leaves it untouched).  Applied losslessly as the video is cut -
+    the pixels are never re-encoded for it, only the aspect signalling changes - so a 16:9-flagged 4:3 recording can be set right.
 
     final_path: where the finished file is going, when out_path is in the
     Working folder (export_ranges() moves it there afterwards).  Used for
@@ -5312,7 +2404,7 @@ def _export_ranges(
     start_time = time.perf_counter()
 
     success = False
-    aspect_source = None        # temp aspect-corrected source for .ts/.mp4
+    aspect_stamp = None         # sets a 4:3/16:9 override for .ts/.mp4
     cover_source = source_path  # the real file, whatever is cut below
     # The programme's title and description, for an .mkv or .mp4.  A joiner
     # scene piece is skipped: it is an intermediate, and its scenes may come
@@ -5322,21 +2414,15 @@ def _export_ranges(
         programme = _programme_details_for(source_path, keep_ranges,
                                            frame_index)
     try:
-        # A 4:3/16:9 override can't be stamped onto the finished cut for .ts/.mp4
-        # - smartcut's output has an SPS at every seam and the bitstream filter
-        # truncates it at the first.  So stamp the aspect onto the (single-SPS)
-        # source up front and cut that; the cut then inherits it on both copied
-        # and re-encoded frames.  .mkv sets the aspect on the container at mux
-        # time, so it's left untouched here.  The frame index still matches (the
-        # rewrite preserves timing), and a rewrite that drops frames is rejected
-        # inside the helper, so this can never shorten the export.
+        # A 4:3/16:9 override is set in the video itself for .ts and .mp4, as
+        # the frames are cut (smartcut/aspect_stamp.py).  .mkv sets it on the
+        # container at mux time, so it is left alone here.
         if not want_mkv and aspect not in (None, "", "source"):
-            aspect_source = _aspect_correct_source(
-                source_path, aspect, cancel_cb=cancel_cb,
-                work_dir=os.path.dirname(out_path) if final_path else None,
-            )
-            if aspect_source:
-                source_path = aspect_source
+            ctx = source.video_stream.codec_context
+            aspect_stamp = AspectStamp(aspect, vcodec, ctx.width, ctx.height,
+                                       source.video_stream)
+            logger.info("Setting the display aspect to %s as the video is "
+                        "cut.", aspect)
 
         audio_drop_reason = {}
         audio_written = _run_smartcut(
@@ -5347,6 +2433,7 @@ def _export_ranges(
             # whole file a second time.
             media_container=source,
             drop_reason=audio_drop_reason,
+            aspect_stamp=aspect_stamp,
         )
         # Which SOURCE audio track each of the cut's tracks is, in order -
         # kept up to date through every step below that can leave a track out
@@ -5382,6 +2469,15 @@ def _export_ranges(
                 "rebuilds the timestamps and often recovers it: run it on the "
                 "source, then re-open and export."
             )
+
+        # Done on the cut itself, before any later step repacks or re-encodes
+        # it, because this is where frames can be lost.
+        check_start = time.perf_counter()
+        frames_lost, lost_at = lost_frames(
+            cut_target, source_path, frame_index, keep_ranges, fps,
+            cancel_cb=cancel_cb)
+        logger.info("Frame check: %d frame(s) lost (%.1fs).", frames_lost,
+                    time.perf_counter() - check_start)
 
         # An .mkv is built from the cut in several further steps - the audio
         # repair, mkvmerge, and ffmpeg if mkvmerge's audio does not decode -
@@ -5628,8 +2724,8 @@ def _export_ranges(
             audio_repair_note = _repair_audio_configs(
                 cut_target, cancel_cb=cancel_cb, progress_cb=progress_cb)
 
-        # The display aspect, if any, was stamped onto the source before the cut
-        # for .ts/.mp4; .mkv sets it on the container in the mux below.
+        # The display aspect, if any, was set during the cut for .ts/.mp4;
+        # .mkv sets it on the container in the mux below.
         # Two buckets for the completion dialog (VRD-style): genuine problems
         # shown plainly at the top, and brief "* ..." footnotes below the
         # figures.  Each is a (short label, full explanation) pair: the dialog
@@ -5825,7 +2921,6 @@ def _export_ranges(
         if needs_temp_ts and cut_target != out_path and \
                 os.path.exists(cut_target):
             os.remove(cut_target)
-        _safe_remove(aspect_source)
         if not success:
             # Aborted or failed part-way: don't leave a partial final file (or
             # an mp4 ".part") sitting on disk.
@@ -6380,6 +3475,38 @@ def _export_ranges(
     # Stats for the completion dialog.
     #
 
+    if frames_lost:
+        where = ", ".join("%d:%04.1f" % divmod(t, 60)
+                          for t in lost_at[:12] if t is not None)
+        where = where or "the joins"
+        full = (
+            "%d frame%s the edit keeps %s missing from the output or will not "
+            "play, although the recording itself plays %s. Look at %s in the "
+            "saved file%s before deleting the recording."
+            % (frames_lost, "" if frames_lost == 1 else "s",
+               "is" if frames_lost == 1 else "are",
+               "it" if frames_lost == 1 else "them", where,
+               " (and %d more places)" % (len(lost_at) - 12)
+               if len(lost_at) > 12 else ""))
+        errors.append((counted(frames_lost, *_NOTE_FRAMES_LOST), full))
+        logger.warning(full)
+
+    if aspect_stamp is not None and (not aspect_stamp.usable
+                                     or aspect_stamp.missed):
+        # Said where it is seen: until 2.20.11 a shape that could not be set
+        # was only in the log, and the file was found to be wrong on the TV.
+        logger.warning(
+            "Display aspect %s not set throughout: codec %s, %d header(s) "
+            "changed, %d not.", aspect, vcodec, aspect_stamp.stamped,
+            aspect_stamp.missed)
+        errors.append((
+            NoteText(_NOTE_ASPECT_FAILED),
+            "The profile asked for %s, but Snipwright could not set that in "
+            "this recording's video, so all or part of the file keeps the "
+            "shape it was broadcast in. Saving to .mkv sets the shape a "
+            "different way, and should work." % aspect,
+        ))
+
     if recode_failed:
         # The cut succeeded but the requested re-encode didn't, so the file is
         # in the source codec.  It goes in `errors` rather than the log alone:
@@ -6444,50 +3571,6 @@ def _export_ranges(
             notes=notes, errors=errors)))
 
     return stats
-
-
-def probe_subtitle_tracks(path):
-    """The subtitle tracks a finished file carries, as (codec, language)
-    pairs - [] for none - or None when the file cannot be read.
-
-    Probed ONCE, when an export or a join completes, and stored in its stats,
-    so the log's summary and the completion window report the same finding.
-    None is kept distinct from [] on purpose: "no subtitles" is a finding,
-    and a file that could not be read must not be reported as one.
-    """
-    if not path or not os.path.isfile(path):
-        return None
-    try:
-        result = subprocess.run(
-            ["ffprobe", "-v", "error", "-select_streams", "s",
-             "-show_entries", "stream=codec_name:stream_tags=language",
-             "-of", "json", path],
-            capture_output=True, text=True, timeout=30,
-        )
-        if result.returncode != 0:
-            return None
-        data = json.loads(result.stdout or "{}")
-    except (OSError, ValueError, subprocess.SubprocessError):
-        return None
-    return [(s.get("codec_name", ""), (s.get("tags") or {}).get("language", ""))
-            for s in data.get("streams", [])]
-
-
-def describe_subtitle_tracks(tracks, name_of=None):
-    """One line for a list of (codec, language) pairs: "DVB subtitles (eng)",
-    several joined with commas, or "None".
-
-    `name_of(codec)` gives a track's display name; the default is the plain
-    English one, for the log.  The completion window passes a translating
-    one, so both use the same wording from utils.program_info.
-    """
-    from utils.program_info import _SUBTITLE_TYPES
-    if name_of is None:
-        name_of = lambda codec: _SUBTITLE_TYPES.get(codec) or (codec or "?").upper()
-    if not tracks:
-        return "None"
-    return ", ".join("%s (%s)" % (name_of(c), lang) if lang else name_of(c)
-                     for c, lang in tracks)
 
 
 def format_completion_summary(label, stats, notes=(), errors=()):

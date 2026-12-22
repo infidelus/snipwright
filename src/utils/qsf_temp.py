@@ -224,6 +224,73 @@ def prune_save_leftovers(max_age_days):
     return gone, freed
 
 
+# What happens to working copies once they have been used: the Working copies
+# choice in Settings > Maintenance (2.20.15, GitHub #21).  A working copy is a
+# remux of a recording that is still there, so once a save has been made from
+# it there is nothing in it worth keeping by default - and on Linux /tmp is
+# often held in memory, where a few of them fill it within a day.
+CLEANUP_AFTER_SAVE = "after_save"   # delete once saved from; leftovers by age
+CLEANUP_DAYS = "days"               # keep every copy until it reaches the age
+CLEANUP_KEEP = "keep"               # never delete one automatically
+CLEANUP_MODES = (CLEANUP_AFTER_SAVE, CLEANUP_DAYS, CLEANUP_KEEP)
+
+
+def _settings_or_config(settings):
+    if settings is not None:
+        return settings
+    try:
+        from config.loader import ensure_config
+        return ensure_config().get("settings", {}) or {}
+    except Exception:
+        return {}
+
+
+def cleanup_mode(settings=None):
+    """"after_save", "days" or "keep".
+
+    A setting saved before the choice existed has only the age, and an age of
+    0 ("never") was the one way to keep working copies, so that reads as
+    Keep; anything else gets the new default.
+    """
+    settings = _settings_or_config(settings)
+    mode = str(settings.get("qsf_cleanup", "") or "").strip()
+    if mode in CLEANUP_MODES:
+        return mode
+    try:
+        days = float(settings.get("qsf_temp_max_age_days", 7))
+    except (TypeError, ValueError):
+        days = 7
+    return CLEANUP_KEEP if days <= 0 else CLEANUP_AFTER_SAVE
+
+
+def sweep_age_days(settings=None):
+    """The age at which the sweeps delete leftovers, or 0 for never (Keep)."""
+    settings = _settings_or_config(settings)
+    if cleanup_mode(settings) == CLEANUP_KEEP:
+        return 0
+    try:
+        days = float(settings.get("qsf_temp_max_age_days", 7))
+    except (TypeError, ValueError):
+        days = 7
+    # 0 meant "never" before the choice existed; with an age-based choice
+    # made explicitly, fall back to the default rather than never.
+    return days if days > 0 else 7
+
+
+def is_our_working_copy(path):
+    """Whether `path` is a working copy in the working folder itself.
+
+    Stricter than looks_like_working_copy(): Quick Stream Fix's Save a Copy
+    suggests "<recording> - QSF.ts" beside the recording, and a person may
+    open that kept copy and save from it.  Only a copy in the folders the
+    sweeps look in is ever deleted after a save.
+    """
+    if not path or not looks_like_working_copy(path):
+        return False
+    here = _norm(os.path.dirname(os.path.abspath(path)))
+    return any(here == _norm(f) for f in _sweep_folders())
+
+
 def looks_like_working_copy(path):
     """Whether `path` is one of ours.
 

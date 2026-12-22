@@ -128,10 +128,10 @@ class MaintenancePage(SettingsPage):
     def _build_working_copies(self):
         """Quick Stream Fix working copies: how much space, and how to clear it.
 
-        Snipwright removes its own when it closes, so this is mostly for
-        reassurance and for copies left behind by a crash - but on Windows,
-        where the temp folder is never cleared automatically, being able to see
-        the figure matters.
+        With the default choice Snipwright removes each one once a save has
+        been made from it, so the figure is mostly for reassurance and for
+        copies left behind by a crash - but on Windows, where the temp folder
+        is never cleared automatically, being able to see it matters.
         """
         import tempfile
         from utils.qsf_temp import temp_dir, working_mode
@@ -195,31 +195,61 @@ class MaintenancePage(SettingsPage):
         del_btn.clicked.connect(self._delete_working_copies)
         row.addWidget(del_btn)
         self.add_layout(row)
+        # What happens to them (2.20.15, GitHub #21).  An age of 0 used to
+        # be the only way to keep them; that is now Keep until I delete them,
+        # and the age box starts at 1.
+        from utils.qsf_temp import (cleanup_mode, CLEANUP_AFTER_SAVE,
+                                    CLEANUP_DAYS, CLEANUP_KEEP)
+        mode_row = QHBoxLayout()
+        mode_row.addWidget(QLabel(self.tr("Working copies:")))
+        self._qsf_mode = QComboBox()
+        for value, label in (
+                (CLEANUP_AFTER_SAVE, self.tr("Delete after a successful save")),
+                (CLEANUP_DAYS, self.tr("Keep for a number of days")),
+                (CLEANUP_KEEP, self.tr("Keep until I delete them"))):
+            self._qsf_mode.addItem(label, value)
+        self._qsf_mode.setCurrentIndex(max(0, self._qsf_mode.findData(
+            cleanup_mode(self._settings()))))
+        mode_row.addWidget(self._qsf_mode)
+        mode_row.addStretch(1)
+        self.add_layout(mode_row)
         self.add(hint(self.tr(
             "Repairing a recording with Quick Stream Fix writes a working copy "
-            "to the folder above, and the editor cuts that copy. They are kept "
-            "so you can come back to a recording later, and deleted once they "
-            "reach the age below."
+            "to the folder above, and the editor cuts that copy. Delete after "
+            "a successful save removes it once the editor or the Batch Manager "
+            "has saved from it and nothing else needs it; a copy that was "
+            "never saved from goes when it reaches the age below. Keep for a "
+            "number of days keeps every copy until that age, so you can come "
+            "back to a recording later. Anything still in use is never "
+            "deleted."
         )))
 
         age_row = QHBoxLayout()
         age_row.addWidget(QLabel(self.tr("Delete leftovers older than")))
         self._qsf_age = QSpinBox()
-        self._qsf_age.setRange(0, 365)
+        self._qsf_age.setRange(1, 365)
         self._qsf_age.setSuffix(self.tr(" days"))
-        self._qsf_age.setSpecialValueText(self.tr("never"))
-        self._qsf_age.setValue(
-            int(self._settings().get("qsf_temp_max_age_days", 7)))
+        try:
+            days = int(self._settings().get("qsf_temp_max_age_days", 7))
+        except (TypeError, ValueError):
+            days = 7
+        self._qsf_age.setValue(days if days > 0 else 7)
         self._qsf_age.setToolTip(self.tr(
-            "Checked at startup. Anything still in use is never deleted - open "
-            "in the editor, being exported, or referenced by a job in the batch "
-            "queue."
+            "Checked at startup and every hour while Snipwright is open. "
+            "Anything still in use is never deleted - open in the editor, "
+            "being saved, or needed by a job waiting in the batch queue."
         ))
         age_row.addWidget(self._qsf_age)
         age_row.addStretch(1)
         self.add_layout(age_row)
+        self._qsf_mode.currentIndexChanged.connect(self._qsf_mode_changed)
+        self._qsf_mode_changed()
 
         self._refresh_working_copies()
+
+    def _qsf_mode_changed(self, *_args):
+        from utils.qsf_temp import CLEANUP_KEEP
+        self._qsf_age.setEnabled(self._qsf_mode.currentData() != CLEANUP_KEEP)
 
     def _working_mode_changed(self, use):
         self._qsf_dir.setEnabled(use)
@@ -312,6 +342,7 @@ class MaintenancePage(SettingsPage):
         # Use folder with no folder named is Automatic, said honestly.
         settings["working_folder_mode"] = (
             "folder" if self._wf_use.isChecked() and folder else "auto")
+        settings["qsf_cleanup"] = self._qsf_mode.currentData()
         settings["qsf_temp_max_age_days"] = self._qsf_age.value()
         settings["cache_max_age_days"] = self._cache_age.value()
         settings["renamer_cache_max_age_days"] = self._renamer_age.value()

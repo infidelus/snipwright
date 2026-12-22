@@ -16,6 +16,13 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from utils.nowindow import install as _install_nowindow
 _install_nowindow()
+# A starting folder that has gone makes every mkvmerge run abort - see
+# utils/startdir.py.  Before anything starts a helper.
+from utils.startdir import ensure_reachable as _ensure_start_dir
+_ensure_start_dir()
+# Before anything imports numpy - see utils/blas_threads.py.
+from utils.blas_threads import use_one_thread as _use_one_blas_thread
+_use_one_blas_thread()
 import time
 import bisect
 import logging
@@ -344,6 +351,19 @@ class MainWindow(QMainWindow):
         except Exception:
             log.debug("Working-copy sweep failed", exc_info=True)
         self._batch_dialog = None
+
+        # Working copies a save has been made from, waiting until nothing
+        # needs them any more (Settings > Maintenance > Working copies: Delete
+        # after a successful save).  Normalised paths.  Filled by the editor's
+        # own saves and by finished batch jobs; emptied by _tidy_saved_copies().
+        self._qsf_saved = set()
+        self.batch_controller.job_done.connect(self._on_batch_job_done)
+        # The startup sweep alone never ran for someone who leaves Snipwright
+        # open for days (GitHub #21), so it runs every hour as well.
+        self._tidy_timer = QTimer(self)
+        self._tidy_timer.setInterval(60 * 60 * 1000)
+        self._tidy_timer.timeout.connect(self._hourly_tidy)
+        self._tidy_timer.start()
 
         # Fixed trim (seconds) added to where the AUDIO is seeked to, to line
         # the sound up with the picture.  If the sound runs AHEAD of the
@@ -3337,6 +3357,8 @@ class MainWindow(QMainWindow):
             if self._start_learn(self._learn_queue.pop(0)):
                 break
         self._update_learn_status()
+        # A working copy saved from may have been waiting on that pass.
+        self._tidy_saved_copies()
 
     def _update_learn_status(self):
         """Keep the status-bar indicator in step with the queue.
@@ -4222,37 +4244,128 @@ class MainWindow(QMainWindow):
             n += 1
         return candidate
 
-    def _in_use_paths(self):
+    def _in_use_paths(self, editor_closed=False):
         """Files that must not be deleted from the temp folder.
 
-        Three things can be holding a working copy: the editor itself, an export
-        running in the background, and - easily missed - a job sitting in the
-        batch queue, whose project file may point at the working copy rather
-        than the original recording, because the cut points are in the repaired
-        file's timeline.  The queue survives restarts, so this matters at
-        startup and not only during a session.
+        Four things can be holding a working copy: the editor itself, an
+        export running in the background, Chalkline learning from a project
+        just saved (it decodes the recording, and may be queued behind
+        another), and - easily missed - a job waiting in the batch queue,
+        whose project file may point at the working copy rather than the
+        original recording, because the cut points are in the repaired file's
+        timeline.  The queue survives restarts, so this matters at startup
+        and not only during a session.
+
+        A finished (DONE) job no longer counts: it never runs again, and
+        counting it kept every queued copy until the queue was cleared by
+        hand (GitHub #21).  `editor_closed` leaves out the editor's file, for
+        the tidy as Snipwright closes.
         """
         keep = []
         cur = getattr(self, "current_filename", "") or ""
-        if cur:
+        if cur and not editor_closed:
             keep.append(cur)
+        if getattr(self, "_learn_worker", None) is not None:
+            running = getattr(self, "_learn_current", None)
+            if running:
+                keep.append(running[0])
+        for recording, _project in getattr(self, "_learn_queue", []) or []:
+            keep.append(recording)
         controller = getattr(self, "batch_controller", None)
         if controller is not None:
             try:
-                keep.extend(controller.external_sources())
+                keep.extend(controller.pending_sources())
             except Exception:
-                pass
-            try:
-                keep.extend(controller.queued_sources())
-            except Exception:
-                pass
+                # Unsure what the queue needs: protect all of it.
+                log.debug("Could not list what the batch needs",
+                          exc_info=True)
+                try:
+                    keep.extend(controller.external_sources())
+                    keep.extend(controller.queued_sources())
+                except Exception:
+                    pass
         return [p for p in keep if p]
+
+    def _note_saved_copy(self, path):
+        """Remember that a save was made from `path`, if it is one of our
+        working copies and the setting is Delete after a successful save.
+        It is deleted by _tidy_saved_copies() once nothing needs it."""
+        from utils.qsf_temp import (cleanup_mode, is_our_working_copy,
+                                    CLEANUP_AFTER_SAVE)
+        try:
+            if cleanup_mode(self.config.get("settings", {})) \
+                    != CLEANUP_AFTER_SAVE:
+                return
+            if is_our_working_copy(path):
+                from batch.controller import norm_path
+                self._qsf_saved.add(norm_path(path))
+        except Exception:
+            log.debug("Could not note the working copy", exc_info=True)
+
+    def _tidy_saved_copies(self, editor_closed=False):
+        """Delete the working copies saves have been made from, unless
+        something still needs them (see _in_use_paths).  Those still in use
+        stay listed and are tried again at the next chance: when the editor
+        opens another file or closes, a batch job finishes, a learning pass
+        ends, or the hourly tidy."""
+        saved = getattr(self, "_qsf_saved", None)
+        if not saved:
+            return 0, 0
+        from utils.qsf_temp import (cleanup_mode, delete, human_size,
+                                    CLEANUP_AFTER_SAVE)
+        if cleanup_mode(self.config.get("settings", {})) != CLEANUP_AFTER_SAVE:
+            # Changed in Settings since: keep them, as now asked.
+            saved.clear()
+            return 0, 0
+        try:
+            keep = self._in_use_paths(editor_closed=editor_closed)
+        except Exception:
+            log.debug("Could not tell what is in use; keeping working copies",
+                      exc_info=True)
+            return 0, 0
+        gone, freed = delete(sorted(saved), keep=keep)
+        for path in list(saved):
+            if not os.path.exists(path):
+                saved.discard(path)
+        if gone:
+            log.info("Removed %d working copy/copies saved from, freeing %s.",
+                     gone, human_size(freed))
+        return gone, freed
+
+    def _on_batch_job_done(self, row, _stats=None):
+        """A batch job (or an export handed to the batch) has saved: its
+        working copies have done their job."""
+        controller = getattr(self, "batch_controller", None)
+        if controller is None:
+            return
+        try:
+            from batch.job import DONE
+            job = controller.jobs[row]
+            if job.status != DONE:
+                return
+            for path in controller.job_files(job):
+                self._note_saved_copy(path)
+        except Exception:
+            log.debug("Could not note a finished job's working copy",
+                      exc_info=True)
+            return
+        self._tidy_saved_copies()
+
+    def _hourly_tidy(self):
+        try:
+            self._tidy_saved_copies()
+            self._prune_working_copies()
+        except Exception:
+            log.debug("Hourly working-copy tidy failed", exc_info=True)
 
     def _prune_working_copies(self):
         """Delete working copies older than the configured age."""
-        from utils.qsf_temp import prune_orphans, human_size
+        from utils.qsf_temp import prune_orphans, human_size, sweep_age_days
 
-        days = self.config.get("settings", {}).get("qsf_temp_max_age_days", 7)
+        # 0 (never) when the setting is Keep until I delete them.
+        days = sweep_age_days(self.config.get("settings", {}))
+        if days <= 0:
+            return 0, 0
         gone, freed = prune_orphans(days, keep=self._in_use_paths())
         if gone:
             log.info(
@@ -4290,10 +4403,6 @@ class MainWindow(QMainWindow):
         ext = writable_extension(ext)
         name = f"{self._original_base()} - QSF{ext}"
         path = os.path.join(temp_dir(), name)
-        # Track what we create so it can be removed when the editor closes -
-        # these are whole video files, and Windows never clears its temp folder.
-        if not hasattr(self, "_qsf_temps"):
-            self._qsf_temps = []
 
         busy = {
             os.path.abspath(self.current_filename)
@@ -4318,11 +4427,20 @@ class MainWindow(QMainWindow):
                 # the working copy somewhere the QSF sweep never looks.
                 candidate = os.path.join(temp_dir(), f"{root} ({n}){e}")
                 if norm_path(candidate) not in {norm_path(p) for p in busy}:
-                    self._qsf_temps.append(candidate)
+                    self._forget_saved_copy(candidate)
                     return candidate
                 n += 1
-        self._qsf_temps.append(path)
+        self._forget_saved_copy(path)
         return path
+
+    def _forget_saved_copy(self, path):
+        """A new working copy is about to be written at `path`: any copy of
+        the same name saved from earlier is being replaced by one that has
+        not been saved from, so it must not be deleted on that account."""
+        from batch.controller import norm_path
+        saved = getattr(self, "_qsf_saved", None)
+        if saved:
+            saved.discard(norm_path(path))
 
     def _log_source_info(self, filename):
         """Log a concise, ffprobe-style summary of the opened source, so a
@@ -4715,6 +4833,10 @@ class MainWindow(QMainWindow):
 
         self.current_filename = filename
 
+        # The file just left may be a working copy that has been saved from.
+        # After current_filename is set, so the file being opened is safe.
+        self._tidy_saved_copies()
+
         # The sound waveform's pass over the file starts now, beside the
         # indexing below, rather than waiting for it (see begin()).
         self.thumbnail_bar.waveform.begin(filename)
@@ -4847,6 +4969,9 @@ class MainWindow(QMainWindow):
         import gc
         gc.collect()
 
+        # The file just closed may be a working copy that has been saved from.
+        self._tidy_saved_copies()
+
     def _bump_load_generation(self):
         """Note that a different recording (or none) is now open.
 
@@ -4949,7 +5074,12 @@ class MainWindow(QMainWindow):
         if audio is None or not audio.available:
             return
 
-        want = bool(self._playing and self.frames and audio.volume() > 0)
+        # Silent while the timeline is being dragged: the sound would carry
+        # on from where playback was until the mouse is let go, under a
+        # picture that follows the drag (reported 2026-12-22).
+        # scrub_finish() starts it again from the new place.
+        want = bool(self._playing and self.frames and audio.volume() > 0
+                    and not getattr(self, "_scrubbing", False))
 
         if want and not self._audio_active:
             audio.play_from(
@@ -5682,6 +5812,8 @@ class MainWindow(QMainWindow):
         def _on_progress(info):
             progress.update_progress(info)
 
+        export_source = self.current_filename
+
         def _on_done(stats):
             progress.close()
             log.info(
@@ -5689,6 +5821,8 @@ class MainWindow(QMainWindow):
                 stats.get("out_path", out_path)
                 if isinstance(stats, dict) else out_path,
             )
+            # Deleted when the editor moves on, if the setting says so.
+            self._note_saved_copy(export_source)
             # Write a project file (VRD-style) and clear the unsaved flag - a
             # successful export is our save point.
             self._autosave_project_on_export()
@@ -6912,8 +7046,14 @@ class MainWindow(QMainWindow):
         if not self.frames:
             return
 
+        starting = not self._scrubbing
         self._scrubbing = True
         self.current_frame = frame_index
+
+        # A drag started during playback silences the sound until the mouse
+        # is let go (see _update_audio); the picture follows the drag.
+        if starting and self.playing:
+            self._update_audio()
 
         #
         # Instant, decode-free feedback.
@@ -6943,12 +7083,16 @@ class MainWindow(QMainWindow):
 
         #
         # If the seek happened mid-playback, re-anchor the video clock at the
-        # new position and re-seek the audio so both carry on from here -
-        # otherwise the audio keeps playing from where it was.
+        # new position and start the sound again from here: it was silenced
+        # for the drag (_update_audio), and if it is still running for any
+        # reason it is moved to the new place rather than left where it was.
         #
         if self.playing:
             self._play_anchor_time = None
-            self._resync_audio()
+            if self._audio_active:
+                self._resync_audio()
+            else:
+                self._update_audio()
             if self.playback_worker is not None:
                 self.playback_worker.seek(self.current_frame)
 
@@ -8466,6 +8610,13 @@ class MainWindow(QMainWindow):
 
         self._reset_media_state()
 
+        # The editor has let go of its file, the batch has stopped and
+        # learning was discarded above: working copies saved from go now.
+        try:
+            self._tidy_saved_copies(editor_closed=True)
+        except Exception:
+            log.debug("Working-copy tidy on close failed", exc_info=True)
+
         super().closeEvent(event)
 
     def keyReleaseEvent(
@@ -8571,6 +8722,11 @@ try:
         max_files=_boot_cfg.get("settings", {}).get("log_max_files", 30),
     )
     log.info("Starting %s", VERSION_STRING)
+    from utils.startdir import moved_from as _start_dir_moved
+    if _start_dir_moved:
+        log.info("Started from a folder that can no longer be reached "
+                 "(%s: %s); working from %s instead.",
+                 _start_dir_moved[0], _start_dir_moved[1], os.getcwd())
     if _log_file is not None:
         log.info("Logging to %s", _log_file)
 

@@ -16,7 +16,7 @@ as mov_text again in an .mp4, and as SubRip in an .mkv, which is the text
 subtitle Matroska holds.  Text to text, so nothing is lost either way.
 
 Times come from the frame index, as the chapter marks' do (see
-_marks_in_output in exporter.py), so a caption lands on the same picture it
+_marks_in_output in chapters.py), so a caption lands on the same picture it
 was on in the source.
 """
 
@@ -55,7 +55,7 @@ def text_tracks(path):
              "stream=index,codec_name:stream_tags=language,title,handler_name"
              ":stream_disposition=" + ",".join(_FLAGS),
              "-of", "json", path],
-            capture_output=True, text=True, timeout=60,
+            capture_output=True, text=True, errors="replace", timeout=60,
         ).stdout
         streams = json.loads(out or "{}").get("streams", [])
     except (OSError, ValueError, subprocess.SubprocessError):
@@ -122,7 +122,7 @@ def read_cues(source_path, stream_index, work_path, run=None):
     """
     if run is None:
         def run(cmd):
-            return subprocess.run(cmd, capture_output=True, text=True)
+            return subprocess.run(cmd, capture_output=True, text=True, errors="replace")
     cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-copyts",
            "-i", source_path, "-map", "0:%d" % stream_index,
            "-c:s", "srt", "-f", "srt", work_path]
@@ -187,7 +187,7 @@ def _subtitle_count(path):
         out = subprocess.run(
             ["ffprobe", "-v", "error", "-select_streams", "s",
              "-show_entries", "stream=index", "-of", "json", path],
-            capture_output=True, text=True, timeout=60,
+            capture_output=True, text=True, errors="replace", timeout=60,
         ).stdout
         return len(json.loads(out or "{}").get("streams", []))
     except (OSError, ValueError, subprocess.SubprocessError):
@@ -211,7 +211,7 @@ def add_to_output(out_path, out_kind, tracks, srt_paths, mkvmerge=None,
     """
     if run is None:
         def run(cmd):
-            return subprocess.run(cmd, capture_output=True, text=True)
+            return subprocess.run(cmd, capture_output=True, text=True, errors="replace")
     before = _subtitle_count(out_path)
     if before is None:
         return "the finished file could not be read"
@@ -240,7 +240,7 @@ def add_to_output(out_path, out_kind, tracks, srt_paths, mkvmerge=None,
         # moves each input to start at zero - a caption file whose first
         # caption is ten seconds in would have had every caption brought
         # ten seconds early.  The captions are already on the output's
-        # clock (see the exporter's _carry_text_subtitles).
+        # clock (see _carry_text_subtitles in subtitles.py).
         cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
                "-copyts", "-i", out_path]
         for srt in srt_paths:
@@ -272,7 +272,10 @@ def add_to_output(out_path, out_kind, tracks, srt_paths, mkvmerge=None,
                     cmd += ["-metadata:s:s:%d" % k,
                             "handler_name=" + track["title"]]
         if out_kind == "mp4":
-            cmd += ["-movflags", "+faststart", "-f", "mp4"]
+            # This rewrites the whole file, so the clock is stated again.
+            from export.mp4_clock import mp4_clock_args
+            cmd += [*mp4_clock_args(),
+                    "-movflags", "+faststart", "-f", "mp4"]
         else:
             cmd += ["-f", "matroska"]
         cmd.append(tmp)

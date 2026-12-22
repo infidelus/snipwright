@@ -9,7 +9,7 @@ paths, which are configured once in the editor's Settings.
 import json
 import os
 
-from config.loader import CONFIG_DIR, ensure_config
+from config.loader import CONFIG_DIR, read_config
 
 WATCH_FILE = CONFIG_DIR / "watch.json"
 
@@ -241,7 +241,7 @@ class WatchConfig:
         lives next to the Comskip paths it relates to.
         """
         try:
-            cfg = ensure_config()
+            cfg = read_config()
             return bool(
                 cfg.get("paths", {}).get("comskip_ini_by_channel", False)
             )
@@ -304,7 +304,7 @@ class WatchConfig:
         the user has gone and compiled something.
         """
         try:
-            cfg = ensure_config()
+            cfg = read_config()
             value = str(
                 cfg.get("settings", {}).get("ad_detector", "chalkline")
             ).lower()
@@ -322,7 +322,7 @@ class WatchConfig:
         already uses.
         """
         try:
-            cfg = ensure_config()
+            cfg = read_config()
             value = str(
                 cfg.get("paths", {}).get("project_format", "vprj")
             ).lower()
@@ -333,7 +333,7 @@ class WatchConfig:
     def comskip_paths(self):
         """Return (binary, ini) from the editor's config, or ("", "")."""
         try:
-            cfg = ensure_config()
+            cfg = read_config()
             paths = cfg.get("paths", {})
             return paths.get("comskip_binary", ""), paths.get("comskip_ini", "")
         except Exception:

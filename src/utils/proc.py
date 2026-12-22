@@ -81,6 +81,7 @@ def popen_progress(cmd, **kwargs):
         stdout=subprocess.PIPE,
         stderr=err_file,
         text=True,
+        errors="replace",
         **kwargs,
     )
     return proc, err_file
@@ -118,7 +119,8 @@ def run_cancellable(cmd, cancel_cb=None):
     block while we're polling rather than reading.
     """
     if cancel_cb is None:
-        return subprocess.run(cmd, capture_output=True, text=True)
+        return subprocess.run(cmd, capture_output=True, text=True,
+                              errors="replace")
 
     out_file = tempfile.TemporaryFile(mode="w+", errors="replace")
     err_file = tempfile.TemporaryFile(mode="w+", errors="replace")

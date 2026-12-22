@@ -116,6 +116,7 @@ def run_comskip(binary, ini, source_path, out_dir,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
+            errors="replace",
             bufsize=1,
         )
     except OSError as exc:

@@ -213,6 +213,55 @@ def ensure_config():
         if existing_install and isinstance(config.get("settings"), dict):
             config["settings"]["theme"] = "system"
 
+    if _bring_up_to_date(config, existing_install):
+        save_config(config)
+
+    return config
+
+
+def read_config():
+    """The editor's settings as they stand, for a program that only reads
+    them.  Never writes, creates or repairs anything.
+
+    The Watcher used ensure_config(), which saves the file whenever a newer
+    version has settings to add.  The editor keeps the settings in memory and
+    saves them whole, so a save by the Watcher at the wrong moment could put
+    back what the editor had just changed.  Here the additions are made to
+    the copy being returned, and the file is left for the editor.
+    """
+    import copy
+    try:
+        with open(CONFIG_FILE, encoding="utf-8") as f:
+            config = json.load(f)
+        if not isinstance(config, dict):
+            raise ValueError("the file does not hold a settings object")
+    except FileNotFoundError:
+        config = copy.deepcopy(DEFAULT_CONFIG)      # a new installation
+        _bring_up_to_date(config, False)
+        return config
+    except (OSError, ValueError) as exc:
+        # The editor sets a damaged file aside and tells the user when it next
+        # starts.  Said once per fault, not on every scan.
+        global _read_problem
+        if _read_problem != str(exc):
+            _read_problem = str(exc)
+            import logging
+            logging.getLogger("snipwright").warning(
+                "The settings file %s could not be read (%s); using the "
+                "default settings until it can.", CONFIG_FILE, exc)
+        config = copy.deepcopy(DEFAULT_CONFIG)
+        config["settings"]["theme"] = "system"      # as ensure_config() does
+    _bring_up_to_date(config, True)
+    return config
+
+
+_read_problem = None
+
+
+def _bring_up_to_date(config, existing_install):
+    """Add what a settings file from an older version lacks, in place.
+    Returns whether anything changed; saving it is the caller's business."""
+    import copy
     #
     # Merge in any keys added in newer versions that an older config file on
     # disk won't have (e.g. the settings section).
@@ -242,12 +291,12 @@ def ensure_config():
 
     for key, value in DEFAULT_CONFIG.items():
         if key not in config:
-            config[key] = value
+            config[key] = copy.deepcopy(value)
             changed = True
         elif isinstance(value, dict):
             for sub_key, sub_value in value.items():
                 if sub_key not in config[key]:
-                    config[key][sub_key] = sub_value
+                    config[key][sub_key] = copy.deepcopy(sub_value)
                     changed = True
 
     # One-time migrations, gated on a stored schema version so each runs at
@@ -288,10 +337,7 @@ def ensure_config():
         config["config_version"] = CONFIG_VERSION
         changed = True
 
-    if changed:
-        save_config(config)
-
-    return config
+    return changed
 
 
 def write_text_atomic(path, text):

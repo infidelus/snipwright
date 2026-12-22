@@ -1,8 +1,8 @@
 """The Profile Options manager and its editor.
 
 The manager mirrors VideoReDo's "Manage Output Profiles": a list with an enable
-checkbox and a favourite star per row, plus Add / Edit / Duplicate / Delete and
-reorder, and Save / Cancel.  It works on a copy of the profile list so Cancel
+checkbox and a favourite star per row, plus Add / Edit / Duplicate / Delete,
+reorder, Export / Import (addons/profile_files.py), and Save / Cancel.  It works on a copy of the profile list so Cancel
 discards every change; Save persists the whole list.
 
 The editor is scoped to what Snipwright actually uses: name, container, audio
@@ -14,7 +14,9 @@ acting on them in the next step.
 import os
 import tempfile
 
-from PySide6.QtCore import Qt, QTimer, QT_TRANSLATE_NOOP, QCoreApplication
+from PySide6.QtCore import (
+    Qt, QTimer, QT_TRANSLATE_NOOP, QCoreApplication, QStandardPaths,
+)
 from PySide6.QtGui import QColor, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -490,11 +492,17 @@ class ProfileEditDialog(QDialog):
         self.level_spin = row(self.tr("Target:"), QDoubleSpinBox())
         self.level_spin.setDecimals(1)
         self.level_spin.setSingleStep(0.5)
-        # Set the range BEFORE the value.  A QDoubleSpinBox clamps whatever it
-        # is given to its current range, and the default range is 0..99 - so
-        # setting a LUFS target of -16 first would silently become 0.
+        # One box, two meanings, so each keeps a figure of its own: carrying
+        # one over clamped it to the other's range, and Normalise opened at
+        # -5 LUFS - far too loud - instead of -23 (2026-12-21).
+        self._saved_level = float(getattr(profile, "level_value",
+                                          LEVEL_TARGET_DEFAULT))
+        self._level_values = {"normalise": LEVEL_TARGET_DEFAULT, "gain": 0.0}
+        self._level_mode = None         # whose figure the box is showing
+        if self.level_combo.currentData() in self._level_values:
+            self._level_values[self.level_combo.currentData()] = \
+                self._saved_level
         self._on_level_changed()
-        self.level_spin.setValue(float(getattr(profile, "level_value", -23.0)))
 
         self.sync_spin = row(self.tr("Audio delay:"), QSpinBox())
         self.sync_spin.setRange(AUDIO_SYNC_MIN, AUDIO_SYNC_MAX)
@@ -739,23 +747,27 @@ class ProfileEditDialog(QDialog):
         the user has to interpret.
         """
         mode = self.level_combo.currentData()
+        # Keep what was typed for the mode being left, in case it is chosen
+        # again.  Before setRange below, which clamps the number.
+        if self._level_mode in self._level_values:
+            self._level_values[self._level_mode] = self.level_spin.value()
+        self._level_mode = mode
         if mode == "normalise":
             self.level_spin.setEnabled(True)
             self.level_spin.setRange(LEVEL_TARGET_MIN, LEVEL_TARGET_MAX)
             self.level_spin.setSuffix(self.tr(" LUFS"))
-            if not (LEVEL_TARGET_MIN <= self.level_spin.value()
-                    <= LEVEL_TARGET_MAX):
-                self.level_spin.setValue(LEVEL_TARGET_DEFAULT)
+            self.level_spin.setValue(self._level_values[mode])
         elif mode == "gain":
             self.level_spin.setEnabled(True)
             self.level_spin.setRange(LEVEL_GAIN_MIN, LEVEL_GAIN_MAX)
             self.level_spin.setSuffix(self.tr(" dB"))
-            if self.level_spin.value() < LEVEL_GAIN_MIN \
-                    or self.level_spin.value() > LEVEL_GAIN_MAX:
-                self.level_spin.setValue(0.0)
+            self.level_spin.setValue(self._level_values[mode])
         else:
-            # "none" has nothing to set; "dynamic" has no single figure.
+            # "none" has nothing to set; "dynamic" has no single figure.  The
+            # number stays in view, greyed, as the profile has it.
             self.level_spin.setEnabled(False)
+            self.level_spin.setRange(LEVEL_TARGET_MIN, LEVEL_GAIN_MAX)
+            self.level_spin.setValue(self._saved_level)
             self.level_spin.setSuffix("")
         # Any loudness processing encodes, so the bitrate applies.
         if hasattr(self, "bitrate_combo"):
@@ -855,7 +867,11 @@ class ProfileEditDialog(QDialog):
             audio_sync_ms=self.sync_spin.value(),
             downmix=self.downmix_combo.currentData(),
             level_mode=self.level_combo.currentData(),
-            level_value=self.level_spin.value(),
+            # Unused, it goes back as it came: OK on an untouched profile
+            # must not change it.
+            level_value=(self.level_spin.value()
+                         if self.level_combo.currentData()
+                         in self._level_values else self._saved_level),
             aspect=self.aspect_combo.currentData(),
             video=self.video_combo.currentData(),
             preset=self.preset_combo.currentData(),
@@ -924,6 +940,19 @@ class ProfileManagerDialog(QDialog):
             (self.tr("Move Down"), lambda: self._move(1)),
         ):
             b = QPushButton(label)
+            b.clicked.connect(slot)
+            side.addWidget(b)
+        side.addSpacing(12)
+        for label, tip, slot in (
+            (self.tr("Export…"),
+             self.tr("Save your own profiles to a file, as a backup or to "
+                     "take to another computer."), self._export),
+            (self.tr("Import…"),
+             self.tr("Add the profiles in a file exported from Snipwright to "
+                     "this list."), self._import),
+        ):
+            b = QPushButton(label)
+            b.setToolTip(tip)
             b.clicked.connect(slot)
             side.addWidget(b)
         side.addStretch(1)
@@ -1077,6 +1106,113 @@ class ProfileManagerDialog(QDialog):
         self.profiles[row], self.profiles[new] = self.profiles[new], self.profiles[row]
         self._fill_table()
         self.table.selectRow(new)
+
+    # -- files --------------------------------------------------------------
+    @staticmethod
+    def _files_dir():
+        return (QStandardPaths.writableLocation(
+                    QStandardPaths.StandardLocation.DocumentsLocation)
+                or os.path.expanduser("~"))
+
+    def _export(self):
+        """Write the user's own profiles, as the list now stands, to a file."""
+        from addons.profile_files import own_profiles, write_profiles
+        title = self.tr("Export Profiles")
+        profiles = own_profiles(self.profiles)
+        if not profiles:
+            QMessageBox.information(
+                self, title,
+                self.tr("There is nothing to export yet. The built-in "
+                        "profiles are not exported, because every copy of "
+                        "Snipwright has them."))
+            return
+        path, _ = QFileDialog.getSaveFileName(
+            self, title,
+            os.path.join(self._files_dir(), "snipwright-profiles.json"),
+            self.tr("Snipwright profiles (*.json);;All files (*)"))
+        if not path:
+            return
+        if not os.path.splitext(path)[1]:
+            path += ".json"
+            # The file dialog asked about the name as typed, not this one.
+            if os.path.exists(path) and QMessageBox.question(
+                self, title,
+                self.tr("“%s” already exists. Replace it?")
+                % os.path.basename(path),
+                QMessageBox.Yes | QMessageBox.No, QMessageBox.No,
+            ) != QMessageBox.Yes:
+                return
+        try:
+            write_profiles(path, profiles)
+        except OSError as exc:
+            QMessageBox.critical(
+                self, title,
+                self.tr("Could not save the profiles:\n\n%s") % (exc,))
+            return
+        QMessageBox.information(
+            self, title,
+            self.tr("Exported to %s:") % path + "\n\n"
+            + "\n".join(p.name for p in profiles))
+
+    def _import(self):
+        """Add a file's profiles to the list.  Like every other change here,
+        they are only kept once Save is pressed."""
+        from addons.profile_files import (
+            ProfileFileError, add_profiles, read_profiles,
+        )
+        title = self.tr("Import Profiles")
+        path, _ = QFileDialog.getOpenFileName(
+            self, title, self._files_dir(),
+            self.tr("Snipwright profiles (*.json);;All files (*)"))
+        if not path:
+            return
+        try:
+            entries = read_profiles(path)
+        except OSError as exc:
+            QMessageBox.critical(
+                self, title,
+                self.tr("Could not read the file:\n\n%s") % (exc,))
+            return
+        except ProfileFileError:
+            QMessageBox.warning(
+                self, title,
+                self.tr("“%s” is not a Snipwright profiles file.")
+                % os.path.basename(path))
+            return
+        result = add_profiles(self.profiles, entries)
+        if result.added:
+            self._fill_table()
+            self.table.selectRow(len(self.profiles) - 1)
+        QMessageBox.information(self, title, self._import_report(result))
+
+    def _import_report(self, result):
+        def section(heading, names):
+            return heading + "\n" + "\n".join("  " + n for n in names)
+
+        parts = []
+        if result.added:
+            parts.append(section(
+                self.tr("Added - press Save to keep them:"), result.added))
+        else:
+            parts.append(self.tr("No profiles were added."))
+        if result.renamed:
+            parts.append(section(
+                self.tr("Given a new name, because the list already has a "
+                        "different profile with that name:"),
+                ["%s → %s" % pair for pair in result.renamed]))
+        if result.already_there:
+            parts.append(section(
+                self.tr("Already in the list:"), result.already_there))
+        if result.folder_cleared:
+            parts.append(section(
+                self.tr("Default directory cleared, because the folder is not "
+                        "on this computer:"), result.folder_cleared))
+        if result.unusable:
+            parts.append(section(
+                self.tr("Left out, because Snipwright cannot use their "
+                        "settings:"),
+                [n or self.tr("(no name)") for n in result.unusable]))
+        return "\n\n".join(parts)
 
     def _save(self):
         from addons.output_profiles import record_profile_renames

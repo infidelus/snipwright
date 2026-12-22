@@ -45,7 +45,7 @@ def subtitle_flags(path, out_path=None):
             ["ffprobe", "-v", "error", "-select_streams", "s",
              "-show_entries", "stream=index:stream_disposition=" + ",".join(_FLAGS),
              "-of", "json", path],
-            capture_output=True, text=True, timeout=60,
+            capture_output=True, text=True, errors="replace", timeout=60,
         ).stdout
         streams = json.loads(out or "{}").get("streams", [])
     except (OSError, ValueError, subprocess.SubprocessError):

@@ -14,6 +14,7 @@ from av.packet import Packet
 from av.stream import Disposition
 from av.video.frame import PictureType, VideoFrame
 
+from smartcut.aspect_stamp import AspectStamp
 from smartcut.media_container import UNKNOWN_DTS, MediaContainer
 from smartcut.media_utils import VideoExportMode, VideoExportQuality, get_crf_for_quality
 from smartcut.misc_data import CutSegment
@@ -108,6 +109,9 @@ class VideoSettings:
     # progressive stretches as frame macroblocks, so mixed content is handled
     # correctly.  False: never.  None: decide from the first recoded frame.
     source_interlaced: bool | None = None
+    # Sets the display aspect on the copied and re-encoded frames alike; see
+    # smartcut.aspect_stamp.  None leaves the source's.
+    aspect_stamp: AspectStamp | None = None
 
 
 @dataclass
@@ -622,6 +626,9 @@ class VideoCutter:
 
         if q(muxing_codec.sample_aspect_ratio) is not None:
             enc_codec.sample_aspect_ratio = muxing_codec.sample_aspect_ratio
+        stamp = self.video_settings.aspect_stamp
+        if stamp is not None and stamp.usable:
+            enc_codec.sample_aspect_ratio = stamp.sar
         if self.codec_name == 'mpeg2video':
             enc_codec.time_base = Fraction(1, q(muxing_codec.rate))
         else:
@@ -878,9 +885,15 @@ class VideoCutter:
         result_packets.extend(self.remux_bitstream_filter.filter(None))
 
         self.remux_bitstream_filter.flush()
+        result_packets = self._stamped(result_packets)
         if self.codec_name == 'h264':
             result_packets = [self._reordered(p) for p in result_packets]
         return self._renumber(result_packets, copy_run)
+
+    def _stamped(self, packets: list[Packet]) -> list[Packet]:
+        """Copied packets with the display aspect set, when one was asked for."""
+        stamp = self.video_settings.aspect_stamp
+        return packets if stamp is None else [stamp.packet(p) for p in packets]
 
     def _reordered(self, p: Packet) -> Packet:
         """`p` with any late SEI moved ahead of its slices; see
@@ -1049,6 +1062,7 @@ class VideoCutter:
 
         copied_packets.extend(self.remux_bitstream_filter.filter(None))
         self.remux_bitstream_filter.flush()
+        copied_packets = self._stamped(copied_packets)
         result_packets.extend(self._renumber(copied_packets, copy_run))
 
         return result_packets
