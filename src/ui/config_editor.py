@@ -117,9 +117,9 @@ class ConfigEditorDialog(QDialog):
 
         if duplicates:
             lines = [
-                "The same key is assigned to more than one action. A key can "
-                "only trigger one action, so please change one of each pair "
-                "before saving:",
+                self.tr("The same key is assigned to more than one action. A "
+                        "key can only trigger one action, so please change "
+                        "one of each pair before saving:"),
                 "",
             ]
             for combo, actions in duplicates:
@@ -134,13 +134,13 @@ class ConfigEditorDialog(QDialog):
 
         if unknown:
             lines = [
-                "These shortcut keys aren't recognised, so the key won't "
-                "respond (only the menu item will):",
+                self.tr("These shortcut keys aren't recognised, so the key "
+                        "won't respond (only the menu item will):"),
                 "",
             ]
             for action, combo in unknown:
                 lines.append(f"    {action}  \u2192  {combo}")
-            lines += ["", "Save anyway?"]
+            lines += ["", self.tr("Save anyway?")]
             reply = QMessageBox.question(
                 self,
                 self.tr("Unrecognised shortcut keys"),

@@ -145,9 +145,14 @@ def _source_signature(path):
 
 
 def _describe_signature(sig):
+    """One line of the formats list in the Joiner's re-encode question, in
+    the interface language (it is shown, never logged)."""
     vcodec, width, height, acodec = sig
-    video = _VCODEC_NAMES.get(vcodec, vcodec or "unknown video")
-    audio = _ACODEC_NAMES.get(acodec, acodec or "no") + " audio"
+    video = _VCODEC_NAMES.get(vcodec, vcodec) or QCoreApplication.translate(
+        "JoinerRender", "unknown video")
+    name = _ACODEC_NAMES.get(acodec, acodec)
+    audio = (QCoreApplication.translate("JoinerRender", "%s audio") % name
+             if name else QCoreApplication.translate("JoinerRender", "no audio"))
     if width and height:
         return "%s %d×%d, %s" % (video, width, height, audio)
     return "%s, %s" % (video, audio)
@@ -257,7 +262,8 @@ def scan_join_compatibility(entries):
     if len(distinct) <= 1:
         return True, ""
 
-    lines = ["• %s — e.g. %s" % (_describe_signature(sig), name)
+    lines = [QCoreApplication.translate("JoinerRender", "• %s — e.g. %s")
+             % (_describe_signature(sig), name)
              for sig, name in distinct.items()]
     return False, "\n".join(lines)
 

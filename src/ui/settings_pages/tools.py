@@ -31,7 +31,7 @@ class ToolsPage(SettingsPage):
             self.tr("mkvmerge program:"),
             mkvmerge_value,
             self.tr("(path to mkvmerge - install mkvtoolnix; auto-detected if on PATH)"),
-            "All files (*)",
+            self.tr("All files (*)"),
         )
         self.add(self._mkvmerge_row)
         self.add(hint(
@@ -48,7 +48,7 @@ class ToolsPage(SettingsPage):
             self.tr("ffmpeg program:"),
             ffmpeg_value,
             self.tr("(path to ffmpeg - auto-detected if on PATH)"),
-            "All files (*)",
+            self.tr("All files (*)"),
         )
         self.add(self._ffmpeg_row)
 
@@ -59,7 +59,7 @@ class ToolsPage(SettingsPage):
             self.tr("ffprobe program:"),
             ffprobe_value,
             self.tr("(path to ffprobe - auto-detected if on PATH)"),
-            "All files (*)",
+            self.tr("All files (*)"),
         )
         self.add(self._ffprobe_row)
         self.add(hint(

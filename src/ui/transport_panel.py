@@ -756,7 +756,8 @@ class TransportControls(QWidget):
             medium = window.format_jump_label(window.jump_seconds("medium"))
             large = window.format_jump_label(window.jump_seconds("large"))
         except Exception:
-            medium, large = "30 seconds", "2 minutes"
+            medium = self.tr("%d seconds") % 30
+            large = self.tr("%d minutes") % 2
 
         self.back_30_btn.setToolTip(self.tr("Back %s") % medium)
         self.forward_30_btn.setToolTip(self.tr("Forward %s") % medium)

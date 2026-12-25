@@ -331,6 +331,17 @@ class OutputProfile:
         return OutputProfile.from_dict(self.to_dict())
 
 
+def shown_name(profile):
+    """The name to show for a profile: a built-in one in the interface
+    language, one the user named exactly as typed.  The stored name - which
+    jobs, the batch default and the config refer to - is always the English
+    one (since 2.21.1)."""
+    if not profile.builtin:
+        return profile.name
+    from PySide6.QtCore import QCoreApplication
+    return QCoreApplication.translate("ProfileEditor", profile.name)
+
+
 def default_profiles():
     """The built-in profiles seeded on first use."""
     return [

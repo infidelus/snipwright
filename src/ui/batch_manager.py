@@ -33,7 +33,7 @@ from batch.job import (
     QUEUED, RUNNING, DONE, FAILED, CANCELLED, NEEDS_REVIEW,
     apply_modifier, clean_basename, build_dest_path, container_to_fmt,
 )
-from addons.output_profiles import load_profiles, resolve_profile
+from addons.output_profiles import load_profiles, resolve_profile, shown_name
 from batch.controller import norm_path
 from project.formats import read_source_filename
 from utils.eta import format_seconds
@@ -473,11 +473,13 @@ class BatchManagerDialog(QDialog):
         ``selected_name``.  A name that's no longer among the profiles (e.g. a
         profile deleted after queueing) is still added so it stays visible and
         the user can see what the job is set to."""
-        names = [p.name for p in self._profiles()]
+        profiles = self._profiles()
+        names = [p.name for p in profiles]
         combo.blockSignals(True)
         combo.clear()
-        for n in names:
-            combo.addItem(n, n)
+        # Shown in the interface language; the data stays the stored name.
+        for p in profiles:
+            combo.addItem(shown_name(p), p.name)
         if selected_name and selected_name not in names:
             combo.addItem(self.tr("%s (missing)") % selected_name, selected_name)
         idx = combo.findData(selected_name)
@@ -495,12 +497,12 @@ class BatchManagerDialog(QDialog):
     def _add_projects(self):
         paths, _ = QFileDialog.getOpenFileNames(
             self,
-            "Add Projects",
+            self.tr("Add Projects"),
             self.controller.out_folder,
-            "Projects (*.swproj *.vprj *.VPrj *.VPRJ)"
-            ";;Snipwright Project (*.swproj)"
-            ";;VideoReDo Project (*.vprj *.VPrj *.VPRJ)"
-            ";;All files (*)",
+            self.tr("Projects (*.swproj *.vprj *.VPrj *.VPRJ)"
+                    ";;Snipwright Project (*.swproj)"
+                    ";;VideoReDo Project (*.vprj *.VPrj *.VPRJ)"
+                    ";;All files (*)"),
         )
         if not paths:
             return
@@ -623,7 +625,8 @@ class BatchManagerDialog(QDialog):
         jobs = self._jobs()
         if len(rows) == 1 and 0 <= rows[0] < len(jobs):
             job = jobs[rows[0]]
-            working = read_source_filename(job.vprj_path) or "(unknown)"
+            working = (read_source_filename(job.vprj_path)
+                       or self.tr("(unknown)"))
             self._info_label.setText(self.tr("Working from:  %s") % working)
         else:
             self._info_label.setText("")
@@ -896,7 +899,7 @@ class BatchManagerDialog(QDialog):
         was_held = job.status == NEEDS_REVIEW
         # Only act if the editor actually started loading it (the user may
         # cancel the unsaved-changes prompt, in which case we stay put).
-        if self.main.load_project_file(job.vprj_path, "Edit Project"):
+        if self.main.load_project_file(job.vprj_path, self.tr("Edit Project")):
             # Opening a held job for review releases it back to the queue, so
             # once you've repaired and confirmed its cuts it processes on the
             # next run.

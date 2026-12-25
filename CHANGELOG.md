@@ -6,6 +6,30 @@ All notable changes to Snipwright are documented here. Releases before
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project aims to follow [Semantic Versioning](https://semver.org/).
 
+## [2.21.1] - 2026-12-25
+
+### Changed
+
+- **The main window's Joiner commands have moved into a file of their own**, out of the editor's main file, continuing the tidying of the code begun with the exporter. Nothing about the Joiner changes.
+- **Quick Stream Fix and the handling of its working copies have moved into a file of their own** too, the next step in the same tidying. Nothing about either changes.
+- **Projects and EDL cut lists have moved into a file of their own** as well: opening and saving projects, the unsaved-changes question, and opening and saving EDLs. Nothing about them changes.
+- **Advert detection and Chalkline's logo learning have moved into a file of their own** as well: Detect Commercials (with either detector) and the learning that follows a saved edit. Nothing about either changes.
+- **The menu bar has moved into a file of its own** too, with the menus filled as they open (Open Recent, Select Stream, the thumbnail interval). Every menu entry is as it was.
+- **In German, Quick Stream Fix is called "Schnelle Stream-Reparatur" throughout.** The menu and the buttons already used the German name, but some messages, the Settings pages and the German user guide said "Quick Stream Fix", so the guide named a menu entry that wasn't there. The English name is still given where people will look for it: in the Charms bar button's tooltip, and the first time the guide mentions it.
+
+### Fixed
+
+- **Chalkline found no advert breaks in some Sky Mix programmes**, which came back with only the start and end trimmed. The programme's picture is pillarboxed and the adverts fill the frame, and Chalkline works out the programme's width as the most common one - but this programme's width sits on the line between two of the steps it measures in, so on some episodes the programme's frames were split between them and the adverts looked the more common. The two neighbouring steps are now counted together.
+- **Saving could report frames as missing at the end of the closing credits when none were**, on recordings such as BBC One HD's, which send most of a programme as whole frames and some of the credits as pairs of fields. The check counted the second field of each pair as a frame that would not play, and listed each place twice. It now always treats a pair as the one frame it is.
+- **On SD recordings, the second or so after each cut could be shown up to a frame early**, with one frame then shown twice, and the sound out by as much for that moment. The save re-encodes that stretch, and the encoder counts time in whole frames: each frame's time was rounded down to one, which moved the whole stretch early on recordings whose frames sit between whole frames, as Legend's do. The same happened where a scene ends part-way through a group of pictures. The re-encoded frames now keep their exact times.
+- **Saving could report frames as missing at the joins, or at the very end, of SD recordings when none were**, on channels such as Legend. Where a scene starts after a cut, and where one ends part-way through a group of pictures, the save re-encodes a second or so of the picture, and that stretch can come out timed up to a frame early. One of its frames then sat almost on top of the frame before it, the check took the two for the halves of one interlaced frame, and counted a frame missing at each join. It now only takes two pictures for one frame when they sit half a frame apart and nothing later makes up the difference.
+- **The missing-frames check could miss frames lost from a scene that starts at the very beginning of a recording.** Such a scene can carry a few pictures that come before its first whole frame and can never be shown; they were counted as frames, and in a test that deliberately lost frames they hid the same number lost from the scene's end. They are now left out of the count.
+- **German messages that were partly in English are German throughout.** The Joiner's question about adding the same scenes twice read "Dieselben 2 Szenes ... are bereits ...", and its question before re-encoding a join gave its reasons and the list of formats in English. The skip buttons' tooltips said "30 seconds zurück", the message after clearing the cache in Settings > Maintenance was wholly English (its size with a decimal point), and so were the configuration editor's warnings about shortcut keys and the Batch Manager's "(unknown)". The Joiner's messages also called the list by two different names; it is the Joiner-Liste everywhere now.
+- **More of the German interface was still English, and is German now.** Several message box titles - Save Project, Save Project As, Import Project, Import EDL, Open Video, Close Video, Quit and Unsaved changes - the file types listed in the open and save windows (Videos, Projects and cut lists, All files and the rest), the TV and Film Renamers' progress window and their Add files window, and the default shown for the log folder. Saving a project as an EDL with one scene marker said "the 1 marker(s)" (in German "die 1 Marker"); it now says "the marker".
+- **File > Open Recent marked a file that has gone with "(missing)" in English** in the German interface. It says "(fehlt)" now, as the Batch Manager does.
+- **Some text stayed in English in the German interface:** the Batch Manager's profile lists showed the built-in profiles' English names, both renamers' Pattern codes help and their "Next to the source files", a new profile's name, a duplicate's "copy", and the built-in profile messages in Manage Output Profiles. All are German now. A built-in profile's name shows in German in the profile editor too, where it can no longer be changed, so it is always saved under its original name and queued jobs keep finding it.
+- **The German says "Szenenmarker" for scene markers throughout**, where the repair messages had said "Szenenmarkierungen".
+
 ## [2.21.0] - 2026-12-22
 
 ### Added

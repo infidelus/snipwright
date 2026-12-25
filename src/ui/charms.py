@@ -95,6 +95,23 @@ def function_label(key):
     return QCoreApplication.translate(CONTEXT, entry[0]) if entry else ""
 
 
+# Functions whose English name users meet outside Snipwright - on GitHub,
+# in forums, as "QSF" - so a translated button names it in English as well,
+# in its tooltip: "Schnelle Stream-Reparatur (Quick Stream Fix)".
+_ENGLISH_IN_TOOLTIP = ("quick_stream_fix",)
+
+
+def _tooltip(key, label, text):
+    """The button's tooltip: its text, plus the English name for the
+    functions above when the text is the translated name (not a label the
+    user typed, and not in English already)."""
+    if key in _ENGLISH_IN_TOOLTIP and not label.strip():
+        english = FUNCTIONS[key][0]
+        if text != english:
+            return "%s (%s)" % (text, english)
+    return text
+
+
 def slots_from_config(config):
     """Ten (function, label) pairs, whatever the config holds.
 
@@ -256,7 +273,7 @@ class CharmsBar(QToolBar):
             font.setPointSizeF(font.pointSizeF() * LABEL_SCALE)
             b.setFont(font)
             b.setText(_two_lines(text))
-            b.setToolTip(text)
+            b.setToolTip(_tooltip(key, label, text))
             b.setAutoRaise(True)
             b.setFocusPolicy(Qt.NoFocus)
             # The menu items are connected the same way: triggered with no

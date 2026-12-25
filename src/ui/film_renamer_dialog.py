@@ -53,7 +53,8 @@ VIDEO_EXTS = {
     ".m4v", ".mov", ".wmv",
 }
 
-CODES_HELP = (
+# Translated where it is shown (since 2.21.1).
+CODES_HELP = QT_TRANSLATE_NOOP("Renamer",
     "Pattern codes:\n\n"
     "  %N        film title\n"
     "  %NY       title with year, e.g. The Matrix (1999)\n"
@@ -281,7 +282,8 @@ class FilmRenamerDialog(QDialog):
         pattern_row.addWidget(self.pattern_edit, 1)
         codes_btn = QPushButton(self.tr("Codes…"))
         codes_btn.clicked.connect(
-            lambda: QMessageBox.information(self, self.tr("Pattern codes"), CODES_HELP)
+            lambda: QMessageBox.information(self, self.tr("Pattern codes"),
+                QCoreApplication.translate("Renamer", CODES_HELP))
         )
         pattern_row.addWidget(codes_btn)
         self.match_btn = QPushButton(self.tr("Match Films"))
@@ -501,7 +503,7 @@ class FilmRenamerDialog(QDialog):
 
     def _choose_files(self):
         files, _ = QFileDialog.getOpenFileNames(
-            self, "Add files", self._default_dir()
+            self, self.tr("Add files"), self._default_dir()
         )
         if files:
             self._set_files(list(files))
@@ -519,7 +521,7 @@ class FilmRenamerDialog(QDialog):
         # One TMDB search per file, so a big folder is run off the UI thread
         # with a cancellable progress dialog rather than freezing.
         self._runner = MatchRunner(
-            self, "Matching films on TMDB…", self._match_finished
+            self, self.tr("Matching films on TMDB…"), self._match_finished
         )
         self._runner.start(
             lambda cb: self._run_film_match(client, pattern, cb)
@@ -709,7 +711,8 @@ class FilmRenamerDialog(QDialog):
     # -- destination root --------------------------------------------------
     def _update_dest_field(self):
         self.dest_field.setText(
-            self._dest_root if self._dest_root else "Next to the source files"
+            self._dest_root if self._dest_root
+            else self.tr("Next to the source files")
         )
         # Paint the field now: the callers follow this with a heavy _fill_table()
         # that blocks the event loop, which would otherwise delay the visible
@@ -938,7 +941,7 @@ class FilmRenamerDialog(QDialog):
         overwrite = self.overwrite_check.isChecked()
         set_title = self.title_check.isChecked()
         self._move_runner = MatchRunner(
-            self, "Renaming films…", self._move_finished, verb="",
+            self, self.tr("Renaming films…"), self._move_finished, verb="",
             show_count=False,
         )
         self._move_runner.start(

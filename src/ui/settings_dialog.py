@@ -163,26 +163,35 @@ class SettingsDialog(QDialog):
         removed += wf_removed
         freed += wf_freed
 
+        # All of this message used to be plain English, the size included.
+        # Whole phrases for one and for several, rather than a pasted-on "s",
+        # and the size with the interface's decimal point.
+        from utils.numfmt import decimal
         if freed >= 1024 * 1024:
-            size_txt = f"{freed / (1024 * 1024):.1f} MB"
+            size_txt = "%s MB" % decimal(freed / (1024 * 1024), 1)
         elif freed >= 1024:
-            size_txt = f"{freed / 1024:.0f} KB"
+            size_txt = "%s KB" % decimal(freed / 1024, 0)
         else:
-            size_txt = f"{freed} bytes"
+            size_txt = self.tr("%d bytes") % freed
 
         if removed or records:
-            msg = (
-                f"Cleared {removed} cached index"
-                f"{'' if removed == 1 else 'es'} ({size_txt})"
-            )
-            if records:
-                msg += (
-                    f" and {records} Quick Stream Fix record"
-                    f"{'' if records == 1 else 's'}"
-                )
-            msg += "."
+            if removed == 1:
+                indexes = self.tr("%d cached index") % removed
+            else:
+                indexes = self.tr("%d cached indexes") % removed
+            if not records:
+                msg = self.tr("Cleared %(indexes)s (%(size)s).") % {
+                    "indexes": indexes, "size": size_txt}
+            else:
+                if records == 1:
+                    fixes = self.tr("%d Quick Stream Fix record") % records
+                else:
+                    fixes = self.tr("%d Quick Stream Fix records") % records
+                msg = self.tr("Cleared %(indexes)s (%(size)s) and "
+                              "%(records)s.") % {
+                    "indexes": indexes, "size": size_txt, "records": fixes}
         else:
-            msg = "The cache is already empty."
+            msg = self.tr("The cache is already empty.")
 
         QMessageBox.information(self, self.tr("Cache cleared"), msg)
 

@@ -44,6 +44,7 @@ from PySide6.QtWidgets import (
 )
 
 from addons.output_profiles import (
+    shown_name,
     AAC_BITRATES,
     OutputProfile,
     load_profiles,
@@ -346,7 +347,12 @@ class ProfileEditDialog(QDialog):
         # entry; here each dropdown is as wide as its contents and no wider.
         name_row = QHBoxLayout()
         name_row.addWidget(QLabel(self.tr("Profile name:")))
-        self.name_edit = QLineEdit(profile.name)
+        # A built-in profile shows its name in the interface language, and
+        # keeps its English name whatever is typed here (since 2.21.1): jobs, the
+        # batch default and the config all know it by that name.
+        self._builtin_name = profile.name if profile.builtin else None
+        self.name_edit = QLineEdit(shown_name(profile))
+        self.name_edit.setReadOnly(profile.builtin)
         name_row.addWidget(self.name_edit, 1)
         layout.addLayout(name_row)
 
@@ -835,7 +841,7 @@ class ProfileEditDialog(QDialog):
             self.dir_edit.setText(folder)
 
     def _accept(self):
-        name = self.name_edit.text().strip()
+        name = self._builtin_name or self.name_edit.text().strip()
         if not name:
             QMessageBox.information(self, self.tr("Output Profile"), self.tr("Please give the profile a name."))
             return
@@ -1022,7 +1028,7 @@ class ProfileManagerDialog(QDialog):
     # -- actions ------------------------------------------------------------
     def _add(self):
         dlg = ProfileEditDialog(
-            OutputProfile("New profile", "match"), self,
+            OutputProfile(self.tr("New profile"), "match"), self,
             sample_source=self._sample_source,
         )
         if dlg.exec() == QDialog.Accepted:
@@ -1042,7 +1048,7 @@ class ProfileManagerDialog(QDialog):
                     "edited here.  Use Duplicate to make your own editable "
                     "copy."
                 )
-                % self.profiles[row].name,
+                % shown_name(self.profiles[row]),
             )
             return
         dlg = ProfileEditDialog(
@@ -1067,7 +1073,7 @@ class ProfileManagerDialog(QDialog):
         if row < 0:
             return
         dup = self.profiles[row].copy()
-        dup.name = dup.name + " copy"
+        dup.name = self.tr("%s copy") % shown_name(dup)
         dup.builtin = False
         self.profiles.insert(row + 1, dup)
         self._fill_table()
@@ -1082,7 +1088,7 @@ class ProfileManagerDialog(QDialog):
             QMessageBox.information(
                 self, self.tr("Built-in profile"),
                 self.tr("\u201c%s\u201d is a built-in profile and can't be "
-                        "deleted.") % p.name,
+                        "deleted.") % shown_name(p),
             )
             return
         if QMessageBox.question(

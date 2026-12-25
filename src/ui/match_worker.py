@@ -11,7 +11,7 @@ which point the match function should stop as soon as it can (the partial result
 is kept).
 """
 
-from PySide6.QtCore import Qt, QThread, Signal
+from PySide6.QtCore import QCoreApplication, Qt, QThread, Signal
 from PySide6.QtWidgets import QProgressDialog
 
 
@@ -42,17 +42,23 @@ class MatchWorker(QThread):
 class MatchRunner:
     """Owns one match run's progress dialog and worker, keeping them alive
     until it finishes and then calling ``on_finished(error)`` on the UI thread.
+
+    `title` is shown as it is given, so the caller translates it; `verb`
+    (None for "Matching") is the word before each item's name.
     """
 
-    def __init__(self, parent, title, on_finished, verb="Matching",
+    def __init__(self, parent, title, on_finished, verb=None,
                  show_count=True):
         self._on_finished = on_finished
-        self._verb = verb
+        self._verb = (QCoreApplication.translate("MatchRunner", "Matching")
+                      if verb is None else verb)
         # When True the label appends "(done+1 of total)" - right for counting
         # items (matching).  Movers report bytes as permille and put their own
         # "(N of M)" file count in the label, so they pass False.
         self._show_count = show_count
-        self._dialog = QProgressDialog(title, "Cancel", 0, 0, parent)
+        self._dialog = QProgressDialog(
+            title, QCoreApplication.translate("MatchRunner", "Cancel"),
+            0, 0, parent)
         self._dialog.setWindowModality(Qt.WindowModal)
         # Pin the width so a long label (e.g. the mover's "Renaming: old → new")
         # can't balloon the dialog - QProgressDialog otherwise grows to fit its
@@ -86,12 +92,17 @@ class MatchRunner:
                 # mover's "Renaming: …" / "Moving: …").
                 text = label
             elif self._show_count:
-                text = ("%s: %s  (%d of %d)"
-                        % (self._verb, label, min(done + 1, total), total))
+                text = (QCoreApplication.translate(
+                            "MatchRunner",
+                            "%(verb)s: %(item)s  (%(n)d of %(total)d)")
+                        % {"verb": self._verb, "item": label,
+                           "n": min(done + 1, total), "total": total})
             else:
-                text = "%s: %s" % (self._verb, label)
+                text = QCoreApplication.translate(
+                    "MatchRunner", "%(verb)s: %(item)s") % {
+                        "verb": self._verb, "item": label}
         else:
-            text = "Finishing…"
+            text = QCoreApplication.translate("MatchRunner", "Finishing…")
         self._dialog.setLabelText(self._elide(text))
 
     def _elide(self, text):

@@ -106,7 +106,7 @@ class AdDetectionPage(SettingsPage):
             self.tr("Comskip program:"),
             p.get("comskip_binary", ""),
             self.tr("(path to the comskip executable)"),
-            "All files (*)",
+            self.tr("All files (*)"),
         )
         self.add(self._comskip_bin_row)
 
@@ -114,7 +114,7 @@ class AdDetectionPage(SettingsPage):
             self.tr("Comskip .ini:"),
             p.get("comskip_ini", ""),
             self.tr("(optional: path to comskip.ini)"),
-            "INI files (*.ini);;All files (*)",
+            self.tr("INI files (*.ini);;All files (*)"),
         )
         self.add(self._comskip_ini_row)
         self.add(hint(

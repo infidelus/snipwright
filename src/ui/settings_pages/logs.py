@@ -17,7 +17,7 @@ class LoggingPage(SettingsPage):
         self._log_row = PlainFolderRow(
             self.tr("Log files:"),
             p.get("log_folder", ""),
-            f"(default: {self._ctx.default_log_folder})",
+            self.tr("(default: %s)") % self._ctx.default_log_folder,
         )
         self.add(self._log_row)
 

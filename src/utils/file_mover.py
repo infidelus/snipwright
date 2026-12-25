@@ -21,6 +21,10 @@ import os
 import shutil
 import logging
 
+# The progress labels are shown in the renamers' progress dialog, so they
+# are translated (context "FileMover").
+from PySide6.QtCore import QCoreApplication
+
 log = logging.getLogger("snipwright")
 
 _CHUNK = 4 * 1024 * 1024            # 4 MiB per read/write
@@ -185,7 +189,8 @@ def move_jobs(jobs, overwrite, progress_cb, label_for):
     placed = set()
 
     for idx, (row, target) in enumerate(jobs):
-        count = " (%d of %d)" % (idx + 1, n)
+        count = QCoreApplication.translate(
+            "FileMover", " (%(n)d of %(total)d)") % {"n": idx + 1, "total": n}
         old_name = label_for(row)
         new_name = os.path.basename(target)
         src = row.path                      # original path, before reassignment
@@ -197,9 +202,15 @@ def move_jobs(jobs, overwrite, progress_cb, label_for):
         # moved file shows the rename first and then the move; a file that is
         # only renamed (or only moved) shows just the one that applies.  Either
         # way the new name is what's shown, never the original.
-        rename_label = ("Renaming: %s → %s%s" % (old_name, new_name, count)
-                        if renamed else None)
-        move_label = ("Moving: %s%s" % (new_name, count)) if moved else None
+        rename_label = (
+            QCoreApplication.translate(
+                "FileMover", "Renaming: %(old)s → %(new)s%(count)s")
+            % {"old": old_name, "new": new_name, "count": count}
+            if renamed else None)
+        move_label = (
+            QCoreApplication.translate("FileMover", "Moving: %(new)s%(count)s")
+            % {"new": new_name, "count": count}
+            if moved else None)
         work_label = move_label or rename_label or (new_name + count)
 
         # Announce the rename first (the first of the two messages for a file

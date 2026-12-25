@@ -353,6 +353,8 @@ class VideoCutter:
         self.out_stream = stream_setup.out_stream
         self.codec_name = stream_setup.codec_name
 
+        # Exact output times of re-encoded MPEG-2 frames, by encoder time.
+        self._mpeg2_exact: dict = {}
         if stream_setup.is_full_recode:
             # Full recode mode - initialize encoder immediately
             self.init_encoder()
@@ -654,6 +656,7 @@ class VideoCutter:
         except Exception:
             pass
         self.enc_last_pts = -1
+        self._mpeg2_exact = {}
         self.enc_codec = enc_codec
         # Each re-encoded run gets a brand-new encoder, and interlace mode has
         # to be set on it before its first encode() opens it.  This used to be
@@ -835,13 +838,30 @@ class VideoCutter:
             jump = self._jump_ticks(s, frame.pts, in_tb)
             frame.pts = int(frame.pts - s.start_time / in_tb - jump)
 
-            frame.pts = int(frame.pts * in_tb / out_tb)
+            # The MPEG-2 encoder counts in whole frames (1/fps), and this
+            # used to round each frame's time DOWN to one.  A recording
+            # whose frames sit off that grid - Legend's at 0.97 of a frame
+            # - had every re-encoded stretch (the first GOP after each cut,
+            # a part GOP at a scene's end) placed up to a frame early, then
+            # a jump back at the next copied GOP with one frame shown
+            # twice, and the frame check took the overlap for a lost frame
+            # (2026-12-24).  So the exact time is kept, keyed by the
+            # encoder's time, and _mpeg2_to_output puts each packet back on
+            # it.  Other codecs encode in the output's own fine time base.
+            exact = frame.pts * in_tb + self.segment_start_in_output
+            if self.codec_name == 'mpeg2video':
+                frame.pts = round(exact / out_tb)
+            else:
+                frame.pts = int(frame.pts * in_tb / out_tb)
+                frame.pts = int(frame.pts
+                                + self.segment_start_in_output / out_tb)
             frame.time_base = out_tb
-            frame.pts = int(frame.pts + self.segment_start_in_output / out_tb)
 
             if frame.pts <= self.enc_last_pts:
                 frame.pts = int(self.enc_last_pts + 1)
             self.enc_last_pts = frame.pts
+            if self.codec_name == 'mpeg2video':
+                self._mpeg2_exact[frame.pts] = exact
 
             frame.pict_type = PictureType.NONE
             frame = self._scale_frame_if_needed(frame)
@@ -850,10 +870,25 @@ class VideoCutter:
 
         if self.codec_name == 'mpeg2video':
             for p in result_packets:
-                p.pts = p.pts * p.time_base / self.out_time_base
-                p.dts = p.dts * p.time_base / self.out_time_base
-                p.time_base = self.out_time_base
+                self._mpeg2_to_output(p)
         return self._renumber(result_packets, self._poc_enc_run)
+
+    def _mpeg2_to_output(self, p: Packet) -> None:
+        """Re-encoded MPEG-2 packet `p` moved from the encoder's whole
+        frames to the output's time base, at its frame's exact time.
+
+        The decode time takes the same shift: within one re-encoded stretch
+        every frame is the same fraction of a frame off the grid."""
+        tb = q(p.time_base)
+        if tb is not None:
+            exact = (self._mpeg2_exact.pop(p.pts, None)
+                     if p.pts is not None else None)
+            shift = 0 if exact is None else exact - p.pts * tb
+            if p.pts is not None:
+                p.pts = int(round((p.pts * tb + shift) / self.out_time_base))
+            if p.dts is not None:
+                p.dts = int(round((p.dts * tb + shift) / self.out_time_base))
+        p.time_base = self.out_time_base
 
     def remux_segment(self, s: CutSegment) -> list[Packet]:
         result_packets = []
@@ -1075,12 +1110,8 @@ class VideoCutter:
 
         if self.codec_name == 'mpeg2video':
             for p in result_packets:
-                if q(p.time_base) is not None:
-                    if p.pts is not None:
-                        p.pts = int(p.pts * p.time_base / self.out_time_base)
-                    if p.dts is not None:
-                        p.dts = int(p.dts * p.time_base / self.out_time_base)
-                p.time_base = self.out_time_base
+                self._mpeg2_to_output(p)
+            self._mpeg2_exact.clear()
 
         self.enc_codec = None
         return self._renumber(result_packets, self._poc_enc_run)

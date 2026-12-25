@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from addons.output_profiles import default_profiles, load_profiles
+from addons.output_profiles import default_profiles, load_profiles, shown_name
 
 
 class SaveVideoDialog(QDialog):
@@ -206,7 +206,7 @@ class SaveVideoDialog(QDialog):
                 and now.name == current.name):
             self._override_profile = override
             self.profile_field.setText(
-                self.tr("%s  \u2014  edited for this export") % override.name)
+                self.tr("%s  \u2014  edited for this export") % shown_name(now))
             self._apply_profile_path(override)
 
     def _show_all_quietly(self):
@@ -248,7 +248,7 @@ class SaveVideoDialog(QDialog):
         edited.builtin = False
         self._override_profile = edited
         self.profile_field.setText(
-            self.tr("%s  \u2014  edited for this export") % edited.name)
+            self.tr("%s  \u2014  edited for this export") % shown_name(base))
         self._apply_profile_path(edited)
 
     def _effective_profile(self):
@@ -321,7 +321,7 @@ class SaveVideoDialog(QDialog):
         p = self._selected_profile()
         if p is None:
             return
-        self.profile_field.setText(p.name)
+        self.profile_field.setText(shown_name(p))
         self._apply_profile_path(p)
 
     def _on_path_edited(self, _text):
@@ -414,15 +414,16 @@ class SaveVideoDialog(QDialog):
     def _select_file(self):
         p = self._effective_profile()
         ext = p.extension(self._source_ext) if p else self._source_ext
-        label = {".mkv": "Matroska video", ".mp4": "MP4 video"}.get(
-            ext, "Transport stream"
+        label = {".mkv": self.tr("Matroska video"),
+                 ".mp4": self.tr("MP4 video")}.get(
+            ext, self.tr("Transport stream")
         )
         start = self.file_edit.text().strip() or ""
         ext_u = ext.upper()
         ext_globs = ("*%s *%s" % (ext, ext_u)) if ext_u != ext else ("*%s" % ext)
         chosen, _ = QFileDialog.getSaveFileName(
             self, self.tr("Save Video As"), start,
-            "%s (%s);;All files (*)" % (label, ext_globs),
+            self.tr("%s (%s);;All files (*)") % (label, ext_globs),
         )
         if not chosen:
             return

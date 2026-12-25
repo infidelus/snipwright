@@ -37,49 +37,49 @@
 <context>
     <name>ActionBar</name>
     <message>
-        <location filename="../ui/transport_panel.py" line="871"/>
-        <location filename="../ui/transport_panel.py" line="939"/>
+        <location filename="../ui/transport_panel.py" line="872"/>
+        <location filename="../ui/transport_panel.py" line="940"/>
         <source>Add Selection</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/transport_panel.py" line="875"/>
-        <location filename="../ui/transport_panel.py" line="944"/>
+        <location filename="../ui/transport_panel.py" line="876"/>
+        <location filename="../ui/transport_panel.py" line="945"/>
         <source>Add Unselected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/transport_panel.py" line="879"/>
+        <location filename="../ui/transport_panel.py" line="880"/>
         <source>Save Video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/transport_panel.py" line="928"/>
+        <location filename="../ui/transport_panel.py" line="929"/>
         <source>Cut Selection</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/transport_panel.py" line="930"/>
+        <location filename="../ui/transport_panel.py" line="931"/>
         <source>Cut the marked section out of the programme</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/transport_panel.py" line="933"/>
+        <location filename="../ui/transport_panel.py" line="934"/>
         <source>Trim Unselected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/transport_panel.py" line="935"/>
+        <location filename="../ui/transport_panel.py" line="936"/>
         <source>Keep only the marked section, cutting everything outside it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/transport_panel.py" line="941"/>
+        <location filename="../ui/transport_panel.py" line="942"/>
         <source>Keep the marked section</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/transport_panel.py" line="946"/>
+        <location filename="../ui/transport_panel.py" line="947"/>
         <source>Keep everything that isn&apos;t already selected</source>
         <translation type="unfinished"></translation>
     </message>
@@ -147,6 +147,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../ui/settings_pages/ad_detection.py" line="109"/>
+        <source>All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../ui/settings_pages/ad_detection.py" line="114"/>
         <source>Comskip .ini:</source>
         <translation type="unfinished"></translation>
@@ -154,6 +159,11 @@
     <message>
         <location filename="../ui/settings_pages/ad_detection.py" line="116"/>
         <source>(optional: path to comskip.ini)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_pages/ad_detection.py" line="117"/>
+        <source>INI files (*.ini);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -246,7 +256,7 @@
     </message>
     <message>
         <location filename="../ui/batch_manager.py" line="62"/>
-        <location filename="../ui/batch_manager.py" line="839"/>
+        <location filename="../ui/batch_manager.py" line="842"/>
         <source>Queued</source>
         <translation type="unfinished"></translation>
     </message>
@@ -271,7 +281,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="1061"/>
+        <location filename="../ui/batch_manager.py" line="1064"/>
         <source>Working</source>
         <translation type="unfinished"></translation>
     </message>
@@ -285,9 +295,9 @@
     <name>BatchManagerDialog</name>
     <message>
         <location filename="../ui/batch_manager.py" line="174"/>
-        <location filename="../ui/batch_manager.py" line="961"/>
-        <location filename="../ui/batch_manager.py" line="968"/>
-        <location filename="../ui/batch_manager.py" line="975"/>
+        <location filename="../ui/batch_manager.py" line="964"/>
+        <location filename="../ui/batch_manager.py" line="971"/>
+        <location filename="../ui/batch_manager.py" line="978"/>
         <source>Batch Manager</source>
         <translation type="unfinished"></translation>
     </message>
@@ -343,9 +353,9 @@
     </message>
     <message>
         <location filename="../ui/batch_manager.py" line="295"/>
-        <location filename="../ui/batch_manager.py" line="546"/>
-        <location filename="../ui/batch_manager.py" line="594"/>
-        <location filename="../ui/batch_manager.py" line="610"/>
+        <location filename="../ui/batch_manager.py" line="548"/>
+        <location filename="../ui/batch_manager.py" line="596"/>
+        <location filename="../ui/batch_manager.py" line="612"/>
         <source>Add from Watch Folder</source>
         <translation type="unfinished"></translation>
     </message>
@@ -356,7 +366,7 @@
     </message>
     <message>
         <location filename="../ui/batch_manager.py" line="301"/>
-        <location filename="../ui/batch_manager.py" line="676"/>
+        <location filename="../ui/batch_manager.py" line="679"/>
         <source>Remove</source>
         <translation type="unfinished"></translation>
     </message>
@@ -387,8 +397,8 @@
     </message>
     <message>
         <location filename="../ui/batch_manager.py" line="347"/>
-        <location filename="../ui/batch_manager.py" line="982"/>
-        <location filename="../ui/batch_manager.py" line="994"/>
+        <location filename="../ui/batch_manager.py" line="985"/>
+        <location filename="../ui/batch_manager.py" line="997"/>
         <source>Start</source>
         <translation type="unfinished"></translation>
     </message>
@@ -433,22 +443,28 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="482"/>
+        <location filename="../ui/batch_manager.py" line="484"/>
         <source>%s (missing)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="518"/>
+        <location filename="../ui/batch_manager.py" line="520"/>
         <source>…and %d more</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="521"/>
+        <location filename="../ui/batch_manager.py" line="500"/>
+        <location filename="../ui/batch_manager.py" line="523"/>
         <source>Add Projects</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="522"/>
+        <location filename="../ui/batch_manager.py" line="502"/>
+        <source>Projects (*.swproj *.vprj *.VPrj *.VPRJ);;Snipwright Project (*.swproj);;VideoReDo Project (*.vprj *.VPrj *.VPRJ);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/batch_manager.py" line="524"/>
         <source>%d of the selected projects are already in the queue:
 
 %s
@@ -457,44 +473,49 @@ Add them again?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="526"/>
+        <location filename="../ui/batch_manager.py" line="528"/>
         <source>&quot;%s&quot; is already in the queue.
 
 Add it again?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="547"/>
+        <location filename="../ui/batch_manager.py" line="549"/>
         <source>The watch output folder doesn&apos;t exist yet. Set it up in the Snipwright Watcher first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="595"/>
+        <location filename="../ui/batch_manager.py" line="597"/>
         <source>No new projects in the watch folder — everything there is already in the queue.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="602"/>
+        <location filename="../ui/batch_manager.py" line="604"/>
         <source>Added %d project(s) from the watch folder. They&apos;re queued and stopped — review each with Edit, then Start.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="607"/>
+        <location filename="../ui/batch_manager.py" line="609"/>
         <source>Skipped %d already in the queue.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="627"/>
+        <location filename="../ui/batch_manager.py" line="629"/>
+        <source>(unknown)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/batch_manager.py" line="630"/>
         <source>Working from:  %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="649"/>
+        <location filename="../ui/batch_manager.py" line="652"/>
         <source>Stop export</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="650"/>
+        <location filename="../ui/batch_manager.py" line="653"/>
         <source>%d export(s) are still being written in the background:
 
 %s
@@ -505,168 +526,173 @@ Stop them?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="677"/>
+        <location filename="../ui/batch_manager.py" line="680"/>
         <source>That file is being processed right now. Stop the batch first if you want to remove it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="749"/>
+        <location filename="../ui/batch_manager.py" line="752"/>
         <source>Drag to move this job up or down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="782"/>
+        <location filename="../ui/batch_manager.py" line="785"/>
         <source>Edit…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="826"/>
+        <location filename="../ui/batch_manager.py" line="829"/>
         <source>Exporting… %d%%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="828"/>
+        <location filename="../ui/batch_manager.py" line="831"/>
         <source>Running… %d%%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="830"/>
+        <location filename="../ui/batch_manager.py" line="833"/>
         <source>Needs review — Edit to repair &amp; confirm</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="832"/>
+        <location filename="../ui/batch_manager.py" line="835"/>
         <source>Failed: %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="835"/>
+        <location filename="../ui/batch_manager.py" line="838"/>
         <source>Done - profile “%s” not found, “%s” used</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="880"/>
-        <location filename="../ui/batch_manager.py" line="891"/>
+        <location filename="../ui/batch_manager.py" line="883"/>
+        <location filename="../ui/batch_manager.py" line="894"/>
         <source>Edit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="881"/>
+        <location filename="../ui/batch_manager.py" line="884"/>
         <source>The project file no longer exists:
 
 %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="922"/>
-        <source>Stop Batch</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../ui/batch_manager.py" line="923"/>
-        <source>Stop processing the queue?</source>
+        <location filename="../ui/batch_manager.py" line="902"/>
+        <source>Edit Project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../ui/batch_manager.py" line="925"/>
+        <source>Stop Batch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/batch_manager.py" line="926"/>
+        <source>Stop processing the queue?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/batch_manager.py" line="928"/>
         <source>The job that&apos;s currently running can be finished first, or stopped straight away and left unfinished.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="932"/>
+        <location filename="../ui/batch_manager.py" line="935"/>
         <source>This affects the batch only. An export sent here from the editor keeps running either way - to stop that, select its row and press Remove.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="938"/>
+        <location filename="../ui/batch_manager.py" line="941"/>
         <source>Finish current file, then stop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="940"/>
+        <location filename="../ui/batch_manager.py" line="943"/>
         <source>Stop now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="941"/>
+        <location filename="../ui/batch_manager.py" line="944"/>
         <source>Keep going</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="948"/>
-        <location filename="../ui/batch_manager.py" line="1002"/>
+        <location filename="../ui/batch_manager.py" line="951"/>
+        <location filename="../ui/batch_manager.py" line="1005"/>
         <source>Stopping after the current file…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="1111"/>
+        <location filename="../ui/batch_manager.py" line="1114"/>
         <source>%(head)s - %(counts)s.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="1118"/>
+        <location filename="../ui/batch_manager.py" line="1121"/>
         <source>%(summary)s
 
 %(held)d file(s) need repairing before they can be cut. Click Edit on each to run Quick Stream Fix and confirm the cut points, then run the batch again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="1127"/>
+        <location filename="../ui/batch_manager.py" line="1130"/>
         <source>%s
 
 See the Status column for what went wrong with the failed jobs.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="822"/>
-        <location filename="../ui/batch_manager.py" line="953"/>
+        <location filename="../ui/batch_manager.py" line="825"/>
+        <location filename="../ui/batch_manager.py" line="956"/>
         <source>Stopping…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="961"/>
+        <location filename="../ui/batch_manager.py" line="964"/>
         <source>Add at least one project first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="969"/>
+        <location filename="../ui/batch_manager.py" line="972"/>
         <source>%d job(s) are waiting for review. Click Edit on each to repair and confirm the cuts, then run the batch again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="976"/>
+        <location filename="../ui/batch_manager.py" line="979"/>
         <source>Every job is already done. Add more, or use Clear Finished.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="982"/>
-        <location filename="../ui/batch_manager.py" line="994"/>
+        <location filename="../ui/batch_manager.py" line="985"/>
+        <location filename="../ui/batch_manager.py" line="997"/>
         <source>Stop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="1005"/>
+        <location filename="../ui/batch_manager.py" line="1008"/>
         <source>Batch running…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="1032"/>
+        <location filename="../ui/batch_manager.py" line="1035"/>
         <source>Processing %(index)d of %(total)d: %(name)s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="1084"/>
+        <location filename="../ui/batch_manager.py" line="1087"/>
         <source>%s left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="1117"/>
-        <location filename="../ui/batch_manager.py" line="1126"/>
+        <location filename="../ui/batch_manager.py" line="1120"/>
+        <location filename="../ui/batch_manager.py" line="1129"/>
         <source>Batch finished</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/batch_manager.py" line="892"/>
+        <location filename="../ui/batch_manager.py" line="895"/>
         <source>This is a joined video queued from the Joiner. To change it, remove it from the queue, edit the Joiner list and queue it again.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -722,6 +748,115 @@ See the Status column for what went wrong with the failed jobs.</source>
     <message>
         <location filename="../ui/capture_dialog.py" line="86"/>
         <source>JPEG image (*.jpg *.jpeg)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChalklineActions</name>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="62"/>
+        <location filename="../ui/main_chalkline.py" line="99"/>
+        <location filename="../ui/main_chalkline.py" line="120"/>
+        <location filename="../ui/main_chalkline.py" line="136"/>
+        <location filename="../ui/main_chalkline.py" line="201"/>
+        <location filename="../ui/main_chalkline.py" line="217"/>
+        <location filename="../ui/main_chalkline.py" line="250"/>
+        <source>Detect Commercials</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="63"/>
+        <source>Open a video first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="100"/>
+        <source>The Comskip program hasn&apos;t been set yet.
+
+Add the path to Comskip (and optionally its .ini file) in Tools &gt; Settings &gt; Advert detection, or switch to Chalkline there - it is built in and needs no setup.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="121"/>
+        <source>This will replace your current scene markers with the detected scenes. Continue?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="130"/>
+        <source>Detecting commercials (%s)…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="131"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="150"/>
+        <source>Detecting commercials (%s) - working out where the breaks are…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="153"/>
+        <location filename="../ui/main_chalkline.py" line="182"/>
+        <source>Detecting commercials (%s) - pass %s…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="202"/>
+        <source>%s finished but its output could not be read:
+
+%s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="218"/>
+        <source>%s found no commercials to remove (the whole file is one scene).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="240"/>
+        <source>%(detector)s found %(count)d scene(s).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="464"/>
+        <source>Learning %s&apos;s logo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="466"/>
+        <source>Learning this channel&apos;s logo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="468"/>
+        <source> (%d waiting)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="471"/>
+        <source>Chalkline is learning from the project you saved, so it can detect adverts on this channel more accurately next time. This runs in the background and takes a few minutes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="577"/>
+        <source>Chalkline: %s has had no adverts in your last %d corrections - from now on only the start and end of its recordings will be trimmed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="600"/>
+        <source>Chalkline&apos;s logo for %s is now settled - learning will run on every 10th corrected project only.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="608"/>
+        <source>Chalkline found a better logo for %s from your edit - detection on this channel should improve.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_chalkline.py" line="629"/>
+        <source>Chalkline learned %s&apos;s logo from your edit - detection on this channel should improve.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -907,6 +1042,11 @@ See the Status column for what went wrong with the failed jobs.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../ui/config_editor.py" line="120"/>
+        <source>The same key is assigned to more than one action. A key can only trigger one action, so please change one of each pair before saving:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../ui/config_editor.py" line="128"/>
         <source>Duplicate shortcut keys</source>
         <translation type="unfinished"></translation>
@@ -914,6 +1054,16 @@ See the Status column for what went wrong with the failed jobs.</source>
     <message>
         <location filename="../ui/config_editor.py" line="131"/>
         <source>Duplicate shortcut keys - nothing was saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/config_editor.py" line="137"/>
+        <source>These shortcut keys aren&apos;t recognised, so the key won&apos;t respond (only the menu item will):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/config_editor.py" line="143"/>
+        <source>Save anyway?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -945,32 +1095,32 @@ See the Status column for what went wrong with the failed jobs.</source>
 <context>
     <name>CropPreviewDialog</name>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="135"/>
+        <location filename="../ui/profile_manager_dialog.py" line="136"/>
         <source>Crop preview</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="157"/>
+        <location filename="../ui/profile_manager_dialog.py" line="158"/>
         <source>Loading…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="167"/>
+        <location filename="../ui/profile_manager_dialog.py" line="168"/>
         <source>Frame:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="190"/>
+        <location filename="../ui/profile_manager_dialog.py" line="191"/>
         <source>Auto-detect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="216"/>
+        <location filename="../ui/profile_manager_dialog.py" line="217"/>
         <source>No recording open.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="242"/>
+        <location filename="../ui/profile_manager_dialog.py" line="243"/>
         <source>Couldn&apos;t read a frame here.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1241,73 +1391,73 @@ See the Status column for what went wrong with the failed jobs.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../export/joiner_render.py" line="557"/>
+        <location filename="../export/joiner_render.py" line="563"/>
         <source>%s  (about %s left)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../export/joiner_render.py" line="701"/>
+        <location filename="../export/joiner_render.py" line="707"/>
         <source>Building title card %d of %d…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../export/joiner_render.py" line="780"/>
+        <location filename="../export/joiner_render.py" line="786"/>
         <source>Joining scenes…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../export/joiner_render.py" line="813"/>
+        <location filename="../export/joiner_render.py" line="819"/>
         <source>Done</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../export/joiner_render.py" line="1084"/>
+        <location filename="../export/joiner_render.py" line="1090"/>
         <source>some audio tracks could not be carried through</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../export/joiner_render.py" line="1126"/>
-        <location filename="../export/joiner_render.py" line="1323"/>
+        <location filename="../export/joiner_render.py" line="1132"/>
+        <location filename="../export/joiner_render.py" line="1329"/>
         <source>some subtitles could not be carried through</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../export/joiner_render.py" line="1163"/>
+        <location filename="../export/joiner_render.py" line="1169"/>
         <source>the scenes were re-encoded to join them</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../export/joiner_render.py" line="1344"/>
+        <location filename="../export/joiner_render.py" line="1350"/>
         <source>Adding subtitles…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../export/joiner_render.py" line="1353"/>
+        <location filename="../export/joiner_render.py" line="1359"/>
         <source>subtitles could not be carried through</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../export/joiner_render.py" line="1365"/>
+        <location filename="../export/joiner_render.py" line="1371"/>
         <source>disc subtitles were converted</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../export/joiner_render.py" line="1375"/>
+        <location filename="../export/joiner_render.py" line="1381"/>
         <source>subtitles were redrawn to fit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../export/joiner_render.py" line="1627"/>
+        <location filename="../export/joiner_render.py" line="1633"/>
         <source>Checking MKV audio…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../export/joiner_render.py" line="1628"/>
+        <location filename="../export/joiner_render.py" line="1634"/>
         <source>Comparing against the source audio…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../export/joiner_render.py" line="1629"/>
+        <location filename="../export/joiner_render.py" line="1635"/>
         <source>Rebuilding MKV audio…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1452,6 +1602,38 @@ See the Status column for what went wrong with the failed jobs.</source>
     </message>
 </context>
 <context>
+    <name>FileFilters</name>
+    <message>
+        <location filename="../utils/filters.py" line="49"/>
+        <source>All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../utils/filters.py" line="60"/>
+        <location filename="../utils/filters.py" line="70"/>
+        <source>Videos</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileMover</name>
+    <message>
+        <location filename="../utils/file_mover.py" line="192"/>
+        <source> (%(n)d of %(total)d)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../utils/file_mover.py" line="206"/>
+        <source>Renaming: %(old)s → %(new)s%(count)s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../utils/file_mover.py" line="211"/>
+        <source>Moving: %(new)s%(count)s</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FileRow</name>
     <message>
         <location filename="../ui/settings_widgets.py" line="173"/>
@@ -1565,7 +1747,7 @@ See the Status column for what went wrong with the failed jobs.</source>
 <context>
     <name>FilmRenamer</name>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="188"/>
+        <location filename="../ui/film_renamer_dialog.py" line="189"/>
         <source>no match — double-click to search</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1573,282 +1755,302 @@ See the Status column for what went wrong with the failed jobs.</source>
 <context>
     <name>FilmRenamerDialog</name>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="216"/>
-        <location filename="../ui/film_renamer_dialog.py" line="386"/>
-        <location filename="../ui/film_renamer_dialog.py" line="466"/>
-        <location filename="../ui/film_renamer_dialog.py" line="512"/>
-        <location filename="../ui/film_renamer_dialog.py" line="537"/>
-        <location filename="../ui/film_renamer_dialog.py" line="787"/>
-        <location filename="../ui/film_renamer_dialog.py" line="935"/>
-        <location filename="../ui/film_renamer_dialog.py" line="969"/>
-        <location filename="../ui/film_renamer_dialog.py" line="974"/>
+        <location filename="../ui/film_renamer_dialog.py" line="217"/>
+        <location filename="../ui/film_renamer_dialog.py" line="388"/>
+        <location filename="../ui/film_renamer_dialog.py" line="468"/>
+        <location filename="../ui/film_renamer_dialog.py" line="514"/>
+        <location filename="../ui/film_renamer_dialog.py" line="539"/>
+        <location filename="../ui/film_renamer_dialog.py" line="790"/>
+        <location filename="../ui/film_renamer_dialog.py" line="938"/>
+        <location filename="../ui/film_renamer_dialog.py" line="972"/>
+        <location filename="../ui/film_renamer_dialog.py" line="977"/>
         <source>Film Renamer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="223"/>
+        <location filename="../ui/film_renamer_dialog.py" line="224"/>
         <source>Source</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="225"/>
+        <location filename="../ui/film_renamer_dialog.py" line="226"/>
         <source>Choose Folder…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="227"/>
+        <location filename="../ui/film_renamer_dialog.py" line="228"/>
         <source>Add Files…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="229"/>
+        <location filename="../ui/film_renamer_dialog.py" line="230"/>
         <source>Refresh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="230"/>
+        <location filename="../ui/film_renamer_dialog.py" line="231"/>
         <source>Re-scan the current folder for new files</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="233"/>
+        <location filename="../ui/film_renamer_dialog.py" line="234"/>
         <source>No files chosen.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="234"/>
+        <location filename="../ui/film_renamer_dialog.py" line="235"/>
         <source>Load last folder on open</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="236"/>
+        <location filename="../ui/film_renamer_dialog.py" line="237"/>
         <source>When ticked, the renamer opens straight into the folder you used last.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="257"/>
+        <location filename="../ui/film_renamer_dialog.py" line="258"/>
         <source>Preset:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="261"/>
+        <location filename="../ui/film_renamer_dialog.py" line="262"/>
         <source>Save…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="263"/>
+        <location filename="../ui/film_renamer_dialog.py" line="264"/>
         <source>Save the current pattern as a named preset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="267"/>
+        <location filename="../ui/film_renamer_dialog.py" line="268"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="268"/>
+        <location filename="../ui/film_renamer_dialog.py" line="269"/>
         <source>Delete the selected saved preset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="275"/>
+        <location filename="../ui/film_renamer_dialog.py" line="276"/>
         <source>Pattern:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="282"/>
+        <location filename="../ui/film_renamer_dialog.py" line="283"/>
         <source>Codes…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="284"/>
+        <location filename="../ui/film_renamer_dialog.py" line="285"/>
         <source>Pattern codes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="287"/>
+        <location filename="../ui/film_renamer_dialog.py" line="289"/>
         <source>Match Films</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="303"/>
+        <location filename="../ui/film_renamer_dialog.py" line="305"/>
         <source>Destination:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="307"/>
+        <location filename="../ui/film_renamer_dialog.py" line="309"/>
         <source>Choose…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="309"/>
+        <location filename="../ui/film_renamer_dialog.py" line="311"/>
         <source>Clear</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="323"/>
+        <location filename="../ui/film_renamer_dialog.py" line="325"/>
         <source>Overwrite files that already exist at the destination</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="330"/>
+        <location filename="../ui/film_renamer_dialog.py" line="332"/>
         <source>Set the title inside .mkv files to the new name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="333"/>
+        <location filename="../ui/film_renamer_dialog.py" line="335"/>
         <source>Players show this title instead of the name from the broadcast guide. .mp4 files are left as they are.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="341"/>
+        <location filename="../ui/film_renamer_dialog.py" line="343"/>
         <source>Double-click a row to pick a different film for it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="346"/>
+        <location filename="../ui/film_renamer_dialog.py" line="348"/>
         <source>Current name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="346"/>
+        <location filename="../ui/film_renamer_dialog.py" line="348"/>
         <source>New name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="346"/>
+        <location filename="../ui/film_renamer_dialog.py" line="348"/>
         <source>Status</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="360"/>
+        <location filename="../ui/film_renamer_dialog.py" line="362"/>
         <source>Process Ticked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="363"/>
+        <location filename="../ui/film_renamer_dialog.py" line="365"/>
         <source>Clear Completed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="366"/>
+        <location filename="../ui/film_renamer_dialog.py" line="368"/>
         <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="387"/>
+        <location filename="../ui/film_renamer_dialog.py" line="389"/>
         <source>No TMDB API key set. Add one in Settings (the TMDB API key field on the General page), then try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="443"/>
+        <location filename="../ui/film_renamer_dialog.py" line="445"/>
         <source>Choose folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="466"/>
+        <location filename="../ui/film_renamer_dialog.py" line="468"/>
         <source>No video files found in that folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="512"/>
+        <location filename="../ui/film_renamer_dialog.py" line="506"/>
+        <source>Add files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/film_renamer_dialog.py" line="514"/>
         <source>Choose some files first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="621"/>
+        <location filename="../ui/film_renamer_dialog.py" line="524"/>
+        <source>Matching films on TMDB…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/film_renamer_dialog.py" line="623"/>
         <source>Custom…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="643"/>
-        <location filename="../ui/film_renamer_dialog.py" line="647"/>
+        <location filename="../ui/film_renamer_dialog.py" line="645"/>
+        <location filename="../ui/film_renamer_dialog.py" line="649"/>
         <source>Save preset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="643"/>
+        <location filename="../ui/film_renamer_dialog.py" line="645"/>
         <source>There&apos;s no pattern to save.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="647"/>
+        <location filename="../ui/film_renamer_dialog.py" line="649"/>
         <source>Name for this preset:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="677"/>
+        <location filename="../ui/film_renamer_dialog.py" line="679"/>
         <source>Delete preset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="678"/>
+        <location filename="../ui/film_renamer_dialog.py" line="680"/>
         <source>Delete the preset &apos;%s&apos;?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="707"/>
+        <location filename="../ui/film_renamer_dialog.py" line="709"/>
         <source>e.g.   %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="729"/>
+        <location filename="../ui/film_renamer_dialog.py" line="715"/>
+        <source>Next to the source files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/film_renamer_dialog.py" line="732"/>
         <source>Choose destination library folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="770"/>
+        <location filename="../ui/film_renamer_dialog.py" line="773"/>
         <source>Choose film</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="800"/>
+        <location filename="../ui/film_renamer_dialog.py" line="803"/>
         <source>Search</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="838"/>
+        <location filename="../ui/film_renamer_dialog.py" line="841"/>
         <source>Done</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="842"/>
+        <location filename="../ui/film_renamer_dialog.py" line="845"/>
         <source>not matched yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="844"/>
+        <location filename="../ui/film_renamer_dialog.py" line="847"/>
         <source>Rename Not Required</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="845"/>
+        <location filename="../ui/film_renamer_dialog.py" line="848"/>
         <source>Ready</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="908"/>
+        <location filename="../ui/film_renamer_dialog.py" line="911"/>
         <source>%(ready)d ready · %(done)d done · %(total)d total</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="935"/>
+        <location filename="../ui/film_renamer_dialog.py" line="938"/>
         <source>Nothing is ticked to rename.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="975"/>
-        <source>Renamed %d film(s).%s%s</source>
+        <location filename="../ui/film_renamer_dialog.py" line="944"/>
+        <source>Renaming films…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../ui/film_renamer_dialog.py" line="978"/>
+        <source>Renamed %d film(s).%s%s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/film_renamer_dialog.py" line="981"/>
         <source>
 Skipped %d (target already exists).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="980"/>
+        <location filename="../ui/film_renamer_dialog.py" line="983"/>
         <source>
 Failed %d.</source>
         <translation type="unfinished"></translation>
@@ -2329,6 +2531,193 @@ Recordings already in your watched folders that matched these titles are marked 
     </message>
 </context>
 <context>
+    <name>JoinerActions</name>
+    <message>
+        <location filename="../ui/main_joiner.py" line="45"/>
+        <location filename="../ui/main_joiner.py" line="91"/>
+        <location filename="../ui/main_joiner.py" line="170"/>
+        <location filename="../ui/main_joiner.py" line="181"/>
+        <location filename="../ui/main_joiner.py" line="217"/>
+        <location filename="../ui/main_joiner.py" line="394"/>
+        <location filename="../ui/main_joiner.py" line="475"/>
+        <source>Joiner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="46"/>
+        <source>Open a recording before adding it to the joiner list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="83"/>
+        <source>The same %(count)d scene from &quot;%(name)s&quot; is already in the joiner list.
+
+Add again?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="87"/>
+        <source>The same %(count)d scenes from &quot;%(name)s&quot; are already in the joiner list.
+
+Add again?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="97"/>
+        <source>Already in the joiner list: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="132"/>
+        <source>Added %(count)d scene(s) from %(name)s (%(total)d in joiner list).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="171"/>
+        <source>The joiner list is empty.  Add one or more scenes first (Joiner -&gt; Add Current Project To Joiner List).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="182"/>
+        <source>Some entries refer to files that can&apos;t be found, so the video can&apos;t be created:
+
+%s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="204"/>
+        <source>the scenes don&apos;t all use the same format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="207"/>
+        <source>the list includes a title card</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="209"/>
+        <source>a fade is set on one or more clips</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="212"/>
+        <source>%(first)s and %(second)s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="214"/>
+        <source>
+
+Formats found:
+%s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="218"/>
+        <source>Because %s, the whole video will be re-encoded to a common format:%s
+
+    H.264, %d×%d, %d fps, AAC stereo
+
+Lower-resolution scenes are upscaled to match the highest. This re-encodes everything, so it&apos;s slower and slightly reduces quality.
+
+Go ahead?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="264"/>
+        <source>Queue to Batch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="265"/>
+        <location filename="../ui/main_joiner.py" line="442"/>
+        <source>The joiner list could not be queued:
+
+%s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="273"/>
+        <source>Queued to batch: %(name)s (%(profile)s). Open Tools → Batch Manager to run it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="336"/>
+        <source>mkvmerge not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="337"/>
+        <source>mkvmerge (mkvtoolnix) isn&apos;t installed or set in Settings.
+
+MKV export will still work and stays lossless, but the audio is stored in a less-portable wrapper that some video players may reject, rather than native AAC.
+
+Installing mkvtoolnix - or pointing Settings &gt; Paths at an mkvmerge - gives the portable, widely-compatible result.
+
+Export to MKV anyway?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="365"/>
+        <source>Creating %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="366"/>
+        <source>Create Joined Video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="379"/>
+        <source>Joined video created: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="395"/>
+        <source>Could not create the joined video:
+
+%s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="441"/>
+        <source>Send to Batch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="464"/>
+        <source>Export moved to the Batch Manager - it carries on in the background. Tools → Batch Manager to watch it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="476"/>
+        <source>That entry&apos;s file could no longer be found:
+
+%s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="493"/>
+        <source>Edit Joiner Selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="543"/>
+        <source>Open Multiple Files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="544"/>
+        <source>These files could not be read and were not added:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_joiner.py" line="548"/>
+        <source>Added %(count)d file(s) to the joiner list (%(total)d entries).</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>JoinerDialog</name>
     <message>
         <location filename="../ui/joiner_dialog.py" line="191"/>
@@ -2523,10 +2912,38 @@ Yes = append,  No = replace the current list.</source>
     </message>
 </context>
 <context>
+    <name>JoinerRender</name>
+    <message>
+        <location filename="../export/joiner_render.py" line="151"/>
+        <source>unknown video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../export/joiner_render.py" line="154"/>
+        <source>%s audio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../export/joiner_render.py" line="155"/>
+        <source>no audio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../export/joiner_render.py" line="265"/>
+        <source>• %s — e.g. %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LoggingPage</name>
     <message>
         <location filename="../ui/settings_pages/logs.py" line="18"/>
         <source>Log files:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_pages/logs.py" line="20"/>
+        <source>(default: %s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2859,1105 +3276,354 @@ Chalkline will learn them again the next time you correct a detection for that c
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../main.py" line="661"/>
-        <location filename="../main.py" line="875"/>
+        <location filename="../main.py" line="627"/>
+        <location filename="../main.py" line="841"/>
         <source>Invert All Scenes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="668"/>
-        <location filename="../main.py" line="881"/>
+        <location filename="../main.py" line="634"/>
+        <location filename="../main.py" line="847"/>
         <source>Remove Selected Scenes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="874"/>
+        <location filename="../main.py" line="840"/>
         <source>Invert All Cuts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="880"/>
+        <location filename="../main.py" line="846"/>
         <source>Remove Selected Cuts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="972"/>
-        <source>You have unsaved changes to the scene list.
-
-Save them as a project before continuing?</source>
+        <location filename="../main.py" line="874"/>
+        <source>%d second</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="993"/>
-        <source>File</source>
+        <location filename="../main.py" line="876"/>
+        <source>%d seconds</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="998"/>
-        <location filename="../main.py" line="4488"/>
-        <location filename="../main.py" line="4646"/>
+        <location filename="../main.py" line="881"/>
+        <source>%d minute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../main.py" line="883"/>
+        <source>%d minutes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../main.py" line="885"/>
+        <source>%(mins)d min %(secs)d sec</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../main.py" line="2062"/>
+        <location filename="../main.py" line="2161"/>
+        <location filename="../main.py" line="2173"/>
         <source>Open Video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1002"/>
-        <source>Open Recent</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1009"/>
-        <source>Save Video…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1014"/>
+        <location filename="../main.py" line="2304"/>
         <source>Close Video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1021"/>
-        <source>Open Project…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1026"/>
-        <source>Save Project</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1031"/>
-        <source>Save Project As…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1038"/>
-        <location filename="../main.py" line="2241"/>
-        <location filename="../main.py" line="5281"/>
-        <location filename="../main.py" line="5304"/>
-        <location filename="../main.py" line="5331"/>
-        <location filename="../main.py" line="5339"/>
-        <location filename="../main.py" line="5359"/>
+        <location filename="../main.py" line="2668"/>
+        <location filename="../main.py" line="2691"/>
+        <location filename="../main.py" line="2718"/>
+        <location filename="../main.py" line="2726"/>
+        <location filename="../main.py" line="2746"/>
         <source>Queue to Batch</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1044"/>
-        <source>Exit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1050"/>
-        <source>Edit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1056"/>
-        <source>Capture Frame…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1062"/>
-        <source>Set Reference Frame</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1069"/>
-        <source>Mark In</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1074"/>
-        <source>Mark Out</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1081"/>
-        <location filename="../main.py" line="7313"/>
+        <location filename="../main.py" line="4214"/>
         <source>Add Selection</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1086"/>
-        <source>Add Unselected</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1091"/>
-        <source>Cut Selection</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1096"/>
-        <source>Trim Unselected</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1101"/>
-        <source>Invert Selection</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1106"/>
-        <source>Select All</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1111"/>
-        <source>Clear All Scenes</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1118"/>
-        <source>Previous Scene Start</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1123"/>
-        <source>Next Scene End</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1130"/>
-        <location filename="../main.py" line="2037"/>
-        <location filename="../main.py" line="2070"/>
-        <location filename="../main.py" line="2154"/>
-        <location filename="../main.py" line="2165"/>
-        <location filename="../main.py" line="2194"/>
-        <location filename="../main.py" line="2371"/>
-        <location filename="../main.py" line="2452"/>
-        <source>Joiner</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1135"/>
-        <source>Add Current Project To Joiner List</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1140"/>
-        <source>Edit Joiner List…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1145"/>
-        <source>Create Video From Joiner List…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1150"/>
-        <source>Queue Joiner List to Batch</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1157"/>
-        <source>Tools</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1164"/>
-        <source>Select Stream</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1165"/>
-        <source>Video Streams</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1166"/>
-        <source>Audio Streams</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1173"/>
-        <source>Quick Stream Fix…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1184"/>
-        <source>Detect Commercials…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1195"/>
-        <source>Batch Manager…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1206"/>
-        <source>Manage Profiles…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1220"/>
-        <source>Show Video Programme Info</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1233"/>
-        <source>Trim and Copy Source File…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1246"/>
-        <source>Open Log Folder</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1257"/>
-        <source>Settings…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1271"/>
-        <source>View</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1274"/>
-        <source>Show Charms Bar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1279"/>
-        <source>Show Thumbnails</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1285"/>
-        <source>Show Sound Waveform</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1294"/>
-        <location filename="../main.py" line="4060"/>
+        <location filename="../main.py" line="1832"/>
         <source>Waveform Colour</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1297"/>
-        <source>Light Grey</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1298"/>
-        <source>Blue</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1299"/>
-        <source>Green</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1300"/>
-        <source>Yellow</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1301"/>
-        <source>White</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1314"/>
-        <source>Custom…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1323"/>
-        <source>Waveform Scale</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1326"/>
-        <source>Decibels</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1327"/>
-        <source>Linear</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1341"/>
-        <source>Thumbnail Interval</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1353"/>
-        <source>Zoom Out</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1357"/>
-        <source>Zoom In</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1362"/>
-        <source>Thumbnail Spacing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1366"/>
-        <source>Touching</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1367"/>
-        <source>%d pixels</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1377"/>
-        <source>Show Picture Type</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1381"/>
-        <location filename="../main.py" line="1952"/>
-        <source>None</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1382"/>
-        <source>On Thumbnails</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1383"/>
-        <source>On Preview</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1384"/>
-        <source>On Both</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1395"/>
-        <source>Full Screen</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1406"/>
-        <source>Extras</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1408"/>
-        <source>TV Renamer…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1411"/>
-        <source>Film Renamer…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1414"/>
-        <source>Launch Snipwright Watcher</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1421"/>
-        <source>Help</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1423"/>
-        <source>User Guide</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1429"/>
-        <source>Check for Updates…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1434"/>
-        <location filename="../main.py" line="1606"/>
+        <location filename="../main.py" line="1069"/>
         <source>About %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1528"/>
-        <location filename="../main.py" line="1538"/>
+        <location filename="../main.py" line="991"/>
+        <location filename="../main.py" line="1001"/>
         <source>Check for Updates</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1529"/>
+        <location filename="../main.py" line="992"/>
         <source>Couldn&apos;t reach GitHub to check for updates.
 
 This is usually a network problem rather than anything wrong with Snipwright.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1539"/>
+        <location filename="../main.py" line="1002"/>
         <source>You&apos;re running the latest version (%s).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1548"/>
+        <location filename="../main.py" line="1011"/>
         <source>Update available</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1549"/>
+        <location filename="../main.py" line="1012"/>
         <source>Snipwright %s is available. You have %s.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1552"/>
+        <location filename="../main.py" line="1015"/>
         <source>Snipwright doesn&apos;t update itself - open the releases page to download it, then extract over your existing folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1555"/>
+        <location filename="../main.py" line="1018"/>
         <source>Open releases page</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1557"/>
-        <location filename="../main.py" line="3797"/>
+        <location filename="../main.py" line="1020"/>
+        <location filename="../main.py" line="1587"/>
         <source>Later</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1560"/>
+        <location filename="../main.py" line="1023"/>
         <source>Skip this version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1615"/>
+        <location filename="../main.py" line="1078"/>
         <source>Version %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1617"/>
+        <location filename="../main.py" line="1080"/>
         <source>An open-source, Linux-native, frame-accurate video cutter, heavily inspired by VideoReDo.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1622"/>
+        <location filename="../main.py" line="1085"/>
         <source>Questions or problems? Email %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1650"/>
+        <location filename="../main.py" line="1113"/>
         <source>System</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1651"/>
+        <location filename="../main.py" line="1114"/>
         <source>FFmpeg inside PyAV</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1652"/>
+        <location filename="../main.py" line="1115"/>
         <source>FFmpeg program</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1659"/>
+        <location filename="../main.py" line="1122"/>
         <source>not found</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1663"/>
+        <location filename="../main.py" line="1126"/>
         <source>%(version)s - tested with %(tested)s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1675"/>
+        <location filename="../main.py" line="1138"/>
         <source>Running on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1690"/>
+        <location filename="../main.py" line="1153"/>
         <source>Copy details</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1694"/>
+        <location filename="../main.py" line="1157"/>
         <source>Copied</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1697"/>
+        <location filename="../main.py" line="1160"/>
         <source>OK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1742"/>
-        <location filename="../main.py" line="1756"/>
-        <location filename="../main.py" line="1771"/>
-        <location filename="../main.py" line="1778"/>
+        <location filename="../main.py" line="1205"/>
+        <location filename="../main.py" line="1219"/>
+        <location filename="../main.py" line="1234"/>
+        <location filename="../main.py" line="1241"/>
         <source>Snipwright Watcher</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1743"/>
+        <location filename="../main.py" line="1206"/>
         <source>The Snipwright Watcher is already running - look for its icon in your system tray.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1757"/>
+        <location filename="../main.py" line="1220"/>
         <source>Couldn&apos;t find watcher.py alongside the application.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1772"/>
+        <location filename="../main.py" line="1235"/>
         <source>Couldn&apos;t start the Watcher:
 %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1779"/>
+        <location filename="../main.py" line="1242"/>
         <source>The Snipwright Watcher has started and now lives in your system tray.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1828"/>
-        <location filename="../main.py" line="1846"/>
+        <location filename="../main.py" line="1291"/>
+        <location filename="../main.py" line="1309"/>
         <source>Capture Frame</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1829"/>
+        <location filename="../main.py" line="1292"/>
         <source>This frame could not be captured.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1834"/>
+        <location filename="../main.py" line="1297"/>
         <source>Frame copied to the clipboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1847"/>
+        <location filename="../main.py" line="1310"/>
         <source>The picture could not be saved to %s.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1850"/>
+        <location filename="../main.py" line="1313"/>
         <source>Frame saved to %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="1935"/>
-        <source>(%d ch)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1939"/>
-        <source>audio description</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="1981"/>
+        <location filename="../main.py" line="1396"/>
         <source>Playing audio track %d: %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="2038"/>
-        <source>Open a recording before adding it to the joiner list.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2071"/>
-        <source>The same %d scene%s from &quot;%s&quot; %s already in the joiner list.
-
-Add again?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2081"/>
-        <source>Already in the joiner list: %s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2116"/>
-        <source>Added %(count)d scene(s) from %(name)s (%(total)d in joiner list).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2155"/>
-        <source>The joiner list is empty.  Add one or more scenes first (Joiner -&gt; Add Current Project To Joiner List).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2166"/>
-        <source>Some entries refer to files that can&apos;t be found, so the video can&apos;t be created:
-
-%s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2195"/>
-        <source>Because %s, the whole video will be re-encoded to a common format:%s
-
-    H.264, %d×%d, %d fps, AAC stereo
-
-Lower-resolution scenes are upscaled to match the highest. This re-encodes everything, so it&apos;s slower and slightly reduces quality.
-
-Go ahead?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2242"/>
-        <location filename="../main.py" line="2419"/>
-        <source>The joiner list could not be queued:
-
-%s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2250"/>
-        <location filename="../main.py" line="5380"/>
+        <location filename="../main.py" line="2767"/>
         <source>Queued to batch: %(name)s (%(profile)s). Open Tools → Batch Manager to run it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="2313"/>
-        <location filename="../main.py" line="5191"/>
+        <location filename="../main.py" line="2578"/>
         <source>mkvmerge not found</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="2314"/>
-        <source>mkvmerge (mkvtoolnix) isn&apos;t installed or set in Settings.
-
-MKV export will still work and stays lossless, but the audio is stored in a less-portable wrapper that some video players may reject, rather than native AAC.
-
-Installing mkvtoolnix - or pointing Settings &gt; Paths at an mkvmerge - gives the portable, widely-compatible result.
-
-Export to MKV anyway?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2342"/>
-        <source>Creating %s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2343"/>
-        <source>Create Joined Video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2356"/>
-        <source>Joined video created: %s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2372"/>
-        <source>Could not create the joined video:
-
-%s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2418"/>
-        <source>Send to Batch</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2441"/>
-        <location filename="../main.py" line="5951"/>
+        <location filename="../main.py" line="2999"/>
         <source>Export moved to the Batch Manager - it carries on in the background. Tools → Batch Manager to watch it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="2453"/>
-        <source>That entry&apos;s file could no longer be found:
-
-%s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2484"/>
+        <location filename="../main.py" line="1448"/>
         <source>Logs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="2485"/>
+        <location filename="../main.py" line="1449"/>
         <source>No log folder is available yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="2553"/>
-        <location filename="../main.py" line="2590"/>
-        <location filename="../main.py" line="2611"/>
-        <location filename="../main.py" line="2627"/>
-        <location filename="../main.py" line="2692"/>
-        <location filename="../main.py" line="2708"/>
-        <location filename="../main.py" line="2741"/>
-        <source>Detect Commercials</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2554"/>
-        <location filename="../main.py" line="3084"/>
-        <location filename="../main.py" line="5124"/>
-        <location filename="../main.py" line="5331"/>
-        <location filename="../main.py" line="5442"/>
+        <location filename="../main.py" line="2511"/>
+        <location filename="../main.py" line="2718"/>
         <source>Open a video first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="2591"/>
-        <source>The Comskip program hasn&apos;t been set yet.
-
-Add the path to Comskip (and optionally its .ini file) in Tools &gt; Settings &gt; Advert detection, or switch to Chalkline there - it is built in and needs no setup.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2612"/>
-        <source>This will replace your current scene markers with the detected scenes. Continue?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2621"/>
-        <source>Detecting commercials (%s)…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2622"/>
-        <location filename="../main.py" line="4776"/>
-        <location filename="../main.py" line="5516"/>
-        <location filename="../main.py" line="5667"/>
-        <source>Cancel</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2641"/>
-        <source>Detecting commercials (%s) - working out where the breaks are…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2644"/>
-        <location filename="../main.py" line="2673"/>
-        <source>Detecting commercials (%s) - pass %s…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2693"/>
-        <source>%s finished but its output could not be read:
-
-%s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2709"/>
-        <source>%s found no commercials to remove (the whole file is one scene).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2731"/>
-        <source>%(detector)s found %(count)d scene(s).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2755"/>
-        <source>Import Project</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2806"/>
-        <source>This EDL could not be read:
-
-%s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2814"/>
-        <source>This EDL contains no cut regions, so there is nothing to apply.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2827"/>
-        <location filename="../main.py" line="2969"/>
-        <source>Locate video file</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2829"/>
-        <source>An EDL contains only a cut list, not a video.
-It has to be applied to a recording that is already open.
-
-EDL: %s
-
-Do you wish to select the video it applies to?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2850"/>
-        <source>Locate video for EDL</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2882"/>
-        <source>This EDL runs %(over)s seconds past the end of the video.
-
-It was probably made from a different recording. Apply it anyway?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2898"/>
-        <source>This EDL could not be applied:
-
-%s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2906"/>
-        <source>This EDL removes the whole recording, so there would be nothing left to keep.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2922"/>
-        <source>EDL loaded: %(name)s - %(cuts)d cut regions to %(last).1fs of a %(duration).1fs video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2959"/>
-        <source>This project file could not be read:
-
-%s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2971"/>
-        <source>There was a problem opening the video file associated with this project.
-The original file may not exist or may be mapped to a different drive or folder.
-
-Original file: %s
-
-Do you wish to manually search for the file?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="2996"/>
-        <source>Locate video for project</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="3026"/>
-        <source>Project loaded: %s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="3090"/>
-        <source>No scenes marked to keep. Mark at least one scene before saving a project.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="3114"/>
-        <source>The project could not be saved:
-
-%s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="3121"/>
-        <location filename="../main.py" line="3164"/>
-        <source>Project saved: %s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="3379"/>
-        <source>Learning %s&apos;s logo…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="3381"/>
-        <source>Learning this channel&apos;s logo…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="3383"/>
-        <source> (%d waiting)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="3386"/>
-        <source>Chalkline is learning from the project you saved, so it can detect adverts on this channel more accurately next time. This runs in the background and takes a few minutes.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="3492"/>
-        <source>Chalkline: %s has had no adverts in your last %d corrections - from now on only the start and end of its recordings will be trimmed.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="3515"/>
-        <source>Chalkline&apos;s logo for %s is now settled - learning will run on every 10th corrected project only.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="3523"/>
-        <source>Chalkline found a better logo for %s from your edit - detection on this channel should improve.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="3544"/>
-        <source>Chalkline learned %s&apos;s logo from your edit - detection on this channel should improve.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="3616"/>
-        <source>Save Project As</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="3673"/>
-        <source>An EDL stores cut times only, so the %(count)s marker(s) in this project will not be saved.
-
-Continue?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="3689"/>
-        <source>The EDL could not be written:
-
-%s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="3694"/>
-        <source>EDL saved: %s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="3789"/>
+        <location filename="../main.py" line="1579"/>
         <source>Language changed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="3791"/>
+        <location filename="../main.py" line="1581"/>
         <source>The interface language will change when Snipwright is restarted.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="3793"/>
+        <location filename="../main.py" line="1583"/>
         <source>Restart now?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="3795"/>
+        <location filename="../main.py" line="1585"/>
         <source>Restart now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="4015"/>
-        <source>Every Frame</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="4020"/>
-        <source>1 second</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="4021"/>
-        <source>%s seconds</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="4550"/>
-        <source>Open Multiple Files</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="4551"/>
-        <source>These files could not be read and were not added:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="4555"/>
-        <source>Added %(count)d file(s) to the joiner list (%(total)d entries).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="4579"/>
+        <location filename="../main.py" line="2094"/>
         <source>External tools</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="4580"/>
+        <location filename="../main.py" line="2095"/>
         <source>The preview works without them, but exporting, joining and showing stream info need ffmpeg and ffprobe.
 
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="4647"/>
+        <location filename="../main.py" line="2162"/>
         <source>That file no longer exists:
 %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="4726"/>
-        <source>(no recent files)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="4748"/>
-        <source>Clear Recent</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="4775"/>
-        <source>Quick Stream Fix on open (remuxing)…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="4781"/>
-        <source>Opening</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="4811"/>
-        <source>Quick Stream Fix on open failed</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="4812"/>
-        <source>%s
-
-Opening the original file instead.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="4877"/>
+        <location filename="../main.py" line="2264"/>
         <source>Indexing… %p%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="4883"/>
+        <location filename="../main.py" line="2270"/>
         <source>Indexing video…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="4993"/>
+        <location filename="../main.py" line="2380"/>
         <source>%s finished for a recording that is no longer open, so its result was not applied.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="5123"/>
-        <location filename="../main.py" line="5137"/>
+        <location filename="../main.py" line="2510"/>
+        <location filename="../main.py" line="2524"/>
         <source>Export</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="5138"/>
+        <location filename="../main.py" line="2525"/>
         <source>No segments marked to keep. Mark at least one green segment before exporting.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="5192"/>
+        <location filename="../main.py" line="2579"/>
         <source>mkvmerge (mkvtoolnix) isn&apos;t installed or set in Settings.
 
 MKV export still works and stays lossless, but the audio is stored in a less-portable wrapper rather than native AAC.  It plays in Plex/Jellyfin and other ffmpeg-based players.
@@ -3968,224 +3634,82 @@ Export to MKV anyway?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="5282"/>
+        <location filename="../main.py" line="2669"/>
         <source>Couldn&apos;t create the batch queue folder:
 
 %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="5305"/>
+        <location filename="../main.py" line="2692"/>
         <source>The project couldn&apos;t be saved for batching:
 
 %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="5340"/>
+        <location filename="../main.py" line="2727"/>
         <source>No segments marked to keep. Mark at least one green segment before queueing.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="5360"/>
+        <location filename="../main.py" line="2747"/>
         <source>&quot;%s&quot; is already in the batch queue.
 
 Add it again?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="5367"/>
+        <location filename="../main.py" line="2754"/>
         <source>Already in the batch queue: %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="5406"/>
-        <source>Already Quick Stream Fixed</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="5407"/>
-        <source>This file appears to have already been processed by Quick Stream Fix.
-
-Run Quick Stream Fix on it again anyway?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="7023"/>
+        <location filename="../main.py" line="3924"/>
         <source>Select a scene or cut that has a join to play across.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="4799"/>
-        <location filename="../main.py" line="5441"/>
-        <location filename="../main.py" line="5452"/>
-        <location filename="../main.py" line="5521"/>
-        <location filename="../main.py" line="5540"/>
-        <location filename="../main.py" line="5649"/>
-        <location filename="../main.py" line="5672"/>
-        <location filename="../main.py" line="6038"/>
-        <source>Quick Stream Fix</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="5454"/>
-        <source>How would you like to run Quick Stream Fix?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="5456"/>
-        <source>Repair and reload: repair to temporary storage and reload it now, carrying your current scene markers across (recommended when editing).
-
-Repair and save a copy: write a permanently-fixed copy to a location you choose, without changing what&apos;s currently open.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="5463"/>
-        <source>Repair and reload</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="5464"/>
-        <source>Repair and save a copy…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="5515"/>
-        <location filename="../main.py" line="5666"/>
-        <source>Repairing stream (remuxing)…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="5542"/>
-        <location filename="../main.py" line="6041"/>
-        <source>Re-indexing repaired stream…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="5582"/>
-        <source>Stream repaired and reloaded - check your scene markers.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="5587"/>
-        <location filename="../main.py" line="6098"/>
-        <source>Stream repaired</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="5588"/>
-        <source>The stream has been repaired and reloaded.
-
-Your scene markers have been carried over, but the repair can shift them slightly. Please check each scene (double-click a scene to jump to its start) and adjust if needed.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="5596"/>
-        <source>Stream repaired and reloaded.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="5607"/>
-        <location filename="../main.py" line="5704"/>
-        <source>Quick Stream Fix failed</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="5638"/>
-        <source>Quick Stream Fix - Save As</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="5650"/>
-        <source>%s is the recording being repaired, so the copy cannot be saved over it. Choose another name or folder.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="5695"/>
-        <source>Quick Stream Fix complete</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="5696"/>
-        <source>Saved:
-%s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="5847"/>
+        <location filename="../main.py" line="2895"/>
         <source>Export produced no video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="5848"/>
+        <location filename="../main.py" line="2896"/>
         <source>The export contained no usable video, so it has not been saved. This normally means the recording itself is damaged - a signal dropout, or a capture that was interrupted.
 
 Quick Stream Fix rebuilds the recording&apos;s timestamps without re-encoding, and usually recovers it. Would you like to run it on the source? The repaired file will be reloaded with your scene markers so you can check them before saving.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="5868"/>
+        <location filename="../main.py" line="2916"/>
         <source>Export failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="6013"/>
-        <source>Repairing the stream (Quick Stream Fix)…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="6019"/>
-        <source>Repairing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="6092"/>
-        <source>Stream repaired and reloaded - check your scene markers, then Save Video.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="6099"/>
-        <source>The stream has been repaired and reloaded.
-
-Your scene markers have been carried over, but the repair can shift them slightly. Please check each scene (double-click a scene to jump to its start) and adjust if needed, then click Save Video when you&apos;re happy.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="6114"/>
-        <source>Repair failed</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="6115"/>
-        <source>The stream could not be repaired automatically:
-
-%s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="6361"/>
+        <location filename="../main.py" line="3262"/>
         <source>Loaded %s chapter mark(s) from the file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="6496"/>
+        <location filename="../main.py" line="3397"/>
         <source>Could not open video: %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7034"/>
+        <location filename="../main.py" line="3935"/>
         <source>Playing across join</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7223"/>
+        <location filename="../main.py" line="4124"/>
         <source>Your settings file could not be read, so Snipwright has started with the default settings.
 
 %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7228"/>
+        <location filename="../main.py" line="4129"/>
         <source>The file was kept as:
 %s
 
@@ -4193,105 +3717,110 @@ Correct it, or copy your settings across from it, then restart.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7230"/>
-        <location filename="../main.py" line="7235"/>
+        <location filename="../main.py" line="4131"/>
+        <location filename="../main.py" line="4136"/>
         <source>Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7238"/>
+        <location filename="../main.py" line="4139"/>
         <source>Settings brought across from your previous installation.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7241"/>
+        <location filename="../main.py" line="4142"/>
         <source>Settings moved</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7255"/>
+        <location filename="../main.py" line="4156"/>
         <source>Mark OUT for this scene - the OUT marker is still on the previous one.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7260"/>
+        <location filename="../main.py" line="4161"/>
         <source>Mark IN and OUT first, then add the scene.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7298"/>
+        <location filename="../main.py" line="4199"/>
         <source>This scene is the whole recording, because Mark In and Mark Out have not been used yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7301"/>
+        <location filename="../main.py" line="4202"/>
         <source>This scene runs to the end of the recording, because Mark Out has not been used since Mark In.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7304"/>
+        <location filename="../main.py" line="4205"/>
         <source>This scene runs from the start of the recording, because Mark In has not been used since Mark Out.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7307"/>
+        <location filename="../main.py" line="4208"/>
         <source>Adding it will replace a scene you have already marked.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7310"/>
+        <location filename="../main.py" line="4211"/>
         <source>Adding it will replace %1 scenes you have already marked.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7316"/>
+        <location filename="../main.py" line="4217"/>
         <source>Add Scene</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7319"/>
+        <location filename="../main.py" line="4220"/>
         <source>Don&apos;t ask again</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7351"/>
+        <location filename="../main.py" line="4252"/>
         <source>Mark IN and OUT first, then cut.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7370"/>
+        <location filename="../main.py" line="4271"/>
         <source>Mark OUT for this cut - the OUT marker is still on the previous one.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7423"/>
+        <location filename="../main.py" line="4324"/>
         <source>Mark IN and OUT first, then trim.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="7475"/>
+        <location filename="../main.py" line="4376"/>
         <source>Mark IN and OUT first, then add what is outside them.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="8495"/>
+        <location filename="../main.py" line="5387"/>
+        <source>Quit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../main.py" line="5396"/>
         <source>Batch running</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="8496"/>
+        <location filename="../main.py" line="5397"/>
         <source>A batch is still running. Quitting will stop it after the current job.
 
 Quit anyway?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="8514"/>
+        <location filename="../main.py" line="5415"/>
         <source>Export running</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.py" line="8515"/>
+        <location filename="../main.py" line="5416"/>
         <source>An export is still being written in the background. Quitting will stop it, and the part-finished file will be discarded.
 
 Quit anyway?</source>
@@ -4516,6 +4045,453 @@ Anything still in use is skipped - open in the editor, being exported, or needed
     </message>
 </context>
 <context>
+    <name>MatchRunner</name>
+    <message>
+        <location filename="../ui/match_worker.py" line="53"/>
+        <source>Matching</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/match_worker.py" line="60"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/match_worker.py" line="95"/>
+        <source>%(verb)s: %(item)s  (%(n)d of %(total)d)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/match_worker.py" line="101"/>
+        <source>%(verb)s: %(item)s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/match_worker.py" line="105"/>
+        <source>Finishing…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MenuActions</name>
+    <message>
+        <location filename="../ui/main_menus.py" line="55"/>
+        <source>File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="60"/>
+        <source>Open Video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="64"/>
+        <source>Open Recent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="71"/>
+        <source>Save Video…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="76"/>
+        <source>Close Video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="83"/>
+        <source>Open Project…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="88"/>
+        <source>Save Project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="93"/>
+        <source>Save Project As…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="100"/>
+        <source>Queue to Batch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="106"/>
+        <source>Exit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="112"/>
+        <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="118"/>
+        <source>Capture Frame…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="124"/>
+        <source>Set Reference Frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="131"/>
+        <source>Mark In</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="136"/>
+        <source>Mark Out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="143"/>
+        <source>Add Selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="148"/>
+        <source>Add Unselected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="153"/>
+        <source>Cut Selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="158"/>
+        <source>Trim Unselected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="163"/>
+        <source>Invert Selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="168"/>
+        <source>Select All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="173"/>
+        <source>Clear All Scenes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="180"/>
+        <source>Previous Scene Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="185"/>
+        <source>Next Scene End</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="192"/>
+        <source>Joiner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="197"/>
+        <source>Add Current Project To Joiner List</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="202"/>
+        <source>Edit Joiner List…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="207"/>
+        <source>Create Video From Joiner List…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="212"/>
+        <source>Queue Joiner List to Batch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="219"/>
+        <source>Tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="226"/>
+        <source>Select Stream</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="227"/>
+        <source>Video Streams</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="228"/>
+        <source>Audio Streams</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="235"/>
+        <source>Quick Stream Fix…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="246"/>
+        <source>Detect Commercials…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="257"/>
+        <source>Batch Manager…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="268"/>
+        <source>Manage Profiles…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="282"/>
+        <source>Show Video Programme Info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="295"/>
+        <source>Trim and Copy Source File…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="308"/>
+        <source>Open Log Folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="319"/>
+        <source>Settings…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="333"/>
+        <source>View</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="336"/>
+        <source>Show Charms Bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="341"/>
+        <source>Show Thumbnails</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="347"/>
+        <source>Show Sound Waveform</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="356"/>
+        <source>Waveform Colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="359"/>
+        <source>Light Grey</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="360"/>
+        <source>Blue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="361"/>
+        <source>Green</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="362"/>
+        <source>Yellow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="363"/>
+        <source>White</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="376"/>
+        <source>Custom…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="385"/>
+        <source>Waveform Scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="388"/>
+        <source>Decibels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="389"/>
+        <source>Linear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="403"/>
+        <source>Thumbnail Interval</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="415"/>
+        <source>Zoom Out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="419"/>
+        <source>Zoom In</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="424"/>
+        <source>Thumbnail Spacing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="428"/>
+        <source>Touching</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="429"/>
+        <source>%d pixels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="439"/>
+        <source>Show Picture Type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="443"/>
+        <location filename="../ui/main_menus.py" line="591"/>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="444"/>
+        <source>On Thumbnails</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="445"/>
+        <source>On Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="446"/>
+        <source>On Both</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="457"/>
+        <source>Full Screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="468"/>
+        <source>Extras</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="470"/>
+        <source>TV Renamer…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="473"/>
+        <source>Film Renamer…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="476"/>
+        <source>Launch Snipwright Watcher</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="483"/>
+        <source>Help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="485"/>
+        <source>User Guide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="491"/>
+        <source>Check for Updates…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="496"/>
+        <source>About %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="535"/>
+        <source>(no recent files)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="542"/>
+        <source>%s  (missing)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="557"/>
+        <source>Clear Recent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="574"/>
+        <source>(%d ch)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="578"/>
+        <source>audio description</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="619"/>
+        <source>Every Frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="624"/>
+        <source>1 second</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="625"/>
+        <source>%s seconds</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MultiOpenDialog</name>
     <message>
         <location filename="../ui/multi_open_dialog.py" line="32"/>
@@ -4592,304 +4568,304 @@ Anything still in use is skipped - open in the editor, being exported, or needed
 <context>
     <name>ProfileEditDialog</name>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="336"/>
-        <location filename="../ui/profile_manager_dialog.py" line="840"/>
-        <location filename="../ui/profile_manager_dialog.py" line="855"/>
+        <location filename="../ui/profile_manager_dialog.py" line="337"/>
+        <location filename="../ui/profile_manager_dialog.py" line="846"/>
+        <location filename="../ui/profile_manager_dialog.py" line="861"/>
         <source>Output Profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="348"/>
+        <location filename="../ui/profile_manager_dialog.py" line="349"/>
         <source>Profile name:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="396"/>
+        <location filename="../ui/profile_manager_dialog.py" line="402"/>
         <source>Container:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="401"/>
+        <location filename="../ui/profile_manager_dialog.py" line="407"/>
         <source>Video:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="434"/>
+        <location filename="../ui/profile_manager_dialog.py" line="440"/>
         <source>How far apart keyframes are placed - VideoReDo called this Max GOP length. Wider spacing makes a smaller file at the same quality; closer spacing makes seeking finer and re-cutting the result quicker. Automatic uses 5 seconds for HEVC and 1 second when cropping.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="442"/>
+        <location filename="../ui/profile_manager_dialog.py" line="448"/>
         <source>Audio:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="446"/>
+        <location filename="../ui/profile_manager_dialog.py" line="452"/>
         <source>AAC bitrate:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="420"/>
-        <location filename="../ui/profile_manager_dialog.py" line="430"/>
-        <location filename="../ui/profile_manager_dialog.py" line="447"/>
+        <location filename="../ui/profile_manager_dialog.py" line="426"/>
+        <location filename="../ui/profile_manager_dialog.py" line="436"/>
+        <location filename="../ui/profile_manager_dialog.py" line="453"/>
         <source>Automatic</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="364"/>
+        <location filename="../ui/profile_manager_dialog.py" line="370"/>
         <source>Video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="365"/>
+        <location filename="../ui/profile_manager_dialog.py" line="371"/>
         <source>Picture</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="366"/>
+        <location filename="../ui/profile_manager_dialog.py" line="372"/>
         <source>Audio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="367"/>
+        <location filename="../ui/profile_manager_dialog.py" line="373"/>
         <source>Saving</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="408"/>
+        <location filename="../ui/profile_manager_dialog.py" line="414"/>
         <source>Encoder speed:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="413"/>
+        <location filename="../ui/profile_manager_dialog.py" line="419"/>
         <source>Used only when the video is re-encoded (HEVC, cropping or resizing). Slower presets give better quality for the same size, at the cost of time.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="418"/>
+        <location filename="../ui/profile_manager_dialog.py" line="424"/>
         <source>Quality (CRF):</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="423"/>
+        <location filename="../ui/profile_manager_dialog.py" line="429"/>
         <source>Used only when the video is re-encoded. A lower CRF means better quality and a bigger file; Automatic picks a sensible value for the codec, which is what Snipwright has always used.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="428"/>
+        <location filename="../ui/profile_manager_dialog.py" line="434"/>
         <source>Keyframes every:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="431"/>
+        <location filename="../ui/profile_manager_dialog.py" line="437"/>
         <source> seconds</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="449"/>
+        <location filename="../ui/profile_manager_dialog.py" line="455"/>
         <source>%d kbps</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="452"/>
+        <location filename="../ui/profile_manager_dialog.py" line="458"/>
         <source>The bitrate used whenever the audio is encoded to AAC - either because Audio is set to AAC, or because surround is being downmixed.&lt;br&gt;&lt;br&gt;Automatic lets ffmpeg choose, which works out at around 128 kbps. That is thin for a surround track downmixed from a Blu-ray; 256 kbps or more suits those better.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="459"/>
+        <location filename="../ui/profile_manager_dialog.py" line="465"/>
         <source>Surround audio:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="460"/>
+        <location filename="../ui/profile_manager_dialog.py" line="466"/>
         <source>Keep as it is</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="473"/>
+        <location filename="../ui/profile_manager_dialog.py" line="479"/>
         <source>Loudness:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="474"/>
+        <location filename="../ui/profile_manager_dialog.py" line="480"/>
         <source>Leave alone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="475"/>
+        <location filename="../ui/profile_manager_dialog.py" line="481"/>
         <source>Normalise (EBU R128)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="476"/>
+        <location filename="../ui/profile_manager_dialog.py" line="482"/>
         <source>Compress dynamic range</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="477"/>
+        <location filename="../ui/profile_manager_dialog.py" line="483"/>
         <source>Change level</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="480"/>
+        <location filename="../ui/profile_manager_dialog.py" line="486"/>
         <source>&lt;b&gt;Normalise&lt;/b&gt; brings the whole programme to a set loudness, the way broadcasters do. -23 LUFS is the broadcast standard; -16 suits headphones and quiet rooms.&lt;br&gt;&lt;br&gt;&lt;b&gt;Compress dynamic range&lt;/b&gt; lifts quiet dialogue without the loud moments becoming painful - useful for drama mixed very quietly.&lt;br&gt;&lt;br&gt;&lt;b&gt;Change level&lt;/b&gt; applies a plain gain, up or down.&lt;br&gt;&lt;br&gt;Any of these re-encodes the audio; leaving it alone keeps the lossless copy.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="492"/>
+        <location filename="../ui/profile_manager_dialog.py" line="498"/>
         <source>Target:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="507"/>
+        <location filename="../ui/profile_manager_dialog.py" line="513"/>
         <source>Audio delay:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="510"/>
+        <location filename="../ui/profile_manager_dialog.py" line="516"/>
         <source> ms</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="513"/>
+        <location filename="../ui/profile_manager_dialog.py" line="519"/>
         <source>Shifts the sound relative to the picture, for a recording that arrived out of sync.&lt;br&gt;&lt;br&gt;Use a positive value when the sound is early, negative when it lags. The audio is still copied losslessly - only its timing changes.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="520"/>
+        <location filename="../ui/profile_manager_dialog.py" line="526"/>
         <source>Display aspect:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="523"/>
+        <location filename="../ui/profile_manager_dialog.py" line="529"/>
         <source>Applied losslessly: 4:3 or 16:9 is stamped into the video&apos;s aspect signalling without re-encoding, so a wrongly-flagged recording plays at the right shape. Source leaves it untouched.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="528"/>
+        <location filename="../ui/profile_manager_dialog.py" line="534"/>
         <source>Cropping:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="531"/>
+        <location filename="../ui/profile_manager_dialog.py" line="537"/>
         <source>Removes black bars, but re-encodes the video (slower, not lossless). Auto-detect finds the bars per file; Fixed pixels uses the amounts below.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="575"/>
+        <location filename="../ui/profile_manager_dialog.py" line="581"/>
         <source>Crop pixels:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="572"/>
+        <location filename="../ui/profile_manager_dialog.py" line="578"/>
         <source>Preview…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="580"/>
+        <location filename="../ui/profile_manager_dialog.py" line="586"/>
         <source>Resolution:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="581"/>
+        <location filename="../ui/profile_manager_dialog.py" line="587"/>
         <source>Same as source</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="584"/>
+        <location filename="../ui/profile_manager_dialog.py" line="590"/>
         <source>Custom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="586"/>
+        <location filename="../ui/profile_manager_dialog.py" line="592"/>
         <source>Scales the picture to fit inside this size, up or down, keeping its shape - a widescreen film asked for 1280x720 comes out 1280x720 or a little shorter, never stretched.&lt;br&gt;&lt;br&gt;Resizing re-encodes the video (slower, not lossless). An interlaced recording is deinterlaced at the same time, because scaling would blend its fields together. Enlarging cannot add detail that was never there.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="614"/>
+        <location filename="../ui/profile_manager_dialog.py" line="620"/>
         <source>Custom size:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="634"/>
+        <location filename="../ui/profile_manager_dialog.py" line="640"/>
         <source>Default directory:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="623"/>
-        <location filename="../ui/profile_manager_dialog.py" line="625"/>
+        <location filename="../ui/profile_manager_dialog.py" line="629"/>
+        <location filename="../ui/profile_manager_dialog.py" line="631"/>
         <source>(use the export folder)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="627"/>
+        <location filename="../ui/profile_manager_dialog.py" line="633"/>
         <source>Choose…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="629"/>
+        <location filename="../ui/profile_manager_dialog.py" line="635"/>
         <source>Clear</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="638"/>
+        <location filename="../ui/profile_manager_dialog.py" line="644"/>
         <source>Anything that re-encodes the video (HEVC, cropping or resizing) is slower and not lossless. Hover over a setting for details.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="758"/>
+        <location filename="../ui/profile_manager_dialog.py" line="764"/>
         <source> LUFS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="763"/>
+        <location filename="../ui/profile_manager_dialog.py" line="769"/>
         <source> dB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="846"/>
+        <location filename="../ui/profile_manager_dialog.py" line="852"/>
         <source>A CRF below 18 gives very large files for little visible gain.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="851"/>
+        <location filename="../ui/profile_manager_dialog.py" line="857"/>
         <source>A CRF above 30 is likely to show visible compression artefacts.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="856"/>
+        <location filename="../ui/profile_manager_dialog.py" line="862"/>
         <source>%s
 
 Use it anyway?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="713"/>
+        <location filename="../ui/profile_manager_dialog.py" line="719"/>
         <source>Set cropping to Auto-detect or Fixed to preview.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="461"/>
+        <location filename="../ui/profile_manager_dialog.py" line="467"/>
         <source>Downmix to stereo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="465"/>
+        <location filename="../ui/profile_manager_dialog.py" line="471"/>
         <source>A 5.1 broadcast mix played through two speakers often has very quiet dialogue, because the centre channel carrying it isn&apos;t there. Downmixing to stereo puts the dialogue back into both speakers.&lt;br&gt;&lt;br&gt;Only tracks with more than two channels are affected, and those are re-encoded; everything else is copied untouched.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="718"/>
+        <location filename="../ui/profile_manager_dialog.py" line="724"/>
         <source>Open a recording first to preview the crop.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="832"/>
+        <location filename="../ui/profile_manager_dialog.py" line="838"/>
         <source>Choose default output folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="840"/>
+        <location filename="../ui/profile_manager_dialog.py" line="846"/>
         <source>Please give the profile a name.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4899,110 +4875,110 @@ Use it anyway?</source>
     <message>
         <location filename="../addons/output_profiles.py" line="24"/>
         <location filename="../addons/output_profiles.py" line="212"/>
-        <location filename="../addons/output_profiles.py" line="337"/>
-        <location filename="../ui/profile_manager_dialog.py" line="70"/>
+        <location filename="../addons/output_profiles.py" line="348"/>
+        <location filename="../ui/profile_manager_dialog.py" line="71"/>
         <source>Match Source</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../addons/output_profiles.py" line="25"/>
-        <location filename="../addons/output_profiles.py" line="339"/>
-        <location filename="../ui/profile_manager_dialog.py" line="71"/>
+        <location filename="../addons/output_profiles.py" line="350"/>
+        <location filename="../ui/profile_manager_dialog.py" line="72"/>
         <source>Matroska MKV</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="75"/>
+        <location filename="../ui/profile_manager_dialog.py" line="76"/>
         <source>Copy (lossless)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../addons/output_profiles.py" line="211"/>
-        <location filename="../ui/profile_manager_dialog.py" line="76"/>
+        <location filename="../ui/profile_manager_dialog.py" line="77"/>
         <source>HEVC (re-encode)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="79"/>
+        <location filename="../ui/profile_manager_dialog.py" line="80"/>
         <source>Smart copy (lossless)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="80"/>
+        <location filename="../ui/profile_manager_dialog.py" line="81"/>
         <source>Re-encode to AAC</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="81"/>
+        <location filename="../ui/profile_manager_dialog.py" line="82"/>
         <source>No audio (silent)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="84"/>
+        <location filename="../ui/profile_manager_dialog.py" line="85"/>
         <source>Source</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="91"/>
+        <location filename="../ui/profile_manager_dialog.py" line="92"/>
         <source>Slower (best quality)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="92"/>
+        <location filename="../ui/profile_manager_dialog.py" line="93"/>
         <source>Slow</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="93"/>
+        <location filename="../ui/profile_manager_dialog.py" line="94"/>
         <source>Default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="94"/>
+        <location filename="../ui/profile_manager_dialog.py" line="95"/>
         <source>Fast</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="95"/>
+        <location filename="../ui/profile_manager_dialog.py" line="96"/>
         <source>Fastest (lowest quality)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="99"/>
+        <location filename="../ui/profile_manager_dialog.py" line="100"/>
         <source>None (lossless)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="100"/>
+        <location filename="../ui/profile_manager_dialog.py" line="101"/>
         <source>Auto-detect bars</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="101"/>
+        <location filename="../ui/profile_manager_dialog.py" line="102"/>
         <source>Fixed pixels</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="178"/>
-        <location filename="../ui/profile_manager_dialog.py" line="552"/>
+        <location filename="../ui/profile_manager_dialog.py" line="179"/>
+        <location filename="../ui/profile_manager_dialog.py" line="558"/>
         <source>Top</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="179"/>
-        <location filename="../ui/profile_manager_dialog.py" line="553"/>
+        <location filename="../ui/profile_manager_dialog.py" line="180"/>
+        <location filename="../ui/profile_manager_dialog.py" line="559"/>
         <source>Bottom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="180"/>
-        <location filename="../ui/profile_manager_dialog.py" line="554"/>
+        <location filename="../ui/profile_manager_dialog.py" line="181"/>
+        <location filename="../ui/profile_manager_dialog.py" line="560"/>
         <source>Left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="181"/>
-        <location filename="../ui/profile_manager_dialog.py" line="555"/>
+        <location filename="../ui/profile_manager_dialog.py" line="182"/>
+        <location filename="../ui/profile_manager_dialog.py" line="561"/>
         <source>Right</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5015,198 +4991,208 @@ Use it anyway?</source>
 <context>
     <name>ProfileManagerDialog</name>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="904"/>
+        <location filename="../ui/profile_manager_dialog.py" line="910"/>
         <source>Manage Output Profiles</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="916"/>
+        <location filename="../ui/profile_manager_dialog.py" line="922"/>
         <source>On</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="916"/>
+        <location filename="../ui/profile_manager_dialog.py" line="922"/>
         <source>Fav</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="916"/>
+        <location filename="../ui/profile_manager_dialog.py" line="922"/>
         <source>Profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="917"/>
+        <location filename="../ui/profile_manager_dialog.py" line="923"/>
         <source>Codec</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="917"/>
+        <location filename="../ui/profile_manager_dialog.py" line="923"/>
         <source>Container</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="917"/>
+        <location filename="../ui/profile_manager_dialog.py" line="923"/>
         <source>Output Mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="935"/>
+        <location filename="../ui/profile_manager_dialog.py" line="941"/>
         <source>Add…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="936"/>
+        <location filename="../ui/profile_manager_dialog.py" line="942"/>
         <source>Edit…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="937"/>
+        <location filename="../ui/profile_manager_dialog.py" line="943"/>
         <source>Duplicate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="938"/>
+        <location filename="../ui/profile_manager_dialog.py" line="944"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="939"/>
+        <location filename="../ui/profile_manager_dialog.py" line="945"/>
         <source>Move Up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="940"/>
+        <location filename="../ui/profile_manager_dialog.py" line="946"/>
         <source>Move Down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="947"/>
+        <location filename="../ui/profile_manager_dialog.py" line="953"/>
         <source>Export…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="948"/>
+        <location filename="../ui/profile_manager_dialog.py" line="954"/>
         <source>Save your own profiles to a file, as a backup or to take to another computer.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="950"/>
+        <location filename="../ui/profile_manager_dialog.py" line="956"/>
         <source>Import…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="951"/>
+        <location filename="../ui/profile_manager_dialog.py" line="957"/>
         <source>Add the profiles in a file exported from Snipwright to this list.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1039"/>
-        <location filename="../ui/profile_manager_dialog.py" line="1083"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1031"/>
+        <source>New profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/profile_manager_dialog.py" line="1045"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1089"/>
         <source>Built-in profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1041"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1047"/>
         <source>“%s” is a built-in profile and can&apos;t be edited here.  Use Duplicate to make your own editable copy.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1084"/>
-        <source>“%s” is a built-in profile and can&apos;t be deleted.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1089"/>
-        <source>Delete Profile</source>
+        <location filename="../ui/profile_manager_dialog.py" line="1076"/>
+        <source>%s copy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../ui/profile_manager_dialog.py" line="1090"/>
+        <source>“%s” is a built-in profile and can&apos;t be deleted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/profile_manager_dialog.py" line="1095"/>
+        <source>Delete Profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/profile_manager_dialog.py" line="1096"/>
         <source>Delete the profile “%s”?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1120"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1126"/>
         <source>Export Profiles</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1125"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1131"/>
         <source>There is nothing to export yet. The built-in profiles are not exported, because every copy of Snipwright has them.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1132"/>
-        <location filename="../ui/profile_manager_dialog.py" line="1166"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1138"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1172"/>
         <source>Snipwright profiles (*.json);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1140"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1146"/>
         <source>“%s” already exists. Replace it?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1150"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1156"/>
         <source>Could not save the profiles:
 
 %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1154"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1160"/>
         <source>Exported to %s:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1163"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1169"/>
         <source>Import Profiles</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1174"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1180"/>
         <source>Could not read the file:
 
 %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1179"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1185"/>
         <source>“%s” is not a Snipwright profiles file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1195"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1201"/>
         <source>Added - press Save to keep them:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1197"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1203"/>
         <source>No profiles were added.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1200"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1206"/>
         <source>Given a new name, because the list already has a different profile with that name:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1205"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1211"/>
         <source>Already in the list:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1208"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1214"/>
         <source>Default directory cleared, because the folder is not on this computer:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1212"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1218"/>
         <source>Left out, because Snipwright cannot use their settings:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/profile_manager_dialog.py" line="1214"/>
+        <location filename="../ui/profile_manager_dialog.py" line="1220"/>
         <source>(no name)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5465,6 +5451,381 @@ Use it anyway?</source>
     </message>
 </context>
 <context>
+    <name>ProjectActions</name>
+    <message>
+        <location filename="../ui/main_project.py" line="82"/>
+        <source>Unsaved changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="87"/>
+        <source>You have unsaved changes to the scene list.
+
+Save them as a project before continuing?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="129"/>
+        <location filename="../ui/main_project.py" line="150"/>
+        <location filename="../ui/main_project.py" line="160"/>
+        <source>Import Project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="135"/>
+        <source>Projects and cut lists (*.swproj *.vprj *.VPrj *.VPRJ *.edl *.EDL);;Snipwright Project (*.swproj);;VideoReDo Project (*.vprj *.VPrj *.VPRJ);;EDL cut list (*.edl *.EDL);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="148"/>
+        <location filename="../ui/main_project.py" line="518"/>
+        <location filename="../ui/main_project.py" line="596"/>
+        <source>Import EDL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="181"/>
+        <source>This project file could not be read:
+
+%s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="191"/>
+        <location filename="../ui/main_project.py" line="553"/>
+        <source>Locate video file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="193"/>
+        <source>There was a problem opening the video file associated with this project.
+The original file may not exist or may be mapped to a different drive or folder.
+
+Original file: %s
+
+Do you wish to manually search for the file?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="218"/>
+        <source>Locate video for project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="248"/>
+        <source>Project loaded: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="306"/>
+        <source>Open a video first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="312"/>
+        <source>No scenes marked to keep. Mark at least one scene before saving a project.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="336"/>
+        <source>The project could not be saved:
+
+%s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="343"/>
+        <location filename="../ui/main_project.py" line="386"/>
+        <source>Project saved: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="405"/>
+        <location filename="../ui/main_project.py" line="410"/>
+        <source>Save Project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="418"/>
+        <location filename="../ui/main_project.py" line="450"/>
+        <location filename="../ui/main_project.py" line="495"/>
+        <location filename="../ui/main_project.py" line="496"/>
+        <source>Save Project As</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="433"/>
+        <source>Snipwright Project (*.swproj)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="434"/>
+        <source>VideoReDo Project (*.vprj)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="435"/>
+        <source>EDL cut list (*.edl)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="532"/>
+        <source>This EDL could not be read:
+
+%s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="540"/>
+        <source>This EDL contains no cut regions, so there is nothing to apply.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="555"/>
+        <source>An EDL contains only a cut list, not a video.
+It has to be applied to a recording that is already open.
+
+EDL: %s
+
+Do you wish to select the video it applies to?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="576"/>
+        <source>Locate video for EDL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="610"/>
+        <source>This EDL runs %(over)s seconds past the end of the video.
+
+It was probably made from a different recording. Apply it anyway?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="626"/>
+        <source>This EDL could not be applied:
+
+%s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="634"/>
+        <source>This EDL removes the whole recording, so there would be nothing left to keep.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="650"/>
+        <source>EDL loaded: %(name)s - %(cuts)d cut regions to %(last).1fs of a %(duration).1fs video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="671"/>
+        <source>An EDL stores cut times only, so the marker in this project will not be saved.
+
+Continue?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="675"/>
+        <source>An EDL stores cut times only, so the %(count)d markers in this project will not be saved.
+
+Continue?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="694"/>
+        <source>The EDL could not be written:
+
+%s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_project.py" line="699"/>
+        <source>EDL saved: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>QuickStreamFixActions</name>
+    <message>
+        <location filename="../ui/main_qsf.py" line="270"/>
+        <source>Quick Stream Fix on open (remuxing)…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="271"/>
+        <location filename="../ui/main_qsf.py" line="446"/>
+        <location filename="../ui/main_qsf.py" line="597"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="276"/>
+        <source>Opening</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="294"/>
+        <location filename="../ui/main_qsf.py" line="372"/>
+        <location filename="../ui/main_qsf.py" line="383"/>
+        <location filename="../ui/main_qsf.py" line="451"/>
+        <location filename="../ui/main_qsf.py" line="470"/>
+        <location filename="../ui/main_qsf.py" line="579"/>
+        <location filename="../ui/main_qsf.py" line="602"/>
+        <location filename="../ui/main_qsf.py" line="720"/>
+        <source>Quick Stream Fix</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="306"/>
+        <source>Quick Stream Fix on open failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="307"/>
+        <source>%s
+
+Opening the original file instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="337"/>
+        <source>Already Quick Stream Fixed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="338"/>
+        <source>This file appears to have already been processed by Quick Stream Fix.
+
+Run Quick Stream Fix on it again anyway?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="373"/>
+        <source>Open a video first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="385"/>
+        <source>How would you like to run Quick Stream Fix?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="387"/>
+        <source>Repair and reload: repair to temporary storage and reload it now, carrying your current scene markers across (recommended when editing).
+
+Repair and save a copy: write a permanently-fixed copy to a location you choose, without changing what&apos;s currently open.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="394"/>
+        <source>Repair and reload</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="395"/>
+        <source>Repair and save a copy…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="445"/>
+        <location filename="../ui/main_qsf.py" line="596"/>
+        <source>Repairing stream (remuxing)…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="472"/>
+        <location filename="../ui/main_qsf.py" line="723"/>
+        <source>Re-indexing repaired stream…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="512"/>
+        <source>Stream repaired and reloaded - check your scene markers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="517"/>
+        <location filename="../ui/main_qsf.py" line="780"/>
+        <source>Stream repaired</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="518"/>
+        <source>The stream has been repaired and reloaded.
+
+Your scene markers have been carried over, but the repair can shift them slightly. Please check each scene (double-click a scene to jump to its start) and adjust if needed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="526"/>
+        <source>Stream repaired and reloaded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="537"/>
+        <location filename="../ui/main_qsf.py" line="634"/>
+        <source>Quick Stream Fix failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="568"/>
+        <source>Quick Stream Fix - Save As</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="580"/>
+        <source>%s is the recording being repaired, so the copy cannot be saved over it. Choose another name or folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="625"/>
+        <source>Quick Stream Fix complete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="626"/>
+        <source>Saved:
+%s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="695"/>
+        <source>Repairing the stream (Quick Stream Fix)…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="701"/>
+        <source>Repairing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="774"/>
+        <source>Stream repaired and reloaded - check your scene markers, then Save Video.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="781"/>
+        <source>The stream has been repaired and reloaded.
+
+Your scene markers have been carried over, but the repair can shift them slightly. Please check each scene (double-click a scene to jump to its start) and adjust if needed, then click Save Video when you&apos;re happy.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="796"/>
+        <source>Repair failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/main_qsf.py" line="797"/>
+        <source>The stream could not be repaired automatically:
+
+%s</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ReferenceFramePanel</name>
     <message>
         <location filename="../ui/reference_frame.py" line="204"/>
@@ -5530,27 +5891,63 @@ Use it anyway?</source>
 <context>
     <name>Renamer</name>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="94"/>
-        <source>Show (Year) / Season 02 / Episode</source>
+        <location filename="../ui/renamer_dialog.py" line="75"/>
+        <source>Pattern codes:
+
+  %N        series name
+  %NY       series name with year, e.g. Castle (2009)
+  %Y        year the series started
+  %S / %SZ  season  /  season zero-padded (05)
+  %E / %EZ  episode /  episode zero-padded (07)
+  %T        episode title
+  %TMDBID   TMDB id
+
+Multi-episode files join the episode numbers with a dash, so two
+episodes give e.g. S05E11-12.  The original file extension is kept.
+
+A  /  in the pattern makes a folder, so the folder padding is just
+another code: &apos;Season %S&apos; gives an unpadded folder while &apos;S%SZE%EZ&apos;
+gives padded files - the usual Kodi/Jellyfin layout.  Pick a ready-made
+layout from the Preset list, or type your own and it becomes &apos;Custom&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../ui/renamer_dialog.py" line="95"/>
-        <source>Show (Year) / Season 2 / Episode</source>
+        <source>Show (Year) / Season 02 / Episode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../ui/renamer_dialog.py" line="96"/>
+        <source>Show (Year) / Season 2 / Episode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/renamer_dialog.py" line="97"/>
         <source>Flat - no folders</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/film_renamer_dialog.py" line="70"/>
-        <source>Film (Year) in its own folder</source>
+        <location filename="../ui/film_renamer_dialog.py" line="57"/>
+        <source>Pattern codes:
+
+  %N        film title
+  %NY       title with year, e.g. The Matrix (1999)
+  %Y        release year
+  %TMDBID   TMDB id
+
+A  /  in the pattern makes a folder, so &apos;%N (%Y)/%N (%Y)&apos; puts each film
+in its own  Title (Year)/  folder - the Plex/Jellyfin layout.  Pick a
+ready-made layout from the Preset list, or type your own and it becomes
+&apos;Custom&apos;.  The original file extension is kept.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../ui/film_renamer_dialog.py" line="71"/>
+        <source>Film (Year) in its own folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/film_renamer_dialog.py" line="72"/>
         <source>Flat - Film (Year)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5558,412 +5955,432 @@ Use it anyway?</source>
 <context>
     <name>RenamerDialog</name>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="210"/>
+        <location filename="../ui/renamer_dialog.py" line="211"/>
         <source>no S/E — double-click to set it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="212"/>
+        <location filename="../ui/renamer_dialog.py" line="213"/>
         <source>no TMDB match — double-click to choose</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="214"/>
+        <location filename="../ui/renamer_dialog.py" line="215"/>
         <source>episode not on TMDB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="215"/>
+        <location filename="../ui/renamer_dialog.py" line="216"/>
         <source>season not on TMDB — double-click to set it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="341"/>
-        <location filename="../ui/renamer_dialog.py" line="784"/>
-        <location filename="../ui/renamer_dialog.py" line="870"/>
-        <location filename="../ui/renamer_dialog.py" line="928"/>
-        <location filename="../ui/renamer_dialog.py" line="1025"/>
-        <location filename="../ui/renamer_dialog.py" line="1139"/>
-        <location filename="../ui/renamer_dialog.py" line="1165"/>
-        <location filename="../ui/renamer_dialog.py" line="1270"/>
-        <location filename="../ui/renamer_dialog.py" line="1308"/>
-        <location filename="../ui/renamer_dialog.py" line="1317"/>
-        <location filename="../ui/renamer_dialog.py" line="1337"/>
-        <location filename="../ui/renamer_dialog.py" line="1353"/>
-        <location filename="../ui/renamer_dialog.py" line="1360"/>
-        <location filename="../ui/renamer_dialog.py" line="1454"/>
-        <location filename="../ui/renamer_dialog.py" line="1484"/>
-        <location filename="../ui/renamer_dialog.py" line="1489"/>
+        <location filename="../ui/renamer_dialog.py" line="342"/>
+        <location filename="../ui/renamer_dialog.py" line="787"/>
+        <location filename="../ui/renamer_dialog.py" line="873"/>
+        <location filename="../ui/renamer_dialog.py" line="931"/>
+        <location filename="../ui/renamer_dialog.py" line="1028"/>
+        <location filename="../ui/renamer_dialog.py" line="1142"/>
+        <location filename="../ui/renamer_dialog.py" line="1168"/>
+        <location filename="../ui/renamer_dialog.py" line="1273"/>
+        <location filename="../ui/renamer_dialog.py" line="1311"/>
+        <location filename="../ui/renamer_dialog.py" line="1320"/>
+        <location filename="../ui/renamer_dialog.py" line="1340"/>
+        <location filename="../ui/renamer_dialog.py" line="1356"/>
+        <location filename="../ui/renamer_dialog.py" line="1363"/>
+        <location filename="../ui/renamer_dialog.py" line="1457"/>
+        <location filename="../ui/renamer_dialog.py" line="1487"/>
+        <location filename="../ui/renamer_dialog.py" line="1492"/>
         <source>TV Renamer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="348"/>
+        <location filename="../ui/renamer_dialog.py" line="349"/>
         <source>Source</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="350"/>
+        <location filename="../ui/renamer_dialog.py" line="351"/>
         <source>Choose Folder…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="352"/>
+        <location filename="../ui/renamer_dialog.py" line="353"/>
         <source>Add Files…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="354"/>
+        <location filename="../ui/renamer_dialog.py" line="355"/>
         <source>Refresh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="355"/>
+        <location filename="../ui/renamer_dialog.py" line="356"/>
         <source>Re-scan the current folder for new files</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="358"/>
-        <location filename="../ui/renamer_dialog.py" line="834"/>
+        <location filename="../ui/renamer_dialog.py" line="359"/>
+        <location filename="../ui/renamer_dialog.py" line="837"/>
         <source>No files chosen.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="359"/>
+        <location filename="../ui/renamer_dialog.py" line="360"/>
         <source>Load last folder on open</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="361"/>
+        <location filename="../ui/renamer_dialog.py" line="362"/>
         <source>When ticked, the renamer opens straight into the folder you used last.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="377"/>
+        <location filename="../ui/renamer_dialog.py" line="378"/>
         <source>Series (used when auto-match is off)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="380"/>
+        <location filename="../ui/renamer_dialog.py" line="381"/>
         <source>Series name to search for</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="382"/>
+        <location filename="../ui/renamer_dialog.py" line="383"/>
         <source>Search TMDB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="398"/>
+        <location filename="../ui/renamer_dialog.py" line="399"/>
         <source>Preset:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="402"/>
+        <location filename="../ui/renamer_dialog.py" line="403"/>
         <source>Save…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="404"/>
+        <location filename="../ui/renamer_dialog.py" line="405"/>
         <source>Save the current pattern as a named preset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="408"/>
+        <location filename="../ui/renamer_dialog.py" line="409"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="409"/>
+        <location filename="../ui/renamer_dialog.py" line="410"/>
         <source>Delete the selected saved preset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="416"/>
+        <location filename="../ui/renamer_dialog.py" line="417"/>
         <source>Pattern:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="423"/>
+        <location filename="../ui/renamer_dialog.py" line="424"/>
         <source>Codes…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="425"/>
+        <location filename="../ui/renamer_dialog.py" line="426"/>
         <source>Pattern codes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="428"/>
+        <location filename="../ui/renamer_dialog.py" line="430"/>
         <source>Match TV Shows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="447"/>
+        <location filename="../ui/renamer_dialog.py" line="449"/>
         <source>Destination:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="451"/>
+        <location filename="../ui/renamer_dialog.py" line="453"/>
         <source>Choose…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="453"/>
+        <location filename="../ui/renamer_dialog.py" line="455"/>
         <source>Clear</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="468"/>
+        <location filename="../ui/renamer_dialog.py" line="470"/>
         <source>Overwrite files that already exist at the destination</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="476"/>
+        <location filename="../ui/renamer_dialog.py" line="478"/>
         <source>Set the title inside .mkv files to the new name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="479"/>
+        <location filename="../ui/renamer_dialog.py" line="481"/>
         <source>Players show this title instead of the series name from the broadcast guide. The broadcaster&apos;s own episode number is also taken off the end of the description. .mp4 files are left as they are.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="489"/>
+        <location filename="../ui/renamer_dialog.py" line="491"/>
         <source>Auto-match every show in one pass  (double-click a row to change its show)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="501"/>
+        <location filename="../ui/renamer_dialog.py" line="503"/>
         <source>Current name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="501"/>
+        <location filename="../ui/renamer_dialog.py" line="503"/>
         <source>New name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="501"/>
+        <location filename="../ui/renamer_dialog.py" line="503"/>
         <source>Status</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="515"/>
+        <location filename="../ui/renamer_dialog.py" line="517"/>
         <source>Process Ticked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="518"/>
+        <location filename="../ui/renamer_dialog.py" line="520"/>
         <source>Clear Completed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="521"/>
+        <location filename="../ui/renamer_dialog.py" line="523"/>
         <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="641"/>
+        <location filename="../ui/renamer_dialog.py" line="643"/>
         <source>Custom…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="663"/>
-        <location filename="../ui/renamer_dialog.py" line="667"/>
+        <location filename="../ui/renamer_dialog.py" line="665"/>
+        <location filename="../ui/renamer_dialog.py" line="669"/>
         <source>Save preset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="663"/>
+        <location filename="../ui/renamer_dialog.py" line="665"/>
         <source>There&apos;s no pattern to save.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="667"/>
+        <location filename="../ui/renamer_dialog.py" line="669"/>
         <source>Name for this preset:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="697"/>
+        <location filename="../ui/renamer_dialog.py" line="699"/>
         <source>Delete preset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="698"/>
+        <location filename="../ui/renamer_dialog.py" line="700"/>
         <source>Delete the preset &apos;%s&apos;?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="727"/>
+        <location filename="../ui/renamer_dialog.py" line="729"/>
         <source>e.g.   %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="749"/>
+        <location filename="../ui/renamer_dialog.py" line="735"/>
+        <source>Next to the source files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/renamer_dialog.py" line="752"/>
         <source>Choose destination library folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="785"/>
+        <location filename="../ui/renamer_dialog.py" line="788"/>
         <source>No TMDB API key set. Add one in Settings (the TMDB API key field on the General page), then try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="829"/>
+        <location filename="../ui/renamer_dialog.py" line="832"/>
         <source>%d file(s) loaded.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="847"/>
+        <location filename="../ui/renamer_dialog.py" line="850"/>
         <source>Choose folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="870"/>
+        <location filename="../ui/renamer_dialog.py" line="873"/>
         <source>No video files found in that folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="933"/>
+        <location filename="../ui/renamer_dialog.py" line="907"/>
+        <source>Add files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/renamer_dialog.py" line="936"/>
         <source>(no matches)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="963"/>
+        <location filename="../ui/renamer_dialog.py" line="966"/>
         <source>Choose the right show</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="969"/>
+        <location filename="../ui/renamer_dialog.py" line="972"/>
         <source>Search</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="980"/>
-        <location filename="../ui/renamer_dialog.py" line="1090"/>
+        <location filename="../ui/renamer_dialog.py" line="983"/>
+        <location filename="../ui/renamer_dialog.py" line="1093"/>
         <source>Season:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="986"/>
+        <location filename="../ui/renamer_dialog.py" line="989"/>
         <source>Episode(s):</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="990"/>
+        <location filename="../ui/renamer_dialog.py" line="993"/>
         <source>e.g. 11  or  11-12</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="995"/>
+        <location filename="../ui/renamer_dialog.py" line="998"/>
         <source>Set the season and episode here if they aren&apos;t in the file name.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1001"/>
+        <location filename="../ui/renamer_dialog.py" line="1004"/>
         <source>Use This Show</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1003"/>
-        <location filename="../ui/renamer_dialog.py" line="1106"/>
+        <location filename="../ui/renamer_dialog.py" line="1006"/>
+        <location filename="../ui/renamer_dialog.py" line="1109"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1032"/>
+        <location filename="../ui/renamer_dialog.py" line="1035"/>
         <source>%s (%s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1078"/>
+        <location filename="../ui/renamer_dialog.py" line="1081"/>
         <source>Pick episode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1085"/>
+        <location filename="../ui/renamer_dialog.py" line="1088"/>
         <source>Change show…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1099"/>
+        <location filename="../ui/renamer_dialog.py" line="1102"/>
         <source>Pick the episode (Ctrl-click for a two-parter).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1104"/>
+        <location filename="../ui/renamer_dialog.py" line="1107"/>
         <source>Select episode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1176"/>
+        <location filename="../ui/renamer_dialog.py" line="1179"/>
         <source>Specials</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1177"/>
+        <location filename="../ui/renamer_dialog.py" line="1180"/>
         <source>Season %d</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1297"/>
+        <location filename="../ui/renamer_dialog.py" line="1300"/>
         <source>Done</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1301"/>
+        <location filename="../ui/renamer_dialog.py" line="1304"/>
         <source>not matched yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1303"/>
+        <location filename="../ui/renamer_dialog.py" line="1306"/>
         <source>Rename Not Required</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1304"/>
+        <location filename="../ui/renamer_dialog.py" line="1307"/>
         <source>Ready</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1308"/>
+        <location filename="../ui/renamer_dialog.py" line="1311"/>
         <source>Choose some files first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1317"/>
+        <location filename="../ui/renamer_dialog.py" line="1320"/>
         <source>Everything in the list is done already.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1338"/>
+        <location filename="../ui/renamer_dialog.py" line="1330"/>
+        <source>Matching shows on TMDB…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/renamer_dialog.py" line="1341"/>
         <source>Search for and choose a series first, or tick &apos;Auto-match every show in one pass&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1426"/>
+        <location filename="../ui/renamer_dialog.py" line="1429"/>
         <source>%(ready)d ready · %(done)d done · %(total)d total   —   double-click a row to change its show.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1454"/>
+        <location filename="../ui/renamer_dialog.py" line="1457"/>
         <source>Nothing is ticked to rename.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1490"/>
-        <source>Renamed %d file(s).%s%s</source>
+        <location filename="../ui/renamer_dialog.py" line="1463"/>
+        <source>Renaming files…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../ui/renamer_dialog.py" line="1493"/>
+        <source>Renamed %d file(s).%s%s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/renamer_dialog.py" line="1496"/>
         <source>
 Skipped %d (target already exists).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/renamer_dialog.py" line="1495"/>
+        <location filename="../ui/renamer_dialog.py" line="1498"/>
         <source>
 Failed %d.</source>
         <translation type="unfinished"></translation>
@@ -5974,10 +6391,10 @@ Failed %d.</source>
     <message>
         <location filename="../ui/save_video_dialog.py" line="41"/>
         <location filename="../ui/save_video_dialog.py" line="237"/>
-        <location filename="../ui/save_video_dialog.py" line="439"/>
-        <location filename="../ui/save_video_dialog.py" line="442"/>
-        <location filename="../ui/save_video_dialog.py" line="453"/>
-        <location filename="../ui/save_video_dialog.py" line="462"/>
+        <location filename="../ui/save_video_dialog.py" line="440"/>
+        <location filename="../ui/save_video_dialog.py" line="443"/>
+        <location filename="../ui/save_video_dialog.py" line="454"/>
+        <location filename="../ui/save_video_dialog.py" line="463"/>
         <source>Save Video</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6039,7 +6456,7 @@ Failed %d.</source>
     </message>
     <message>
         <location filename="../ui/save_video_dialog.py" line="237"/>
-        <location filename="../ui/save_video_dialog.py" line="439"/>
+        <location filename="../ui/save_video_dialog.py" line="440"/>
         <source>Please choose a profile.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6060,22 +6477,42 @@ Failed %d.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/save_video_dialog.py" line="424"/>
+        <location filename="../ui/save_video_dialog.py" line="417"/>
+        <source>Matroska video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/save_video_dialog.py" line="418"/>
+        <source>MP4 video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/save_video_dialog.py" line="419"/>
+        <source>Transport stream</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/save_video_dialog.py" line="425"/>
         <source>Save Video As</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/save_video_dialog.py" line="442"/>
+        <location filename="../ui/save_video_dialog.py" line="426"/>
+        <source>%s (%s);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/save_video_dialog.py" line="443"/>
         <source>Please choose an output file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/save_video_dialog.py" line="454"/>
+        <location filename="../ui/save_video_dialog.py" line="455"/>
         <source>%s is the recording being saved from, so it cannot be saved over. Choose another name or folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/save_video_dialog.py" line="463"/>
+        <location filename="../ui/save_video_dialog.py" line="464"/>
         <source>%s already exists.
 
 Overwrite it?</source>
@@ -6222,7 +6659,47 @@ Your recordings and projects are not affected. Continue?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../ui/settings_dialog.py" line="175"/>
+        <source>%d bytes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.py" line="179"/>
+        <source>%d cached index</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.py" line="181"/>
+        <source>%d cached indexes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.py" line="183"/>
+        <source>Cleared %(indexes)s (%(size)s).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../ui/settings_dialog.py" line="187"/>
+        <source>%d Quick Stream Fix record</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.py" line="189"/>
+        <source>%d Quick Stream Fix records</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.py" line="190"/>
+        <source>Cleared %(indexes)s (%(size)s) and %(records)s.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.py" line="194"/>
+        <source>The cache is already empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_dialog.py" line="196"/>
         <source>Cache cleared</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6337,6 +6814,11 @@ Your recordings and projects are not affected. Continue?</source>
         <source>Choose background image</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../ui/joiner_dialog.py" line="163"/>
+        <source>Images (*.png *.PNG *.jpg *.JPG *.jpeg *.JPEG *.bmp *.BMP *.gif *.GIF *.webp *.WEBP *.tif *.TIF *.tiff *.TIFF);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ToolsPage</name>
@@ -6348,6 +6830,13 @@ Your recordings and projects are not affected. Continue?</source>
     <message>
         <location filename="../ui/settings_pages/tools.py" line="33"/>
         <source>(path to mkvmerge - install mkvtoolnix; auto-detected if on PATH)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/settings_pages/tools.py" line="34"/>
+        <location filename="../ui/settings_pages/tools.py" line="51"/>
+        <location filename="../ui/settings_pages/tools.py" line="62"/>
+        <source>All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6414,14 +6903,24 @@ Your recordings and projects are not affected. Continue?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/transport_panel.py" line="761"/>
-        <location filename="../ui/transport_panel.py" line="763"/>
-        <source>Back %s</source>
+        <location filename="../ui/transport_panel.py" line="759"/>
+        <source>%d seconds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/transport_panel.py" line="760"/>
+        <source>%d minutes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../ui/transport_panel.py" line="762"/>
         <location filename="../ui/transport_panel.py" line="764"/>
+        <source>Back %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/transport_panel.py" line="763"/>
+        <location filename="../ui/transport_panel.py" line="765"/>
         <source>Forward %s</source>
         <translation type="unfinished"></translation>
     </message>

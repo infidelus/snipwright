@@ -208,6 +208,9 @@ BAR_LEVEL = 24
 # Frames over which a bar must persist to count as a bar rather than a dark
 # scene.  Twenty-one analysis frames is about ten seconds.
 SHAPE_WINDOW = 21
+# The share of the recording the upper of a pair of shape buckets must hold
+# before it counts as part of the programme's size (see shape_regions).
+SHAPE_PAIR_MIN = 0.02
 # Gradient magnitude above which an analysis pixel counts as an edge.
 EDGE_LEVEL = 18
 # Correlation above which two pixels are taken to belong to the same object.
@@ -1188,9 +1191,35 @@ def shape_regions(widths, heights, times, tol=6):
         return [], None
 
     def mode(values):
+        """The programme's size, and its share of the recording.
+
+        The size is the commonest bucket of `tol` units - unless a pair of
+        neighbouring buckets elsewhere holds more between them.  A programme
+        whose size sits on a bucket boundary is otherwise split in two: on
+        Sky Mix, Star Trek: Deep Space Nine measures 119-120 units wide, and
+        on half its episodes the frames fell 30% into the 114 bucket and 31%
+        into the 120 one - so the full-width adverts and closing tail, 38% of
+        the recording, were "the programme" and no break was found at all
+        (fixed in 2.21.1).  The size taken from such a pair is its upper
+        bucket, so the "larger than the programme" test below does not take
+        the programme's own wider frames for a change.
+
+        Only then.  When the commonest bucket is itself one of the winning
+        pair, it stands as before: the first version of this fix always took
+        the upper bucket of the pair, and on itv1-2 - a letterboxed film at
+        72 units high, with 2.3% of frames at 78 - that raised the threshold
+        past two adverts' opening seconds and put two break ends 34 seconds
+        out (corpus run 86t).
+        """
         vals, counts = np.unique((values // tol) * tol, return_counts=True)
-        i = int(np.argmax(counts))
-        return int(vals[i]), counts[i] / n
+        share = dict(zip(vals.tolist(), (counts / n).tolist()))
+        single = max(share, key=share.get)
+        best = max(share, key=lambda v: share[v] + share.get(v + tol, 0.0))
+        if single in (best, best + tol):
+            return int(single), share[single]
+        upper = share.get(best + tol, 0.0)
+        top = best + tol if upper > SHAPE_PAIR_MIN else best
+        return int(top), share[best] + upper
 
     dom_w, share_w = mode(widths)
     dom_h, share_h = mode(heights)

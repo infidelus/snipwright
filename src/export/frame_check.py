@@ -35,6 +35,16 @@ _MOST_SECONDS = 15.0
 _CLOCK_JUMP = 60.0
 # Of one run of lost frames, how many are looked for in the source.
 _SOURCE_SAMPLE = 200
+# How far from half a frame behind the picture before a second field may
+# be, in frames.  Fields are stamped exactly half a frame apart; .mkv's
+# milliseconds move that by a hundredth or so.
+_FIELD_SLACK = 0.05
+# How far a gap may be from making up a misplaced picture exactly, in
+# frames.
+_GAP_SLACK = 0.15
+# How far after a close picture a gap may come to show it was misplaced,
+# not a second field, in seconds.
+_GAP_LOOK = 3.0
 # A stretch taking longer than this to reach and decode, in seconds.
 _SLOW_SEEK = 1.0
 
@@ -184,14 +194,65 @@ def _in_one_pass(path, spans, cancelled):
     return results + [None] * (len(spans) - len(results))
 
 
-def _frame_times(times, kept, frame):
-    """The cut's pictures as frames: on field-coded video (more pictures
-    than frames) the second field of a pair is dropped."""
-    if len(times) <= kept * 1.02:
-        return times
+def _frame_times(times, frame):
+    """The cut's pictures as frames: the second field of a pair is dropped.
+
+    Always, however few pairs there are.  This used to be done only when the
+    cut held 2% more pictures than frames, but BBC One HD sends a programme
+    as whole frames and some of its closing credits as field pairs - 59
+    frames in 48,075 - so the second fields were taken for frames of their
+    own, found not to play 0.02s after the real ones, and reported as six
+    missing frames that were all there (2026-12-23).  Pictures of
+    progressive video are a whole frame apart, so nothing else is touched.
+
+    But a picture close behind another is not always a second field.  At a
+    join the cutter can time the opening second or so of a section a frame
+    early, so its first picture lands on the last one of the section before
+    and a frame's gap follows when the timing comes right again.  On a
+    Legend recording that was taken for three field pairs at three joins,
+    and reported as three missing frames that were all there (2026-12-24).
+    So a close picture is kept when a gap that makes up for it comes after
+    it within _GAP_LOOK seconds, after at least one whole frame and before any
+    other close picture, each gap answering for one picture only.  Field
+    pairs carry no such gap - two fields take one frame's time - and
+    field-coded video has another pair a frame later, so a frame really
+    lost there is not explained away.
+
+    A cut ending part-way through a group of pictures can be timed early in
+    the same way, and there no gap follows: the early timing runs to the
+    end.  On other Legend recordings the last frames of a cut sat a quarter,
+    and four tenths, of a frame behind the one before.  A second field is half a frame
+    behind its first, so a picture much nearer or further than that is not
+    one, gap or none.
+    """
+    close = [i for i in range(1, len(times))
+             if times[i] - times[i - 1] < 0.6 * frame]
+    # Pictures too near or too far behind the one before to be its second
+    # field.
+    off_field = {i for i in close
+                 if abs(times[i] - times[i - 1] - 0.5 * frame)
+                 > _FIELD_SLACK * frame}
+    gaps = [i for i in range(1, len(times))
+            if times[i] - times[i - 1] > (1 + _GAP_SLACK) * frame]
+    kept_close, used = set(), set()
+    for n, i in enumerate(close):
+        # The gap makes up what the close picture took: a picture c of a
+        # frame behind the one before leaves a gap of 2 - c frames.  It
+        # must not follow at once: a lost frame of field-coded video
+        # leaves a second field right before a gap.
+        want = (2 - _GAP_SLACK) * frame - (times[i] - times[i - 1])
+        limit = close[n + 1] if n + 1 < len(close) else len(times)
+        for g in gaps[bisect.bisect_right(gaps, i + 1):]:
+            if g > limit or times[g] - times[i] > _GAP_LOOK:
+                break
+            if g not in used and times[g] - times[g - 1] >= want:
+                kept_close.add(i)
+                used.add(g)
+                break
     out = []
-    for t in times:
-        if out and t - out[-1] < 0.6 * frame:
+    for i, t in enumerate(times):
+        if out and t - out[-1] < 0.6 * frame and i not in kept_close \
+                and i not in off_field:
             continue
         out.append(t)
     return out
@@ -232,6 +293,35 @@ def _source_plays(source_path, index, frames, frame, cancelled):
     good = sum(_near(shown, int(index.pts[f]) * tick, _NEAR * frame)
                is not None for f in sample)
     return round(good * len(frames) / len(sample))
+
+
+def _without_unplayable_leading(cut_path, times, keys, fps, cancelled):
+    """The cut's picture times less any before its first keyframe that
+    cannot play.
+
+    A cut that begins at a recording's first frame can carry the pictures
+    that follow that keyframe in the file but come before it on screen, and
+    lean on a frame from before the recording began.  Nothing can show them,
+    so they are not frames.  Counted as pictures, they stood in for frames
+    really missing: a test with an older, frame-losing cutter put back lost
+    the last 7 frames of such a cut while it held 7 of these, the count came
+    out even, and the check - which decodes only from keyframes onwards -
+    reported nothing (2026-12-23).  Pictures there that do play (HEVC's
+    decodable leading pictures) stay counted.
+    """
+    leading = [t for t in times if t < keys[0] - 0.001]
+    if not leading:
+        return times
+    shown = _played(cut_path, keys[0], keys[0], cancelled)
+    if shown is None:
+        return times
+    dead = {t for t in leading
+            if _near(shown, t, _NEAR / float(fps)) is None}
+    if not dead:
+        return times
+    logger.info("Frame check: %d picture(s) before the cut's first keyframe "
+                "cannot play, and are not counted.", len(dead))
+    return [t for t in times if t not in dead]
 
 
 def _without_unplayable_start(source_path, index, keep_ranges, frame,
@@ -279,11 +369,13 @@ def lost_frames(cut_path, source_path, index, keep_ranges, fps,
         times, keys = _picture_times(cut_path, cancelled)
         if not times or not keys or not keep_ranges:
             return 0, []
+        times = _without_unplayable_leading(cut_path, times, keys, fps,
+                                            cancelled)
         keep_ranges = _without_unplayable_start(
             source_path, index, keep_ranges, frame, cancelled)
         kept = [f for a, b in keep_ranges
                 for f in range(a, min(b, index.frame_count - 1) + 1)]
-        shown_at = _frame_times(times, len(kept), frame)
+        shown_at = _frame_times(times, frame)
         total, places = 0, []
 
         # Pictures not in the cut at all.  A count says how many; where is

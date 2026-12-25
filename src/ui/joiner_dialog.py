@@ -160,9 +160,9 @@ class TitleEditorDialog(QDialog):
     def _pick_image(self):
         path, _ = QFileDialog.getOpenFileName(
             self, self.tr("Choose background image"), "",
-            "Images (*.png *.PNG *.jpg *.JPG *.jpeg *.JPEG"
-            " *.bmp *.BMP *.gif *.GIF *.webp *.WEBP"
-            " *.tif *.TIF *.tiff *.TIFF);;All files (*)")
+            self.tr("Images (*.png *.PNG *.jpg *.JPG *.jpeg *.JPEG"
+                    " *.bmp *.BMP *.gif *.GIF *.webp *.WEBP"
+                    " *.tif *.TIF *.tiff *.TIFF);;All files (*)"))
         if path:
             self._bg_image = path
             self._update_image_state()
