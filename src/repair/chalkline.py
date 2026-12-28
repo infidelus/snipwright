@@ -2389,6 +2389,7 @@ def detect(video, verbose=False, keep=None, learn=None,
               f"recordings in a row - only the start and end are looked "
               f"for", file=sys.stderr)
     epg_logo = None      # (present, times) of a persistent mask - EPG tail
+    leaps = []           # the recording's clock leaps, if it has any
     # Audio first and on its own - it must not share an ffmpeg run with the
     # video work, see audio_signals().
     silences = audio_signals(video, duration, verbose,
@@ -2437,7 +2438,8 @@ def detect(video, verbose=False, keep=None, learn=None,
         # this, a whole decode of one read as "7% - THE DECODE STOPPED
         # EARLY" (2026-10-21).  Only looked for when the numbers disagree.
         if duration and duration - n / FPS > CLOCK_LEAP_MIN:
-            leaped = sum(a for _ap, _sp, a in clock_leaps(video))
+            leaps = clock_leaps(video)
+            leaped = sum(a for _ap, _sp, a in leaps)
             if leaped:
                 # And measure the recording by its pictures from here on:
                 # every "share of the recording" figure divided by the
@@ -3409,6 +3411,41 @@ def detect(video, verbose=False, keep=None, learn=None,
                   file=sys.stderr)
             for c in cue_changes or ["every slot was already inside a break"]:
                 print(f"    cues: {c}", file=sys.stderr)
+
+    # A stretch of stereo in a 5.1 programme that no break covers is a break
+    # the pictures missed - see add_sound_gap_breaks().  Not while learning:
+    # that pass measures what the other techniques find.
+    if learn is None:
+        breaks, sound_added, sound_stretched = add_sound_gap_breaks(
+            video, breaks, source_duration, fps, leaps)
+        if sound_stretched:
+            info["sound_stretched"] = sound_stretched
+            if verbose:
+                print(f"  sound: {len(sound_stretched)} break(s) stretched to "
+                      f"the stereo around them: "
+                      + ", ".join(f"{a:.2f}-{b:.2f} -> {c:.2f}-{d:.2f}"
+                                  for (a, b), (c, d) in sound_stretched),
+                      file=sys.stderr)
+        if sound_added:
+            info["sound_breaks"] = sound_added
+            if verbose:
+                print(f"  sound: {len(sound_added)} break(s) added where 5.1 "
+                      f"went to stereo and back: "
+                      + ", ".join(f"{a:.2f}-{b:.2f}" for a, b in sound_added),
+                      file=sys.stderr)
+    # Last of all, onto a switch between 5.1 and stereo where there is one
+    # close to an edge - see snap_to_sound_switches().  Not while learning.
+    if learn is None and breaks:
+        breaks, sound_moves = snap_to_sound_switches(
+            video, breaks, source_duration, fps, leaps)
+        if sound_moves:
+            info["sound_snaps"] = sound_moves
+            if verbose:
+                print(f"  sound: {len(sound_moves)} edge(s) moved onto a "
+                      f"switch between 5.1 and stereo: "
+                      + ", ".join(f"{a:.2f}->{b:.2f}"
+                                  for a, b in sound_moves),
+                      file=sys.stderr)
 
     info.update({
         "channel": channel,
@@ -4703,6 +4740,277 @@ def apply_cues(breaks, slots, duration, gap=CUE_MERGE_GAP):
         else:
             merged.append((a, b))
     return merged, changes
+
+
+# -- Break edges on a switch between 5.1 and stereo (2.22.0) ------------------
+#
+# Some channels send a film in 5.1 and the second of padding either side of
+# each break in stereo, so the sound changes from six channels to two exactly
+# where the programme stops and back exactly where it resumes.  Measured
+# 2026-12-27 on every 5.1 film still recorded with a corrected project:
+# Hook, Mulan, Hot Fuzz, The World's End, Home Alone 3, audioissuec4 and
+# channel4-2 (Channel 4 HD) and The Greatest Showman - 64 break edges, every
+# one with a switch, all in the right direction.  The audio frame that
+# switches is SOUND_SWITCH_LEAD ahead of the first picture on the other side
+# (0.11-0.13 s on all 64, at both ends - half a frame of spread), so that
+# picture is found to the frame.  Chalkline's own
+# edges there were 1.0-1.5 s late at the programme's end and 0.05-0.53 s late
+# at its resume: it looks at two pictures a second.
+#
+# Only a switch close to an edge already found counts, and only one in the
+# right direction - fewer channels after a programme's end, more after its
+# resume - so a 5.1 advert next to stereo padding moves nothing.  No
+# switch, nothing moves: none of the 33 other corpus recordings (ITV, Film4,
+# More4, 5, LEGEND and the rest) switches anywhere near a break.  Keyed on
+# the sound alone, not on the channel.
+SOUND_SWITCH_WINDOW = 3.0
+SOUND_SWITCH_LEAD = 0.12
+
+
+def _channel_counts(video, stream, vstart, lo, hi, timeout=60):
+    """[(seconds from the first picture, channels)] of the audio frames
+    between lo and hi, read with ffprobe; [] if it cannot be read."""
+    try:
+        out = run_quick(
+            ["ffprobe", "-v", "quiet", "-select_streams", str(stream),
+             "-read_intervals", f"{vstart + lo:.3f}%{vstart + hi:.3f}",
+             "-show_entries", "frame=pts_time,channels",
+             "-of", "compact=p=0:nk=1", video],
+            capture_output=True, text=True, timeout=timeout).stdout
+    except Exception:
+        return []
+    frames = []
+    for line in out.splitlines():
+        parts = line.strip().split("|")
+        if len(parts) < 2:
+            continue
+        try:
+            frames.append((float(parts[0]) - vstart, int(parts[1])))
+        except ValueError:
+            continue
+    frames.sort()
+    return frames
+
+
+def _picture_phase(video, vstart, lo, hi, step):
+    """Where the recording's pictures fall within a frame step, in seconds
+    from the first picture: the commonest remainder of the picture times
+    between lo and hi.  A picture sent as two fields leaves its second field
+    half a step on, which the count outvotes.  0.0 if none can be read."""
+    try:
+        out = run_quick(
+            ["ffprobe", "-v", "quiet", "-select_streams", "v:0",
+             "-read_intervals", f"{vstart + lo:.3f}%{vstart + hi:.3f}",
+             "-show_entries", "packet=pts_time", "-of", "csv=p=0", video],
+            capture_output=True, text=True, timeout=60).stdout
+    except Exception:
+        return 0.0
+    votes = {}
+    for line in out.split():
+        try:
+            t = float(line.strip(",")) - vstart
+        except ValueError:
+            continue
+        key = int(round((t % step) * 1000)) % int(round(step * 1000))
+        votes[key] = votes.get(key, 0) + 1
+    if not votes:
+        return 0.0
+    return max(votes, key=votes.get) / 1000.0
+
+
+def snap_to_sound_switches(video, breaks, duration, fps, leaps=(),
+                           window=SOUND_SWITCH_WINDOW,
+                           lead=SOUND_SWITCH_LEAD):
+    """Move each break edge with a switch between 5.1 and stereo close by
+    onto the picture the switch marks.
+
+    `breaks` are on Chalkline's timeline; `leaps` (see clock_leaps) carries
+    them onto the recording's own clock to read the sound, and back.  Edges
+    at the very start and end of the recording are left alone.  Returns
+    (breaks, moves), each move (old, new) in seconds for the log.
+    """
+    if not breaks or not fps:
+        return breaks, []
+    vstart = stream_starts(video)[0]
+    if vstart is None:
+        return breaks, []
+    main = main_audio_stream(video)
+    stream = main if main is not None else "a:0"
+    step = 1.0 / fps
+
+    def on_grid(t):
+        phase = _picture_phase(video, vstart, t - 1.0, t + 1.0, step)
+        return phase + round((t - phase) / step) * step
+
+    def moved(edge, fewer_after):
+        src = to_source_time(edge, leaps) if leaps else edge
+        frames = _channel_counts(video, stream, vstart,
+                                 max(0.0, src - window - 1.0), src + window)
+        best = None
+        for (_t0, n0), (t1, n1) in zip(frames, frames[1:]):
+            if n0 == n1 or abs(t1 - src) > window:
+                continue
+            if (n1 < n0) != fewer_after or max(n0, n1) <= 2:
+                continue
+            if best is None or abs(t1 - src) < abs(best - src):
+                best = t1
+        if best is None:
+            return None
+        # The first picture after the switch: where the break starts, or
+        # one picture after where it ends (a break's end is its last
+        # picture).
+        new = on_grid(best + lead) - (0.0 if fewer_after else step)
+        return to_analysis_time(new, leaps) if leaps else new
+
+    out, moves = [], []
+    for a, b in breaks:
+        na, nb = a, b
+        if a > step and a < duration - step:
+            got = moved(a, True)
+            if got is not None:
+                na = got
+        if b > step and b < duration - step:
+            got = moved(b, False)
+            if got is not None:
+                nb = got
+        if nb <= na:
+            na, nb = a, b
+        out.append((na, nb))
+    # Never let one break run into the next.
+    for i in range(1, len(out)):
+        if out[i][0] <= out[i - 1][1]:
+            out[i - 1], out[i] = breaks[i - 1], breaks[i]
+    for (a, b), (na, nb) in zip(breaks, out):
+        for old, new in ((a, na), (b, nb)):
+            if abs(new - old) > 1e-6:
+                moves.append((round(old, 3), round(new, 3)))
+    return out, moves
+
+
+# -- Breaks from a stretch of stereo in a 5.1 programme (2.22.0) -------------
+#
+# The same switches find a break the pictures missed.  Home Alone 3 (Channel
+# 4 HD, 2026-12-26) lost its 2840-3114 break when the channel's remembered
+# logo changed: the logo was read on and off through the adverts.  The sound
+# went from six channels to two at 2839.92 and back at 3113.91 - exactly his
+# cut, 2840.04-3114.00, once SOUND_SWITCH_LEAD is added.  Measured
+# 2026-12-27 over the whole of every recording still on hand (51: 14 saved
+# projects and the 37 corpus recordings; 15 have 5.1 sound): on the eight
+# Channel 4 HD ones every one of his 82 mid-recording cut edges has a
+# switch, 81 of them within half a frame, and NO recording switches in the
+# middle of a programme.  The other switches are the programmes either side
+# of the one recorded (inside his head and tail cuts) and BBC One's stereo
+# continuity before and after a film.
+#
+# So a stretch of stereo with 5.1 either side becomes a break, if it is no
+# longer than MAX_BREAK (a normal advert break - the user's limit,
+# 2026-12-27) and no shorter than MIN_BREAK_STRONG, and if no break found
+# already touches it.  The 5.1 either side must last SOUND_GAP_SIDE, so a
+# blip of 5.1 inside stereo continuity is not taken for programme.
+#
+# A break found SHORT inside such a stretch is stretched to fill it (2.22.0,
+# his "when a break Chalkline has found sits inside a stereo gap on a 5.1
+# programme, stretch it to fill the gap, with the same length limits"):
+# Home Alone 3's 4123.84-4341.69 against his 4397.80, Hot Fuzz's
+# 6254.56-6382.02 against his 6407.52, both gaps exact to his cuts.  "Inside"
+# allows SOUND_SWITCH_WINDOW beyond either end of the gap, the most the snap
+# would move an edge anyway; a break reaching further out than that is not
+# the gap's, and is left alone.  Several breaks inside one gap become one.
+# Only a
+# recording with 5.1 somewhere pays for the whole-file read: SOUND_GAP_PROBES
+# one-second looks decide that first.  Keyed on the sound alone, not on the
+# channel.
+SOUND_GAP_SIDE = 60.0
+SOUND_GAP_PROBES = 12
+
+
+def _has_surround(video, stream, vstart, duration):
+    """Does the main sound have more than two channels anywhere?  A few
+    one-second looks spread through the recording."""
+    for i in range(SOUND_GAP_PROBES):
+        t = duration * (i + 0.5) / SOUND_GAP_PROBES
+        if any(n > 2 for _t, n in
+               _channel_counts(video, stream, vstart, t, t + 1.0)):
+            return True
+    return False
+
+
+def add_sound_gap_breaks(video, breaks, duration, fps, leaps=(),
+                         lead=SOUND_SWITCH_LEAD, slack=SOUND_SWITCH_WINDOW):
+    """Add a break wherever 5.1 sound drops to stereo and comes back within
+    an advert break's length, and no break found already touches it; stretch
+    a break found inside such a stretch to fill it.
+
+    `breaks` and `duration` are on Chalkline's timeline; `leaps` (see
+    clock_leaps) carries the sound's own clock onto it.  The new break's
+    edges are the pictures the switches mark, as snap_to_sound_switches()
+    finds them.  Returns (breaks, added, stretched): added a list of
+    (start, end), stretched of ((old start, old end), (start, end)).
+    """
+    if not fps or not duration:
+        return breaks, [], []
+    vstart = stream_starts(video)[0]
+    if vstart is None:
+        return breaks, [], []
+    main = main_audio_stream(video)
+    stream = main if main is not None else "a:0"
+    src_end = to_source_time(duration, leaps) if leaps else duration
+    if not _has_surround(video, stream, vstart, src_end):
+        return breaks, [], []
+    frames = _channel_counts(video, stream, vstart, 0.0, src_end + 5.0,
+                             timeout=900)
+    if not frames:
+        return breaks, [], []
+    step = 1.0 / fps
+
+    def on_grid(t):
+        phase = _picture_phase(video, vstart, t - 1.0, t + 1.0, step)
+        return phase + round((t - phase) / step) * step
+
+    # Runs of one channel count: [start, end, channels].
+    runs = []
+    for t, n in frames:
+        if runs and runs[-1][2] == n:
+            runs[-1][1] = t
+        else:
+            if runs:
+                runs[-1][1] = t
+            runs.append([t, t, n])
+    out = sorted((float(a), float(b)) for a, b in breaks)
+    added, stretched = [], []
+    for i in range(1, len(runs) - 1):
+        before, gap, after = runs[i - 1], runs[i], runs[i + 1]
+        if gap[2] > 2 or before[2] <= 2 or after[2] <= 2:
+            continue
+        if before[1] - before[0] < SOUND_GAP_SIDE \
+                or after[1] - after[0] < SOUND_GAP_SIDE:
+            continue
+        length = gap[1] - gap[0]
+        if not (MIN_BREAK_STRONG <= length <= MAX_BREAK):
+            continue
+        a = on_grid(gap[0] + lead)
+        b = on_grid(gap[1] + lead) - step
+        if leaps:
+            a, b = to_analysis_time(a, leaps), to_analysis_time(b, leaps)
+        if b <= a or a <= step or b >= duration - step:
+            continue
+        touching = [(lo, hi) for lo, hi in out if lo <= b and hi >= a]
+        if not touching:
+            out.append((a, b))
+            out.sort()
+            added.append((round(a, 3), round(b, 3)))
+            continue
+        # Stretch what was found inside the gap to fill it - only if all of
+        # it lies inside, give or take the slack.
+        if all(lo >= a - slack and hi <= b + slack for lo, hi in touching):
+            if touching == [(a, b)]:
+                continue
+            lo0, hi0 = touching[0][0], touching[-1][1]
+            out = [x for x in out if x not in touching] + [(a, b)]
+            out.sort()
+            stretched.append(((round(lo0, 3), round(hi0, 3)),
+                              (round(a, 3), round(b, 3))))
+    return out, added, stretched
 
 
 # -- The end of a recording with no EPG (2.16.0) ------------------------------

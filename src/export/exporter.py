@@ -403,9 +403,20 @@ def ranges_to_segments(source, keep_ranges, frame_index=None):
     # (len matches), the mapping is the identity and this is a true no-op.
     to_native, _collapsed = _native_frame_mapper(source, frame_index)
 
+    # A scene ends where the next whole frame starts.  It used to end at the
+    # coded picture after the last kept frame's first one - but where that
+    # frame is a pair of fields, that picture is its own second field, half
+    # a frame on.  The scene came out half a frame short, and every scene
+    # after it was placed half a frame earlier: twice over on an ITV1 HD
+    # recording whose scenes ended inside runs of field pairs (2026-12-26).
+    # After the index's last frame, the end of the recording, as before.
+    def end_time(b):
+        if b + 1 >= frame_index.frame_count:
+            return source.duration
+        return frame_to_time(source, to_native(b + 1))
+
     return [
-        (frame_to_time(source, to_native(a)),
-         frame_to_time(source, to_native(b), True))
+        (frame_to_time(source, to_native(a)), end_time(b))
         for a, b in keep_ranges
     ]
 

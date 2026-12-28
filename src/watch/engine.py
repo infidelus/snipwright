@@ -886,6 +886,32 @@ def process_recording(source, comskip_binary, comskip_ini, output_dir,
                         info.get("mask_pixels"), info.get("mask_kind"),
                         info.get("channel"), info["mask_brackets"],
                     )
+                if info.get("sound_breaks"):
+                    # See chalkline.add_sound_gap_breaks.
+                    log.info(
+                        "  Chalkline: %d break(s) added where 5.1 sound "
+                        "went to stereo and back: %s",
+                        len(info["sound_breaks"]),
+                        ", ".join("%.2f - %.2f" % m
+                                  for m in info["sound_breaks"]),
+                    )
+                if info.get("sound_stretched"):
+                    # See chalkline.add_sound_gap_breaks.
+                    log.info(
+                        "  Chalkline: %d break(s) stretched to the stereo "
+                        "around them: %s", len(info["sound_stretched"]),
+                        ", ".join("%.2f - %.2f -> %.2f - %.2f" % (a + b)
+                                  for a, b in info["sound_stretched"]),
+                    )
+                if info.get("sound_snaps"):
+                    # See chalkline.snap_to_sound_switches.
+                    log.info(
+                        "  Chalkline: %d break edge(s) moved onto a switch "
+                        "between 5.1 and stereo: %s",
+                        len(info["sound_snaps"]),
+                        ", ".join("%.2f -> %.2f" % m
+                                  for m in info["sound_snaps"]),
+                    )
                 if info.get("reason"):
                     log.info("  Chalkline: no breaks reported - %s",
                              info["reason"])

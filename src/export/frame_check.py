@@ -224,6 +224,21 @@ def _frame_times(times, frame):
     and four tenths, of a frame behind the one before.  A second field is half a frame
     behind its first, so a picture much nearer or further than that is not
     one, gap or none.
+
+    And a section can open exactly half a frame behind the last picture of
+    the one before.  On an ITV1 HD recording the cutter timed two sections
+    half a frame early, each after a section whose end was field-coded and
+    re-encoded, so their opening keyframes sat where a second field would,
+    were dropped, and were reported as two missing frames that were all
+    there (2026-12-26).  What tells them apart is the picture after.  The
+    frame after a field pair comes a whole number of frames after the pair's
+    FIRST field; after a section that slipped by half a frame, the pictures
+    run on whole frames from the keyframe instead, and at the end of a run of
+    field pairs in such a section the same is true of its last picture.  So
+    a picture half a frame behind is kept when the next picture is a whole
+    number of frames after it.  A real second field can never pass that,
+    the next picture being a whole number of frames after its FIRST field
+    even when frames between were lost, so those losses are still counted.
     """
     close = [i for i in range(1, len(times))
              if times[i] - times[i - 1] < 0.6 * frame]
@@ -232,6 +247,17 @@ def _frame_times(times, frame):
     off_field = {i for i in close
                  if abs(times[i] - times[i - 1] - 0.5 * frame)
                  > _FIELD_SLACK * frame}
+
+    def whole(span):
+        n = span / frame
+        return n > 0.5 and abs(n - round(n)) <= _FIELD_SLACK
+
+    # Pictures half a frame behind that the next picture follows by whole
+    # frames.
+    off_field.update(i for i in close
+                     if i + 1 < len(times)
+                     and whole(times[i + 1] - times[i])
+                     and not whole(times[i + 1] - times[i - 1]))
     gaps = [i for i in range(1, len(times))
             if times[i] - times[i - 1] > (1 + _GAP_SLACK) * frame]
     kept_close, used = set(), set()

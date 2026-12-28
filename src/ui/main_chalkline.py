@@ -114,7 +114,7 @@ class ChalklineActions:
             def make_worker():
                 return ChalklineWorker(self.current_filename, self)
 
-        if self.selection.ranges:
+        if self.selection.ranges and not self._untouched_cut_mode():
             confirm = QMessageBox.question(
                 self,
                 self.tr("Detect Commercials"),
@@ -257,6 +257,30 @@ class ChalklineActions:
 
         worker.start()
 
+    def _untouched_cut_mode(self):
+        """True when Cut Mode still has only its starting selection.
+
+        Cut Mode opens a recording with the whole programme selected, so a
+        plain "is anything selected?" test asked whether to replace the
+        scenes before the user had marked anything (Discussion #23).  This is
+        that starting state and nothing more: one range covering every frame,
+        IN and OUT either unset or still on the first and last frames where
+        markers_at_edges() puts them when a recording opens, no chapter
+        markers and no project loaded.  Any real cut, scene, marker or
+        project still gets the question (2.22.0).
+        """
+        if self._edit_mode() != "cut" or not self.frames:
+            return False
+        if getattr(self, "current_project_path", None):
+            return False
+        sel = self.selection
+        last = len(self.frames) - 1
+        if sel.ranges != [(0, last)]:
+            return False
+        if (sel.pending_in, sel.pending_out) not in ((None, None), (0, last)):
+            return False
+        return not getattr(self.scenes, "markers", None)
+
     def _log_detection_info(self, name, info):
         """Record what the detector actually did, not just what it found.
 
@@ -293,6 +317,25 @@ class ChalklineActions:
             log.info(
                 "  remembered %spx %s logo was found but supplied no brackets",
                 info.get("mask_pixels"), info.get("mask_kind"),
+            )
+        if info.get("sound_breaks"):
+            log.info(
+                "  %d break(s) added where 5.1 sound went to stereo and "
+                "back: %s", len(info["sound_breaks"]),
+                ", ".join("%.2f - %.2f" % m for m in info["sound_breaks"]),
+            )
+        if info.get("sound_stretched"):
+            log.info(
+                "  %d break(s) stretched to the stereo around them: %s",
+                len(info["sound_stretched"]),
+                ", ".join("%.2f - %.2f -> %.2f - %.2f" % (a + b)
+                          for a, b in info["sound_stretched"]),
+            )
+        if info.get("sound_snaps"):
+            log.info(
+                "  %d break edge(s) moved onto a switch between 5.1 and "
+                "stereo: %s", len(info["sound_snaps"]),
+                ", ".join("%.2f -> %.2f" % m for m in info["sound_snaps"]),
             )
         if info.get("reason"):
             log.info("  no breaks reported: %s", info["reason"])

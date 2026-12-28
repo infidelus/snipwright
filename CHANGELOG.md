@@ -6,6 +6,20 @@ All notable changes to Snipwright are documented here. Releases before
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project aims to follow [Semantic Versioning](https://semver.org/).
 
+## [2.22.0] - 2026-12-28
+
+### Changed
+
+- **Chalkline places break edges to the frame on films whose sound switches between 5.1 and stereo at the break**, as Channel 4 HD's do: the film is in 5.1 and the second of padding either side of each break is in stereo. Chalkline looks at two pictures a second, so on these films its edges were about a second late at the end of each part and up to half a second late where the film resumes. Where the sound switches close to an edge it has found, in the right direction, the edge now moves to the first picture after the switch. Every other edge is left where it was, and nothing depends on the channel's name.
+- **On programmes in 5.1, Chalkline adds a break it missed where the sound goes to stereo and back.** On channels like Channel 4 HD the adverts are in stereo, so a stretch of stereo with the programme's 5.1 either side, no longer than a normal advert break, is a break even when the pictures did not show it: a Channel 4 HD film lost a break this way when the channel's logo was read on and off through the adverts. The new break runs from the first picture after the sound changes to the last one before it changes back. A recording with no 5.1 sound is not affected, and nothing depends on the channel's name.
+- **On programmes in 5.1, a break Chalkline found too short inside a stretch of stereo is stretched to fill it.** Where the pictures gave only part of an advert break, the break now runs from where the sound went to stereo to where it came back, within the same limits as above. A break that reaches beyond the stereo is left as it was.
+
+### Fixed
+
+- **In Cut Mode, Detect Commercials no longer asks whether to replace your scenes before you have marked anything.** Cut Mode starts a recording with the whole programme selected, and that counted as something to replace. The question is now skipped while the whole recording is still selected, IN and OUT are still on the first and last frames, and there are no chapter markers or project loaded. It still appears once there are real cuts or scenes, or a project is open, for Chalkline and Comskip alike.
+- **On HD recordings sent partly as pairs of fields, such as ITV1 HD's, a saved scene could start half a frame early**, and every scene after it by the same again. Where a scene ended on a frame sent as a pair of fields, the save took the frame's second half for the next frame, ended the scene there, and so made it half a frame short. Each scene now ends where the next whole frame starts.
+- **Saving could report frames as missing at the joins of HD recordings such as ITV1 HD's when none were.** Where a scene ends in the middle of a stretch sent as pairs of fields, the save can place the next scene half a frame early, so its first frame sat exactly where the second half of an interlaced frame would. The check took it for one and counted a frame missing at each such join. It now looks at the frame after: the frame after a pair of fields follows the pair's first half by whole frames, and the frames of a scene placed early follow its own first frame by whole frames instead.
+
 ## [2.21.1] - 2026-12-25
 
 ### Changed
